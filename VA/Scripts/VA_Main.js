@@ -1,0 +1,504 @@
+// Creator: WebInspector 537.36
+
+import { sleep, group, check } from 'k6'
+import http from 'k6/http'
+import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
+
+export const options = {
+  summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
+  summaryTimeUnit: 's',
+   thresholds: {
+    'group_duration{group:::01_01_Printerlogic_OpenApp}': ['p(90) < 2000'],
+    'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 2000'],
+    'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
+  },
+}
+let response, csrfToken, headers
+
+let envURL = 'ss.redefinedit.com' //'teceno-va2.user.pl-labs.com'
+let username = 'root'//'test1'
+let password = 'password1' // 'password1'
+
+
+export default function main() {
+  OpenApp();
+  Login();
+  // Create();   //5 things
+  // Modify();  // 23X
+  // Logout()
+  }
+
+export function OpenApp() {
+  group('01_01_Printerlogic_OpenApp', function () {
+    response = http.get('https://'+ envURL +'/admin/', {
+      headers: {
+        accept:
+          'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=0, i',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'none',
+        'sec-fetch-user': '?1',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+      },
+    })
+
+    response = http.get('https://'+ envURL +'/admin/start-session', {
+      headers: {
+        accept: 'application/json, text/javascript, */*; q=0.01',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=1, i',
+        referer: 'https://'+ envURL +'/admin/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+    })
+
+    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
+      {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_folder',
+        formatter_name: 'json',
+        open_root: '1',
+        node_id_prefix: 'b',
+        use_checkboxes: '0',
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+  })
+}
+export function Login() {    
+  group('01_02_Printerlogic_Login', function () {
+    const encodedUser = encode.run(username);
+    const encodedPwd = encode.run(password);
+    
+    response = http.post('https://'+ envURL +'/admin/query/verify_login.php',
+      {
+        user: encodedUser,
+        password: encodedPwd,
+        credential_enc: 'true',
+      },
+      {
+        headers: {
+          accept: 'application/xml, text/xml, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    // console.log('Login: ' + JSON.stringify(response));
+    check(response, { "status equals 200": (r) => r.status === 200 });  
+  })
+
+  group('01_03_Printerlogic_LoadPage', function () {
+    response = http.get('https://'+ envURL +'/admin/', {
+      headers: {
+        accept:
+          'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        'cache-control': 'max-age=0',
+        priority: 'u=0, i',
+        referer: 'https://'+ envURL +'/admin/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'same-origin',
+        'sec-fetch-user': '?1',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+      }, 
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('admin: ' + JSON.stringify(response.body));
+    csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
+    console.log('csrf: ' + csrfToken)
+    
+    response = http.get('https://'+ envURL +'/admin/start-session', {
+      headers: {
+        accept: 'application/json, text/javascript, */*; q=0.01',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=1, i',
+        referer: 'https://'+ envURL +'/admin/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('startSession: ' + JSON.stringify(response));
+    
+    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
+      {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_folder',
+        formatter_name: 'json',
+        open_root: '1',
+        node_id_prefix: 'b',
+        use_checkboxes: '0',
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    //console.log('complete: ' + JSON.stringify(response.body));
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php?',
+      {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_navigation',
+        formatter_name: 'json',
+        open_root: '1',
+        display_non_folders: '1',
+      },
+      {
+        headers: headers,
+        // {
+        //   accept: 'text/html, */*; q=0.01',
+        //   'accept-encoding': 'gzip, deflate, br, zstd',
+        //   'accept-language': 'en-US,en;q=0.9',
+        //   'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        //   origin: 'https://'+ envURL +'',
+        //   priority: 'u=1, i',
+        //   referer: 'https://'+ envURL +'/admin/',
+        //   'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        //   'sec-ch-ua-mobile': '?0',
+        //   'sec-ch-ua-platform': '"Windows"',
+        //   'sec-fetch-dest': 'empty',
+        //   'sec-fetch-mode': 'cors',
+        //   'sec-fetch-site': 'same-origin',
+        //   'user-agent':
+        //     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        //   'x-requested-with': 'XMLHttpRequest',
+        // },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('browse_complete: ' + JSON.stringify(response));
+
+    headers = {
+          accept: 'application/xml, text/xml, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-csrf-token': csrfToken,
+          'x-requested-with': 'XMLHttpRequest',
+        }
+
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: '2',
+        nodeType: 'account',
+      },{
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>'),
+  });
+    console.log('role: ' + JSON.stringify(response.body));
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: '2',
+      },
+      {
+         headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('management_mainpane: ' + JSON.stringify(response.body));
+    // console.log(headers)
+  })
+
+  // Automatically added sleep
+  sleep(1)
+}
+
+export function Create() {
+  group('Create', function () {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: '2',
+        nodeType: 'account',
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    console.log('role: ' + JSON.stringify(response.body));
+    
+
+    response = http.post('https://'+ envURL +'/admin/design/addfolder.php?usepos=1',
+      null,
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    console.log('addFolder: ' + JSON.stringify(response.body));
+
+    response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
+      {
+        is_hidden: '0',
+        parentid: '2',
+        classname: 'folder',
+        title: 'Test1',
+        mouseleft: '0',
+        mousetop: '0',
+        objectid: '',
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    console.log('treeviewajax: ' + JSON.stringify(response.body));
+    
+
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: '6',
+        nodeType: 'folder',
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: '6',
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+  })
+
+  // Automatically added sleep
+  sleep(1)
+}
+
+export function Modify() {
+
+}
+
+// TM - encode function from common-5395cd5a65.js
+// Modified to include missing variable declarations, e.g. "var i=0;"
+var encode = {
+	alphabet: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','0','1','2','3','4','5','6','7','8','9','+','/'],
+	dec2bin: function (dec) {
+		return ('00000000' + (dec >>> 0).toString(2)).slice(-8);
+	},
+
+	bin2dec: function (binStr) {
+		return parseInt(binStr,2);
+	},
+
+	char2dec: function (alpha) {
+		if(alpha.length > 1 || alpha.length < 1){
+			return null;
+		}
+		return alpha.charCodeAt(0);
+	},
+
+	string2byteStr: function (str){
+    let D, B;
+		var byteStr = '';
+		for(var i=0;i<str.length;i++){
+			D = this.char2dec(str[i]);
+			B = this.dec2bin(D);
+			byteStr += B;
+		}
+		return byteStr;
+	},
+
+	splitAtSix: function (str) {
+		var sixBinArr = [];
+		var t = '';
+		for(var i = 0; i < str.length; i++){
+			t += str[i];
+			if(t.length % 6 == 0 && i != 0){
+				sixBinArr.push(t);
+				t = '';
+			}
+		}
+		return sixBinArr;
+	},
+
+	bin2char64: function (str) {
+		var idx = parseInt(str,2);
+		return this.alphabet[idx];
+	},
+
+	padString: function (str){
+		// padd to length of 63
+		var overallLength = str.length + ( 3 - (str.length % 3)); // how many to get to multiple of 3
+		var neededChars = 0;
+		if(overallLength < 63){
+			neededChars = 63 - overallLength;
+		}
+		for(var i = 0; i < neededChars; i++){
+			var random = String.fromCharCode(Math.floor(Math.random() * (126 - 0) + 0));
+			str += random;
+		}
+		return str; // should be 63 characters
+	},
+
+	encode: function (str) {
+		// padd to min length of 63, multiple of 3
+		str = this.padString(str);
+		// change to binary string
+		var string = this.string2byteStr(str);
+		// split
+		var a = this.splitAtSix(string);
+		var sixFourCharStr = '';
+		// convert
+		for(var i = 0; i < a.length; i++){
+			var c = this.bin2char64(a[i]);
+			sixFourCharStr += c;
+		}
+		return sixFourCharStr;
+	},
+
+	run: function (str) {
+		var utf8EncodedStr = encodeURIComponent(str);
+		var length = utf8EncodedStr.length;
+		var firstEncoded = this.encode(utf8EncodedStr);
+		var lenHex = length.toString(16);
+		var preEncoded = '0x' + lenHex + '~' + firstEncoded;
+		var lastEncoded = this.encode(preEncoded);
+		return lastEncoded;
+	}
+};
