@@ -13,17 +13,20 @@ export const options = {
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
   },
 }
-let response, csrfToken, headers, NodeID, tree
+let response, csrfToken, headers, NodeID, tree, rootTestNode
 
-let envURL = 'ss.redefinedit.com' //'teceno-va2.user.pl-labs.com'
-let username = 'root'//'test1'
-let password = 'password1' // 'password1'
+let envURL =  'teceno-va2.user.pl-labs.com' //'ss.redefinedit.com'
+let username = 'test1' //'root'
+let password = 'password1' 
 
 
 export default function main() {
   OpenApp();
   Login();
-  CreateFolder('50822');   //2 is performance root folder
+  for(let i=0; i<4; i++){
+    console.log('create folder')
+    CreateFolder(NodeID, 'PerformanceTest');   //rootTestNode is the folder where performance folders and printers will be created
+  }
   CreatePrinter(NodeID);
   // Modify();  
   // Logout()
@@ -237,8 +240,13 @@ export function Login() {
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    // console.log(tree)
-    
+    console.log(tree)
+
+    // Find the root folder object by name
+    const node = tree.n.find(item => item.r === "city" && item.t === "PerformanceRootTest");
+
+    // Grab its id
+    rootTestNode = node ? node.id : null;
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
@@ -291,7 +299,14 @@ export function Login() {
   sleep(1)
 }
 
-export function CreateFolder(_nodeID) {
+//folders have their parent node appended to folderName
+export function CreateFolder(_nodeID, _folderName) {
+  if (!rootTestNode){
+    _nodeID = '2'
+    _folderName = 'PerformanceRootTest'
+  }else{
+    _folderName = _folderName + '_' + _nodeID 
+  }
   group('01_04_Printerlogic_CreateFolder', function () {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
@@ -338,7 +353,7 @@ export function CreateFolder(_nodeID) {
         is_hidden: '0',
         parentid: _nodeID,
         classname: 'folder',
-        title: 'PerformanceTest',
+        title: _folderName,
         mouseleft: '0',
         mousetop: '0',
         objectid: '',
@@ -351,8 +366,8 @@ export function CreateFolder(_nodeID) {
     check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
     // console.log('treeviewajax: ' + JSON.stringify(response.body));
     NodeID = findBetween(response.body, '<id>', '</id>')
+    rootTestNode = NodeID
     
-
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -397,12 +412,12 @@ export function CreateFolder(_nodeID) {
   sleep(1)
 }
 
-export function CreatePrinter(NodeID){
+export function CreatePrinter(_nodeID){
   group('01_05_Printerlogic_CreatePrinter', function () {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
           action: 'get_admin_tree_node_options',
-          nodeId: NodeID,
+          nodeId: _nodeID,
           nodeType: 'folder',
         },
         {
@@ -438,9 +453,9 @@ export function CreatePrinter(NodeID){
       response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
         {
           is_hidden: '0',
-          parentid: NodeID,
+          parentid: _nodeID,
           classname: 'printer',
-          title: 'PerformancePrinter',
+          title: 'PerformancePrinter_'+ _nodeID,
           location: 'Performance',
           comment: '',
           update_printer_id: '-1',
