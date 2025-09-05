@@ -13,7 +13,7 @@ export const options = {
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
   },
 }
-let response, csrfToken, headers
+let response, csrfToken, headers, NodeID, tree
 
 let envURL = 'ss.redefinedit.com' //'teceno-va2.user.pl-labs.com'
 let username = 'root'//'test1'
@@ -23,8 +23,9 @@ let password = 'password1' // 'password1'
 export default function main() {
   OpenApp();
   Login();
-  // Create();   //5 things
-  // Modify();  // 23X
+  CreateFolder('50822');   //2 is performance root folder
+  CreatePrinter(NodeID);
+  // Modify();  
   // Logout()
   }
 
@@ -231,28 +232,13 @@ export function Login() {
       },
       {
         headers: headers,
-        // {
-        //   accept: 'text/html, */*; q=0.01',
-        //   'accept-encoding': 'gzip, deflate, br, zstd',
-        //   'accept-language': 'en-US,en;q=0.9',
-        //   'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        //   origin: 'https://'+ envURL +'',
-        //   priority: 'u=1, i',
-        //   referer: 'https://'+ envURL +'/admin/',
-        //   'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        //   'sec-ch-ua-mobile': '?0',
-        //   'sec-ch-ua-platform': '"Windows"',
-        //   'sec-fetch-dest': 'empty',
-        //   'sec-fetch-mode': 'cors',
-        //   'sec-fetch-site': 'same-origin',
-        //   'user-agent':
-        //     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        //   'x-requested-with': 'XMLHttpRequest',
-        // },
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('browse_complete: ' + JSON.stringify(response));
+    tree = JSON.parse(response.body).n[0]
+    // console.log(tree)
+    
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
@@ -284,9 +270,8 @@ export function Login() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>'),
-  });
-    console.log('role: ' + JSON.stringify(response.body));
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    // console.log('role: ' + JSON.stringify(response.body));
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
@@ -306,12 +291,12 @@ export function Login() {
   sleep(1)
 }
 
-export function Create() {
-  group('Create', function () {
+export function CreateFolder(_nodeID) {
+  group('01_04_Printerlogic_CreateFolder', function () {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: '2',
+        nodeId: _nodeID,
         nodeType: 'account',
       },
       {
@@ -319,7 +304,8 @@ export function Create() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    console.log('role: ' + JSON.stringify(response.body));
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    // console.log('role: ' + JSON.stringify(response.body));
     
 
     response = http.post('https://'+ envURL +'/admin/design/addfolder.php?usepos=1',
@@ -345,14 +331,14 @@ export function Create() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    console.log('addFolder: ' + JSON.stringify(response.body));
+    // console.log('addFolder: ' + JSON.stringify(response.body));
 
     response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
       {
         is_hidden: '0',
-        parentid: '2',
+        parentid: _nodeID,
         classname: 'folder',
-        title: 'Test1',
+        title: 'PerformanceTest',
         mouseleft: '0',
         mousetop: '0',
         objectid: '',
@@ -362,13 +348,15 @@ export function Create() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    console.log('treeviewajax: ' + JSON.stringify(response.body));
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    // console.log('treeviewajax: ' + JSON.stringify(response.body));
+    NodeID = findBetween(response.body, '<id>', '</id>')
     
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: '6',
+        nodeId: NodeID,
         nodeType: 'folder',
       },
       {
@@ -380,7 +368,7 @@ export function Create() {
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: '6',
+        nodeid: NodeID,
       },
       {
         headers: {
@@ -405,9 +393,124 @@ export function Create() {
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
   })
-
   // Automatically added sleep
   sleep(1)
+}
+
+export function CreatePrinter(NodeID){
+  group('01_05_Printerlogic_CreatePrinter', function () {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+        {
+          action: 'get_admin_tree_node_options',
+          nodeId: NodeID,
+          nodeType: 'folder',
+        },
+        {
+          headers: headers,
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      // console.log('role: ' + JSON.stringify(response));
+
+      response = http.post('https://'+ envURL +'/admin/design/addip.php', null, {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      })
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      // console.log('addIP: ' + JSON.stringify(response.body));
+
+      response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
+        {
+          is_hidden: '0',
+          parentid: NodeID,
+          classname: 'printer',
+          title: 'PerformancePrinter',
+          location: 'Performance',
+          comment: '',
+          update_printer_id: '-1',
+          ip_address: 'Performance',
+          is_pull_printer: '0',
+          is_omplus_managed: '0',
+          os_4: '',
+          os_9: '',
+          os_99: '',
+          os_7: '',
+          os_10: '',
+          os_50: '',
+          os_61: '',
+          os_65: '',
+          mouseleft: '0',
+          mousetop: '0',
+          objectid: '',
+        },
+        {
+          headers: headers,
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      // console.log('TreeView: ' + JSON.stringify(response.body));
+      NodeID = findBetween(response.body, '<id>', '</id>')
+
+      response = http.post('https://'+ envURL +'/admin/query/role.php',
+        {
+          action: 'get_admin_tree_node_options',
+          nodeId: NodeID,
+          nodeType: 'printer',
+        },
+        {
+          headers: headers,
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      // console.log('role: ' + JSON.stringify(response.body));
+
+      response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+        {
+          time_offset: '-5',
+          nodeid: NodeID,
+        },
+        {
+          headers: {
+            accept: 'text/html, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ envURL +'',
+            priority: 'u=1, i',
+            referer: 'https://'+ envURL +'/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-requested-with': 'XMLHttpRequest',
+          },
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      // console.log('mainPane: ' + JSON.stringify(response.body));
+    })
 }
 
 export function Modify() {
