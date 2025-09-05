@@ -1,0 +1,61 @@
+# ----------------------------
+# LoadRunner / VuGen / Controller
+# ----------------------------
+
+# VuGen output and logs
+output/
+*.tmp
+*.bak
+*.log
+*.idx
+*.jtl
+*.eve
+*.prx
+*.tst
+*.txt
+
+# Scenario & Controller results
+results*/
+Result*/
+Results*/
+Scenario*/
+Scenarios*/
+*.rpt
+*.result
+*.dtd
+*.err
+*.dmp
+*.zip
+*.gz
+
+# Replay / Run-time files
+*.ci
+*.rec
+*.res
+*.rst
+*.tmpdir/
+*.mdf
+*.ldf
+
+# VuGen generated data files
+data/
+*.dat
+*.vuser
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*.~*
+
+# ----------------------------
+# Keep these (do not ignore):
+# ----------------------------
+!*.usr
+!*.c
+!*.h
+!*.prm
+!*.cfg
+!*.ini
