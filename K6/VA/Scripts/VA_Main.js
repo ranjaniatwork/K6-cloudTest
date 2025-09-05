@@ -13,6 +13,8 @@ export const options = {
     'group_duration{group:::01_01_Printerlogic_OpenApp}': ['p(90) < 2000'],
     'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 2000'],
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
+    'group_duration{group:::01_04_Printerlogic_CreateFolder}': ['p(90) < 2000'],
+    'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 2000'],
   },
 }
 let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL
@@ -30,8 +32,7 @@ PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 export default function main() {
   OpenApp();
   Login();
-  for(let i=0; i<4; i++){
-    console.log('create folder')
+  for(let i=0; i<2; i++){
     CreateFolder(NodeID, 'PerformanceTest');   //rootTestNode is the folder where performance folders and printers will be created
   }
   CreatePrinter(NodeID);
@@ -174,7 +175,7 @@ export function Login() {
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('admin: ' + JSON.stringify(response.body));
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
-    console.log('csrf: ' + csrfToken)
+    // console.log('csrf: ' + csrfToken)
     
     response = http.get('https://'+ envURL +'/admin/start-session', {
       headers: {
@@ -247,13 +248,15 @@ export function Login() {
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    console.log(tree)
+    // console.log(tree)
 
     // Find the root folder object by name
     const node = tree.n.find(item => item.r === "city" && item.t === "PerformanceRootTest");
+    // console.log(node)
 
     // Grab its id
     rootTestNode = node ? node.id : null;
+    NodeID = rootTestNode;
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
