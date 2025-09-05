@@ -2,7 +2,9 @@
 
 import { sleep, group, check } from 'k6'
 import http from 'k6/http'
+import exec from "k6/execution";
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
+import {} from '../../../users.json'
 
 export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
@@ -13,11 +15,16 @@ export const options = {
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
   },
 }
-let response, csrfToken, headers, NodeID, tree, rootTestNode
+let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL
 
-let envURL =  'teceno-va2.user.pl-labs.com' //'ss.redefinedit.com'
-let username = 'test1' //'root'
-let password = 'password1' 
+try {
+  users = JSON.parse(open('../../../users.json'));
+} catch (e) {
+  console.log("No users.json file found, using credentials from environment variables.");
+}
+envURL = users ? users[0].env : __ENV.ENVIRONMENT || "teceno-va2.user.pl-labs.com";
+USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
+PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 
 
 export default function main() {
@@ -108,8 +115,8 @@ export function OpenApp() {
 }
 export function Login() {    
   group('01_02_Printerlogic_Login', function () {
-    const encodedUser = encode.run(username);
-    const encodedPwd = encode.run(password);
+    const encodedUser = encode.run(USERNAME);
+    const encodedPwd = encode.run(PASSWORD);
     
     response = http.post('https://'+ envURL +'/admin/query/verify_login.php',
       {
