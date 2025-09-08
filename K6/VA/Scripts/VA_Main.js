@@ -2,7 +2,9 @@
 
 import { sleep, group, check } from 'k6'
 import http from 'k6/http'
+import exec from "k6/execution";
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
+import {} from '../../../users.json'
 
 export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
@@ -11,20 +13,30 @@ export const options = {
     'group_duration{group:::01_01_Printerlogic_OpenApp}': ['p(90) < 2000'],
     'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 2000'],
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
+    'group_duration{group:::01_04_Printerlogic_CreateFolder}': ['p(90) < 2000'],
+    'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 2000'],
   },
 }
-let response, csrfToken, headers
+let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL
 
-let envURL = 'ss.redefinedit.com' //'teceno-va2.user.pl-labs.com'
-let username = 'root'//'test1'
-let password = 'password1' // 'password1'
+try {
+  users = JSON.parse(open('../../../users.json'));
+} catch (e) {
+  console.log("No users.json file found, using credentials from environment variables.");
+}
+envURL = users ? users[0].env : __ENV.ENVIRONMENT || "teceno-va2.user.pl-labs.com";
+USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
+PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 
 
 export default function main() {
   OpenApp();
   Login();
-  // Create();   //5 things
-  // Modify();  // 23X
+  for(let i=0; i<2; i++){
+    CreateFolder(NodeID, 'PerformanceTest');   //rootTestNode is the folder where performance folders and printers will be created
+  }
+  CreatePrinter(NodeID);
+  // Modify();  
   // Logout()
   }
 
@@ -104,8 +116,8 @@ export function OpenApp() {
 }
 export function Login() {    
   group('01_02_Printerlogic_Login', function () {
-    const encodedUser = encode.run(username);
-    const encodedPwd = encode.run(password);
+    const encodedUser = encode.run(USERNAME);
+    const encodedPwd = encode.run(PASSWORD);
     
     response = http.post('https://'+ envURL +'/admin/query/verify_login.php',
       {
@@ -163,7 +175,7 @@ export function Login() {
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('admin: ' + JSON.stringify(response.body));
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
-    console.log('csrf: ' + csrfToken)
+    // console.log('csrf: ' + csrfToken)
     
     response = http.get('https://'+ envURL +'/admin/start-session', {
       headers: {
@@ -231,28 +243,20 @@ export function Login() {
       },
       {
         headers: headers,
-        // {
-        //   accept: 'text/html, */*; q=0.01',
-        //   'accept-encoding': 'gzip, deflate, br, zstd',
-        //   'accept-language': 'en-US,en;q=0.9',
-        //   'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        //   origin: 'https://'+ envURL +'',
-        //   priority: 'u=1, i',
-        //   referer: 'https://'+ envURL +'/admin/',
-        //   'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        //   'sec-ch-ua-mobile': '?0',
-        //   'sec-ch-ua-platform': '"Windows"',
-        //   'sec-fetch-dest': 'empty',
-        //   'sec-fetch-mode': 'cors',
-        //   'sec-fetch-site': 'same-origin',
-        //   'user-agent':
-        //     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        //   'x-requested-with': 'XMLHttpRequest',
-        // },
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('browse_complete: ' + JSON.stringify(response));
+    tree = JSON.parse(response.body).n[0]
+    // console.log(tree)
+
+    // Find the root folder object by name
+    const node = tree.n.find(item => item.r === "city" && item.t === "PerformanceRootTest");
+    // console.log(node)
+
+    // Grab its id
+    rootTestNode = node ? node.id : null;
+    NodeID = rootTestNode;
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
@@ -284,9 +288,8 @@ export function Login() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>'),
-  });
-    console.log('role: ' + JSON.stringify(response.body));
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    // console.log('role: ' + JSON.stringify(response.body));
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
@@ -306,12 +309,19 @@ export function Login() {
   sleep(1)
 }
 
-export function Create() {
-  group('Create', function () {
+//folders have their parent node appended to folderName
+export function CreateFolder(_nodeID, _folderName) {
+  if (!rootTestNode){
+    _nodeID = '2'
+    _folderName = 'PerformanceRootTest'
+  }else{
+    _folderName = _folderName + '_' + _nodeID 
+  }
+  group('01_04_Printerlogic_CreateFolder', function () {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: '2',
+        nodeId: _nodeID,
         nodeType: 'account',
       },
       {
@@ -319,7 +329,8 @@ export function Create() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    console.log('role: ' + JSON.stringify(response.body));
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    // console.log('role: ' + JSON.stringify(response.body));
     
 
     response = http.post('https://'+ envURL +'/admin/design/addfolder.php?usepos=1',
@@ -345,14 +356,14 @@ export function Create() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    console.log('addFolder: ' + JSON.stringify(response.body));
+    // console.log('addFolder: ' + JSON.stringify(response.body));
 
     response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
       {
         is_hidden: '0',
-        parentid: '2',
+        parentid: _nodeID,
         classname: 'folder',
-        title: 'Test1',
+        title: _folderName,
         mouseleft: '0',
         mousetop: '0',
         objectid: '',
@@ -362,13 +373,15 @@ export function Create() {
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
-    console.log('treeviewajax: ' + JSON.stringify(response.body));
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    // console.log('treeviewajax: ' + JSON.stringify(response.body));
+    NodeID = findBetween(response.body, '<id>', '</id>')
+    rootTestNode = NodeID
     
-
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: '6',
+        nodeId: NodeID,
         nodeType: 'folder',
       },
       {
@@ -380,7 +393,7 @@ export function Create() {
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: '6',
+        nodeid: NodeID,
       },
       {
         headers: {
@@ -405,9 +418,124 @@ export function Create() {
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
   })
-
   // Automatically added sleep
   sleep(1)
+}
+
+export function CreatePrinter(_nodeID){
+  group('01_05_Printerlogic_CreatePrinter', function () {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+        {
+          action: 'get_admin_tree_node_options',
+          nodeId: _nodeID,
+          nodeType: 'folder',
+        },
+        {
+          headers: headers,
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      // console.log('role: ' + JSON.stringify(response));
+
+      response = http.post('https://'+ envURL +'/admin/design/addip.php', null, {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      })
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      // console.log('addIP: ' + JSON.stringify(response.body));
+
+      response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
+        {
+          is_hidden: '0',
+          parentid: _nodeID,
+          classname: 'printer',
+          title: 'PerformancePrinter_'+ _nodeID,
+          location: 'Performance',
+          comment: '',
+          update_printer_id: '-1',
+          ip_address: 'Performance',
+          is_pull_printer: '0',
+          is_omplus_managed: '0',
+          os_4: '',
+          os_9: '',
+          os_99: '',
+          os_7: '',
+          os_10: '',
+          os_50: '',
+          os_61: '',
+          os_65: '',
+          mouseleft: '0',
+          mousetop: '0',
+          objectid: '',
+        },
+        {
+          headers: headers,
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      // console.log('TreeView: ' + JSON.stringify(response.body));
+      NodeID = findBetween(response.body, '<id>', '</id>')
+
+      response = http.post('https://'+ envURL +'/admin/query/role.php',
+        {
+          action: 'get_admin_tree_node_options',
+          nodeId: NodeID,
+          nodeType: 'printer',
+        },
+        {
+          headers: headers,
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      // console.log('role: ' + JSON.stringify(response.body));
+
+      response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+        {
+          time_offset: '-5',
+          nodeid: NodeID,
+        },
+        {
+          headers: {
+            accept: 'text/html, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ envURL +'',
+            priority: 'u=1, i',
+            referer: 'https://'+ envURL +'/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-requested-with': 'XMLHttpRequest',
+          },
+        }
+      )
+      check(response, { "status equals 200": (r) => r.status === 200 });
+      // console.log('mainPane: ' + JSON.stringify(response.body));
+    })
 }
 
 export function Modify() {
