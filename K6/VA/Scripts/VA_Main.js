@@ -250,7 +250,7 @@ export function Login() {
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    // console.log(tree)
+    console.log(tree)
 
     // Find the root folder object by name
     const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
@@ -379,6 +379,10 @@ export function CreateFolder(_nodeID, _folderName) {
     // console.log('treeviewajax: ' + JSON.stringify(response.body));
     NodeID = findBetween(response.body, '<id>', '</id>')
     rootTestNode = NodeID
+
+    const newFolder = addItemToJson(tree, _nodeID, 'city', _folderName, NodeID)
+    // console.log('newfolder: '+JSON.stringify(newFolder))
+    // console.log(JSON.stringify(tree))
     
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
@@ -494,6 +498,7 @@ export function CreatePrinter(_nodeID){
       check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
       // console.log('TreeView: ' + JSON.stringify(response.body));
       NodeID = findBetween(response.body, '<id>', '</id>')
+      const newPrinter = addItemToJson(tree, _nodeID, 'printer', 'PerformancePrinter_'+ _nodeID, NodeID)
 
       response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -541,6 +546,8 @@ export function CreatePrinter(_nodeID){
 }
 
 export function DeletePrinter(_nodeID){
+  _nodeID = getResourceIdFromObject(tree, _nodeID, "printer")
+  
   group('01_06_Printerlogic_DeletePrinter', function () {
     response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
       {
@@ -593,6 +600,7 @@ export function DeletePrinter(_nodeID){
       }
     )
     check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('deleteprinter: '+ response.body)
     NodeID = _nodeID - 1
     // console.log('NodeID' +NodeID)
 
@@ -640,6 +648,13 @@ export function DeletePrinter(_nodeID){
 }
 
 export function DeleteFolder(_nodeID){
+  console.log(tree);
+  
+  console.log(_nodeID)
+  _nodeID = getResourceIdFromObject(tree, _nodeID, "city")
+  console.log(getResourceIdFromObject(tree, _nodeID, "city"));
+  console.log(_nodeID)
+
   group('01_07_Printerlogic_DeleteFolder', function () {
     response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
       {
@@ -825,3 +840,87 @@ var encode = {
 		return lastEncoded;
 	}
 };
+
+function getResourceIdFromObject(data, targetId, resourceType) {
+  function findNodeById(node, id) {
+    if (String(node.id) === String(id)) return node;
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) {
+        const found = findNodeById(child, id);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  function findResourceId(node, type) {
+    if (node.r === type) return node.id;
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) {
+        const found = findResourceId(child, type);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  const node = findNodeById(data, targetId);
+  if (!node) {
+    console.error(`Node with id ${targetId} not found`);
+    return null;
+  }
+
+  if (node.r === resourceType) return node.id;
+
+  const foundId = findResourceId(node, resourceType);
+  if (!foundId) {
+    console.error(`No ${resourceType} found under node id ${targetId}`);
+    return null;
+  }
+  return foundId;
+}
+
+function addItemToJson(data, parentId, type, title, id) {
+  if (!id) {
+    console.error("Error: ID must be provided for the new item.");
+    return false;
+  }
+
+  // recursive search to find the parent node
+  function findNodeById(node, id) {
+    if (node.id === id) return node;
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) {
+        const found = findNodeById(child, id);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  const parentNode = findNodeById(data, parentId);
+  if (!parentNode) {
+    console.error(`Parent node with id ${parentId} not found`);
+    return false;
+  }
+
+  if (!parentNode.n) parentNode.n = []; // ensure "n" array exists
+
+  const newItem = {
+    r: type,
+    t: title,
+    id: id,
+    oid: 0,
+    ci: 0
+  };
+
+  // if adding a city, initialize "n" array for children
+  if (type === "city") newItem.n = [];
+
+  parentNode.n.push(newItem);
+  return newItem; // return the newly added item
+}
+
+
+
+
