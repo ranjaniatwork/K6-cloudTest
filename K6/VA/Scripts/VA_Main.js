@@ -37,7 +37,7 @@ export default function main() {
   }
   CreatePrinter(NodeID);
   DeletePrinter(NodeID);
-  DeleteFolder();
+  DeleteFolder(NodeID);
   // Modify();  
   // Logout()
   }
@@ -541,197 +541,201 @@ export function CreatePrinter(_nodeID){
 }
 
 export function DeletePrinter(_nodeID){
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
-    {
-      action: 'get_admin_tree_node_options',
-      nodeId: _nodeID,
-      nodeType: 'printer',
-    },
-    {
-      headers: headers,
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
-  check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
-
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
-    {
-      time_offset: '-5',
-      nodeid: _nodeID,
-    },
-    {
-      headers: {
-        accept: 'text/html, */*; q=0.01',
-        'accept-encoding': 'gzip, deflate, br, zstd',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        origin: 'https://teceno-va2.user.pl-labs.com',
-        priority: 'u=1, i',
-        referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
-        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-requested-with': 'XMLHttpRequest',
+  group('01_06_Printerlogic_DeletePrinter', function () {
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: _nodeID,
+        nodeType: 'printer',
       },
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
 
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/server_write_requests.php',
-    {
-      action: 'overview_delete',
-      'node_ids[]': _nodeID,
-    },
-    {
-      headers: headers,
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
-  NodeID = _nodeID - 1
-  // console.log('NodeID' +NodeID)
-
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
-    {
-      action: 'get_admin_tree_node_options',
-      nodeId: NodeID,
-      nodeType: 'city',
-    },
-    {
-      headers: headers,
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
-  check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
-
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
-    {
-      time_offset: '-5',
-      nodeid: NodeID,
-    },
-    {
-      headers: {
-        accept: 'text/html, */*; q=0.01',
-        'accept-encoding': 'gzip, deflate, br, zstd',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        origin: 'https://teceno-va2.user.pl-labs.com',
-        priority: 'u=1, i',
-        referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
-        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-requested-with': 'XMLHttpRequest',
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: _nodeID,
       },
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://teceno-va2.user.pl-labs.com',
+          priority: 'u=1, i',
+          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/server_write_requests.php',
+      {
+        action: 'overview_delete',
+        'node_ids[]': _nodeID,
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    NodeID = _nodeID - 1
+    // console.log('NodeID' +NodeID)
+
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: NodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: NodeID,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://teceno-va2.user.pl-labs.com',
+          priority: 'u=1, i',
+          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+  })
 }
 
 export function DeleteFolder(_nodeID){
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
-    {
-      action: 'get_admin_tree_node_options',
-      nodeId: _nodeID,
-      nodeType: 'city',
-    },
-    {
-      headers: headers,
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
-  check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
-
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
-    {
-      time_offset: '-5',
-      nodeid: _nodeID,
-    },
-    {
-      headers: {
-        accept: 'text/html, */*; q=0.01',
-        'accept-encoding': 'gzip, deflate, br, zstd',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        origin: 'https://teceno-va2.user.pl-labs.com',
-        priority: 'u=1, i',
-        referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
-        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-requested-with': 'XMLHttpRequest',
+  group('01_07_Printerlogic_DeleteFolder', function () {
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: _nodeID,
+        nodeType: 'city',
       },
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
 
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/server_write_requests.php',
-    {
-      action: 'overview_delete',
-      'node_ids[]': _nodeID,
-    },
-    {
-      headers: headers,
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
-  NodeID = _nodeID - 1
-  // console.log('NodeID' +NodeID)
-
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
-    {
-      action: 'get_admin_tree_node_options',
-      nodeId: NodeID,
-      nodeType: 'city',
-    },
-    {
-      headers: headers,
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
-  check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
-
-  response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
-    {
-      time_offset: '-5',
-      nodeid: NodeID,
-    },
-    {
-      headers: {
-        accept: 'text/html, */*; q=0.01',
-        'accept-encoding': 'gzip, deflate, br, zstd',
-        'accept-language': 'en-US,en;q=0.9',
-        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        origin: 'https://teceno-va2.user.pl-labs.com',
-        priority: 'u=1, i',
-        referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
-        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-requested-with': 'XMLHttpRequest',
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: _nodeID,
       },
-    }
-  )
-  check(response, { "status equals 200": (r) => r.status === 200 });
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://teceno-va2.user.pl-labs.com',
+          priority: 'u=1, i',
+          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/server_write_requests.php',
+      {
+        action: 'overview_delete',
+        'node_ids[]': _nodeID,
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    NodeID = _nodeID - 1
+    // console.log('NodeID' +NodeID)
+
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: NodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+
+    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: NodeID,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://teceno-va2.user.pl-labs.com',
+          priority: 'u=1, i',
+          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+  })
 }
 // TM - encode function from common-5395cd5a65.js
 // Modified to include missing variable declarations, e.g. "var i=0;"
