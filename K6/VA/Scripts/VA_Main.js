@@ -36,6 +36,8 @@ export default function main() {
     CreateFolder(NodeID, 'PerformanceTest');   //rootTestNode is the folder where performance folders and printers will be created
   }
   CreatePrinter(NodeID);
+  // DeletePrinter();
+  // DeleteFolder();
   // Modify();  
   // Logout()
   }
@@ -248,10 +250,10 @@ export function Login() {
     check(response, { "status equals 200": (r) => r.status === 200 });
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    // console.log(tree)
+    console.log(tree)
 
     // Find the root folder object by name
-    const node = tree.n.find(item => item.r === "city" && item.t === "PerformanceRootTest");
+    const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
     // console.log(node)
 
     // Grab its id
