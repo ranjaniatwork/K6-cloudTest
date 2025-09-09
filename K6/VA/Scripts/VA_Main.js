@@ -4,6 +4,7 @@ import { sleep, group, check } from 'k6'
 import http from 'k6/http'
 import exec from "k6/execution";
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
+import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import {} from '../../../users.json'
 
 export const options = {
@@ -15,16 +16,27 @@ export const options = {
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
     'group_duration{group:::01_04_Printerlogic_CreateFolder}': ['p(90) < 2000'],
     'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 2000'],
+    'group_duration{group:::01_06_Printerlogic_DeletePrinter}': ['p(90) < 2000'],
+    'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
+  },
+  // noCookiesReset: false,
+  // discardResponseBodies: true,
+  scenarios: {
+    contacts: {
+      executor: 'shared-iterations',
+      vus: 2,
+      iterations: 10,
+    },
   },
 }
-let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL
+let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput 
 
 try {
   users = JSON.parse(open('../../../users.json'));
 } catch (e) {
   console.log("No users.json file found, using credentials from environment variables.");
 }
-envURL = users ? users[0].env : __ENV.ENVIRONMENT || "teceno-va2.user.pl-labs.com";
+envURL = users ? users[0].env : __ENV.ENVIRONMENT || "'+ envURL +'";
 USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 
@@ -43,7 +55,7 @@ export default function main() {
   }
 
 export function OpenApp() {
-  group('01_01_Printerlogic_OpenApp', function () {
+  describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://'+ envURL +'/admin/', {
       headers: {
         accept:
@@ -117,7 +129,7 @@ export function OpenApp() {
   })
 }
 export function Login() {    
-  group('01_02_Printerlogic_Login', function () {
+  describe('01_02_Printerlogic_Login', () => {
     const encodedUser = encode.run(USERNAME);
     const encodedPwd = encode.run(PASSWORD);
     
@@ -149,10 +161,10 @@ export function Login() {
       }
     )
     // console.log('Login: ' + JSON.stringify(response));
-    check(response, { "status equals 200": (r) => r.status === 200 });  
+    expect(response.status, "response status").to.equal(200)  
   })
 
-  group('01_03_Printerlogic_LoadPage', function () {
+  describe('01_03_Printerlogic_LoadPage', () => {
     response = http.get('https://'+ envURL +'/admin/', {
       headers: {
         accept:
@@ -174,7 +186,7 @@ export function Login() {
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
       }, 
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     // console.log('admin: ' + JSON.stringify(response.body));
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
     // console.log('csrf: ' + csrfToken)
@@ -197,7 +209,7 @@ export function Login() {
         'x-requested-with': 'XMLHttpRequest',
       },
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     // console.log('startSession: ' + JSON.stringify(response));
     
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
@@ -232,7 +244,7 @@ export function Login() {
       }
     )
     //console.log('complete: ' + JSON.stringify(response.body));
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php?',
       {
@@ -247,10 +259,10 @@ export function Login() {
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    console.log(tree)
+    // console.log(tree)
 
     // Find the root folder object by name
     const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
@@ -289,8 +301,9 @@ export function Login() {
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     // console.log('role: ' + JSON.stringify(response.body));
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
@@ -302,7 +315,7 @@ export function Login() {
          headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     // console.log('management_mainpane: ' + JSON.stringify(response.body));
     // console.log(headers)
   })
@@ -319,7 +332,7 @@ export function CreateFolder(_nodeID, _folderName) {
   }else{
     _folderName = _folderName + '_' + _nodeID 
   }
-  group('01_04_Printerlogic_CreateFolder', function () {
+  describe('01_04_Printerlogic_CreateFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -330,8 +343,8 @@ export function CreateFolder(_nodeID, _folderName) {
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     // console.log('role: ' + JSON.stringify(response.body));
     
 
@@ -357,7 +370,7 @@ export function CreateFolder(_nodeID, _folderName) {
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     // console.log('addFolder: ' + JSON.stringify(response.body));
 
     response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
@@ -374,8 +387,8 @@ export function CreateFolder(_nodeID, _folderName) {
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     // console.log('treeviewajax: ' + JSON.stringify(response.body));
     NodeID = findBetween(response.body, '<id>', '</id>')
     rootTestNode = NodeID
@@ -394,7 +407,7 @@ export function CreateFolder(_nodeID, _folderName) {
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
@@ -422,14 +435,14 @@ export function CreateFolder(_nodeID, _folderName) {
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
 }
 
 export function CreatePrinter(_nodeID){
-  group('01_05_Printerlogic_CreatePrinter', function () {
+  describe('01_05_Printerlogic_CreatePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
           action: 'get_admin_tree_node_options',
@@ -440,8 +453,8 @@ export function CreatePrinter(_nodeID){
           headers: headers,
         }
       )
-      check(response, { "status equals 200": (r) => r.status === 200 });
-      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      expect(response.status, "response status").to.equal(200)
+      expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
       // console.log('role: ' + JSON.stringify(response));
 
       response = http.post('https://'+ envURL +'/admin/design/addip.php', null, {
@@ -463,7 +476,7 @@ export function CreatePrinter(_nodeID){
           'x-requested-with': 'XMLHttpRequest',
         },
       })
-      check(response, { "status equals 200": (r) => r.status === 200 });
+      expect(response.status, "response status").to.equal(200)
       // console.log('addIP: ' + JSON.stringify(response.body));
 
       response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
@@ -494,8 +507,8 @@ export function CreatePrinter(_nodeID){
           headers: headers,
         }
       )
-      check(response, { "status equals 200": (r) => r.status === 200 });
-      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      expect(response.status, "response status").to.equal(200)
+      expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
       // console.log('TreeView: ' + JSON.stringify(response.body));
       NodeID = findBetween(response.body, '<id>', '</id>')
       const newPrinter = addItemToJson(tree, _nodeID, 'printer', 'PerformancePrinter_'+ _nodeID, NodeID)
@@ -510,8 +523,8 @@ export function CreatePrinter(_nodeID){
           headers: headers,
         }
       )
-      check(response, { "status equals 200": (r) => r.status === 200 });
-      check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+      expect(response.status, "response status").to.equal(200)
+      expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
       // console.log('role: ' + JSON.stringify(response.body));
 
       response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
@@ -540,7 +553,7 @@ export function CreatePrinter(_nodeID){
           },
         }
       )
-      check(response, { "status equals 200": (r) => r.status === 200 });
+      expect(response.status, "response status").to.equal(200)
       // console.log('mainPane: ' + JSON.stringify(response.body));
     })
 }
@@ -548,8 +561,8 @@ export function CreatePrinter(_nodeID){
 export function DeletePrinter(_nodeID){
   _nodeID = getResourceIdFromObject(tree, _nodeID, "printer")
   
-  group('01_06_Printerlogic_DeletePrinter', function () {
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+  describe('01_06_Printerlogic_DeletePrinter', () => {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: _nodeID,
@@ -559,10 +572,10 @@ export function DeletePrinter(_nodeID){
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: _nodeID,
@@ -573,9 +586,9 @@ export function DeletePrinter(_nodeID){
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://teceno-va2.user.pl-labs.com',
+          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
           'sec-ch-ua-platform': '"Windows"',
@@ -588,9 +601,9 @@ export function DeletePrinter(_nodeID){
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/server_write_requests.php',
+    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
       {
         action: 'overview_delete',
         'node_ids[]': _nodeID,
@@ -599,12 +612,12 @@ export function DeletePrinter(_nodeID){
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     // console.log('deleteprinter: '+ response.body)
     NodeID = _nodeID - 1
     // console.log('NodeID' +NodeID)
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: NodeID,
@@ -614,10 +627,10 @@ export function DeletePrinter(_nodeID){
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: NodeID,
@@ -628,9 +641,9 @@ export function DeletePrinter(_nodeID){
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://teceno-va2.user.pl-labs.com',
+          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
           'sec-ch-ua-platform': '"Windows"',
@@ -643,20 +656,15 @@ export function DeletePrinter(_nodeID){
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
   })
 }
 
 export function DeleteFolder(_nodeID){
-  console.log(tree);
-  
-  console.log(_nodeID)
   _nodeID = getResourceIdFromObject(tree, _nodeID, "city")
-  console.log(getResourceIdFromObject(tree, _nodeID, "city"));
-  console.log(_nodeID)
 
-  group('01_07_Printerlogic_DeleteFolder', function () {
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+  describe('01_07_Printerlogic_DeleteFolder', () => {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: _nodeID,
@@ -666,10 +674,10 @@ export function DeleteFolder(_nodeID){
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: _nodeID,
@@ -680,9 +688,9 @@ export function DeleteFolder(_nodeID){
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://teceno-va2.user.pl-labs.com',
+          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
           'sec-ch-ua-platform': '"Windows"',
@@ -695,9 +703,9 @@ export function DeleteFolder(_nodeID){
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/server_write_requests.php',
+    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
       {
         action: 'overview_delete',
         'node_ids[]': _nodeID,
@@ -706,11 +714,11 @@ export function DeleteFolder(_nodeID){
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     NodeID = _nodeID - 1
     // console.log('NodeID' +NodeID)
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/query/role.php',
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: NodeID,
@@ -720,10 +728,10 @@ export function DeleteFolder(_nodeID){
         headers: headers,
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
-    check(response, {'response contains successful result': (r) =>r.body.includes('<result code="1"><desc>Successful</desc>')});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
-    response = http.post('https://teceno-va2.user.pl-labs.com/admin/generators/management_mainpane.php',
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: NodeID,
@@ -734,9 +742,9 @@ export function DeleteFolder(_nodeID){
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://teceno-va2.user.pl-labs.com',
+          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://teceno-va2.user.pl-labs.com/admin/index.php',
+          referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
           'sec-ch-ua-platform': '"Windows"',
@@ -749,9 +757,10 @@ export function DeleteFolder(_nodeID){
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
   })
 }
+
 // TM - encode function from common-5395cd5a65.js
 // Modified to include missing variable declarations, e.g. "var i=0;"
 var encode = {
@@ -866,7 +875,7 @@ function getResourceIdFromObject(data, targetId, resourceType) {
 
   const node = findNodeById(data, targetId);
   if (!node) {
-    console.error(`Node with id ${targetId} not found`);
+    console.error(`${resourceType} with id ${targetId} not found`);
     return null;
   }
 
@@ -920,6 +929,7 @@ function addItemToJson(data, parentId, type, title, id) {
   parentNode.n.push(newItem);
   return newItem; // return the newly added item
 }
+
 
 
 
