@@ -1,6 +1,8 @@
 # k6 working docs
 scratchpad.json
 users.json
+summary.json
+failures.json
 
 # ----------------------------
 # LoadRunner / VuGen / Controller

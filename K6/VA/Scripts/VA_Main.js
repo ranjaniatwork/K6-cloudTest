@@ -1,10 +1,10 @@
 // Creator: WebInspector 537.36
 
-import { sleep, group, check } from 'k6'
+import { sleep, group, check, fail } from 'k6'
 import http from 'k6/http'
-import exec from "k6/execution";
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
+import { checkResponse, addItemToJson, getResourceIdFromObject, failureLogs, removeById, addObject, findByType, findById  } from '../../../Utility.js'
 import {} from '../../../users.json'
 
 export const options = {
@@ -25,7 +25,7 @@ export const options = {
     contacts: {
       executor: 'shared-iterations',
       vus: 2,
-      iterations: 10,
+      iterations: 3
     },
   },
 }
@@ -48,8 +48,11 @@ export default function main() {
     CreateFolder(NodeID, 'PerformanceTest');   //rootTestNode is the folder where performance folders and printers will be created
   }
   CreatePrinter(NodeID);
-  DeletePrinter(NodeID);
-  DeleteFolder(NodeID);
+  const num = Math.floor(Math.random() * 10) + 1;
+  // if(num === 1){
+    DeletePrinter(NodeID);
+    DeleteFolder(NodeID);
+  // }
   // Modify();  
   // Logout()
   }
@@ -128,6 +131,7 @@ export function OpenApp() {
     )
   })
 }
+
 export function Login() {    
   describe('01_02_Printerlogic_Login', () => {
     const encodedUser = encode.run(USERNAME);
@@ -262,7 +266,7 @@ export function Login() {
     expect(response.status, "response status").to.equal(200)
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    // console.log(tree)
+    console.log(tree)
 
     // Find the root folder object by name
     const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
@@ -387,13 +391,17 @@ export function CreateFolder(_nodeID, _folderName) {
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     // console.log('treeviewajax: ' + JSON.stringify(response.body));
     NodeID = findBetween(response.body, '<id>', '</id>')
     rootTestNode = NodeID
 
-    const newFolder = addItemToJson(tree, _nodeID, 'city', _folderName, NodeID)
+    // const newFolder = addItemToJson(tree, _nodeID, 'city', _folderName, NodeID)
+    let newFolder = addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
+    console.log('newfolder added: ' + newFolder + NodeID);
+    console.log('tree: ' + JSON.stringify(tree));
     // console.log('newfolder: '+JSON.stringify(newFolder))
     // console.log(JSON.stringify(tree))
     
@@ -507,11 +515,15 @@ export function CreatePrinter(_nodeID){
           headers: headers,
         }
       )
+      checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
       expect(response.status, "response status").to.equal(200)
       expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
       // console.log('TreeView: ' + JSON.stringify(response.body));
       NodeID = findBetween(response.body, '<id>', '</id>')
-      const newPrinter = addItemToJson(tree, _nodeID, 'printer', 'PerformancePrinter_'+ _nodeID, NodeID)
+      // const newPrinter = addItemToJson(tree, _nodeID, 'printer', 'PerformancePrinter_'+ _nodeID, NodeID)
+      let newPrinter = addObject(tree, _nodeID, {r:"printer",t:"PerformancePrinter_"+_nodeID,"id":NodeID,"oid":0,"ci":0});
+      console.log('newPrinter: '+ newPrinter + NodeID);
+      console.log('tree: ' + JSON.stringify(tree));
 
       response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -556,10 +568,18 @@ export function CreatePrinter(_nodeID){
       expect(response.status, "response status").to.equal(200)
       // console.log('mainPane: ' + JSON.stringify(response.body));
     })
+    // Automatically added sleep
+  sleep(1)
 }
 
 export function DeletePrinter(_nodeID){
-  _nodeID = getResourceIdFromObject(tree, _nodeID, "printer")
+  // _nodeID = getResourceIdFromObject(tree, _nodeID, "printer")
+  console.log('findbyID: '+ JSON.stringify(findById(tree, _nodeID)))
+  if(!findById(tree, _nodeID)){
+     if(!JSON.parse.findById(tree, _nodeID).r=='printer'){
+    let printers = findByType(tree, 'printer')
+    console.log('printers: '+ JSON.stringify(printers))
+  }}
   
   describe('01_06_Printerlogic_DeletePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -572,6 +592,7 @@ export function DeletePrinter(_nodeID){
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
@@ -612,7 +633,11 @@ export function DeletePrinter(_nodeID){
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
+    let printerRemoved = removeById(tree, _nodeID);
+    console.log('Printer Remove: '+ printerRemoved + _nodeID)
     // console.log('deleteprinter: '+ response.body)
     NodeID = _nodeID - 1
     // console.log('NodeID' +NodeID)
@@ -627,6 +652,7 @@ export function DeletePrinter(_nodeID){
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
@@ -658,10 +684,22 @@ export function DeletePrinter(_nodeID){
     )
     expect(response.status, "response status").to.equal(200)
   })
+  // Automatically added sleep
+  sleep(1)
 }
 
 export function DeleteFolder(_nodeID){
-  _nodeID = getResourceIdFromObject(tree, _nodeID, "city")
+  // _nodeID = getResourceIdFromObject(tree, _nodeID, "city")
+  //  console.log('findbyID: '+ JSON.stringify(findById(tree, _nodeID)))
+  if(!findById(tree, _nodeID)){
+    if(!JSON.parse.findById(tree, _nodeID).r=='city'){
+    let cities = findByType(tree, 'city')
+    // console.log('cities: '+ JSON.stringify(cities))
+    // console.log('Id not found: '+_nodeID)
+    _nodeID = cities[1].id
+    // console.log('ID replaced with: '+ _nodeID)
+    // console.log(tree)
+  }}
 
   describe('01_07_Printerlogic_DeleteFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -674,6 +712,7 @@ export function DeleteFolder(_nodeID){
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
@@ -714,7 +753,11 @@ export function DeleteFolder(_nodeID){
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
+    let folderRemoved = removeById(tree, _nodeID);
+    console.log('Folder Remove: '+ folderRemoved + _nodeID)
     NodeID = _nodeID - 1
     // console.log('NodeID' +NodeID)
 
@@ -728,6 +771,7 @@ export function DeleteFolder(_nodeID){
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1"><desc>Successful</desc>'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
@@ -759,6 +803,8 @@ export function DeleteFolder(_nodeID){
     )
     expect(response.status, "response status").to.equal(200)
   })
+  // Automatically added sleep
+  sleep(1)
 }
 
 // TM - encode function from common-5395cd5a65.js
@@ -850,87 +896,12 @@ var encode = {
 	}
 };
 
-function getResourceIdFromObject(data, targetId, resourceType) {
-  function findNodeById(node, id) {
-    if (String(node.id) === String(id)) return node;
-    if (Array.isArray(node.n)) {
-      for (const child of node.n) {
-        const found = findNodeById(child, id);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-
-  function findResourceId(node, type) {
-    if (node.r === type) return node.id;
-    if (Array.isArray(node.n)) {
-      for (const child of node.n) {
-        const found = findResourceId(child, type);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-
-  const node = findNodeById(data, targetId);
-  if (!node) {
-    console.error(`${resourceType} with id ${targetId} not found`);
-    return null;
-  }
-
-  if (node.r === resourceType) return node.id;
-
-  const foundId = findResourceId(node, resourceType);
-  if (!foundId) {
-    console.error(`No ${resourceType} found under node id ${targetId}`);
-    return null;
-  }
-  return foundId;
-}
-
-function addItemToJson(data, parentId, type, title, id) {
-  if (!id) {
-    console.error("Error: ID must be provided for the new item.");
-    return false;
-  }
-
-  // recursive search to find the parent node
-  function findNodeById(node, id) {
-    if (node.id === id) return node;
-    if (Array.isArray(node.n)) {
-      for (const child of node.n) {
-        const found = findNodeById(child, id);
-        if (found) return found;
-      }
-    }
-    return null;
-  }
-
-  const parentNode = findNodeById(data, parentId);
-  if (!parentNode) {
-    console.error(`Parent node with id ${parentId} not found`);
-    return false;
-  }
-
-  if (!parentNode.n) parentNode.n = []; // ensure "n" array exists
-
-  const newItem = {
-    r: type,
-    t: title,
-    id: id,
-    oid: 0,
-    ci: 0
-  };
-
-  // if adding a city, initialize "n" array for children
-  if (type === "city") newItem.n = [];
-
-  parentNode.n.push(newItem);
-  return newItem; // return the newly added item
-}
-
-
-
+// export function handleSummary(data) {
+//   return {
+//     "summary.json": JSON.stringify(data, null, 2),
+//     "failures.json": JSON.stringify(failureLogs, null, 2), // write all failures
+//     // stdout: JSON.stringify(data, null, 2), // still print summary
+//   };
+// }
 
 
