@@ -24,12 +24,12 @@ export const options = {
   scenarios: {
     contacts: {
       executor: 'shared-iterations',
-      vus: 2,
-      iterations: 3
+      vus: 1,
+      iterations: 1
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput 
+let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput, ott
 
 try {
   users = JSON.parse(open('../../../users.json'));
@@ -42,16 +42,17 @@ PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 
 
 export default function main() {
-  OpenApp();
-  Login();
+  // OpenApp();
+  SassLogin();
+  // VALogin();
   for(let i=0; i<2; i++){
     CreateFolder(NodeID, 'PerformanceTest');   //rootTestNode is the folder where performance folders and printers will be created
   }
-  CreatePrinter(NodeID);
+   CreatePrinter(NodeID);
   const num = Math.floor(Math.random() * 10) + 1;
   // if(num === 1){
-    DeletePrinter(NodeID);
-    DeleteFolder(NodeID);
+    // DeletePrinter(NodeID);
+    // DeleteFolder(NodeID);
   // }
   // Modify();  
   // Logout()
@@ -132,7 +133,509 @@ export function OpenApp() {
   })
 }
 
-export function Login() {    
+export function SassLogin(){
+  const str = envURL;
+  const base = str.split(".")[0];
+
+  group('01_01_Printerlogic_OpenApp_SASS', function () {
+    response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
+        headers: {
+        accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=0, i',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'none',
+        'sec-fetch-user': '?1',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        },
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.get('https://'+ base +'.pl-stage3.com/admin/start-session', {
+      headers: {
+        accept: 'application/json, text/javascript, */*; q=0.01',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=1, i',
+        referer: 'https://'+ base +'.pl-stage3.com/admin/',
+        'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
+      {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_folder',
+        formatter_name: 'json',
+        open_root: '1',
+        node_id_prefix: 'b',
+        use_checkboxes: '0',
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ base +'.pl-stage3.com',
+          priority: 'u=1, i',
+          referer: 'https://'+ base +'.pl-stage3.com/admin/',
+          'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+  
+    response = http.get('https://'+ base +'.vac.pl-stage3.com/login?redirect=/print', {
+        headers: {
+        accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=0, i',
+        referer: 'https://'+ base +'.pl-stage3.com/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'same-site',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        },
+    })
+
+    response = http.get('https://'+ base +'.vac.pl-stage3.com/vac-ui-stack/importmap.json', {
+        headers: {
+        accept: '*/*',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=1, i',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        },
+    })
+
+    response = http.get('https://plat-api.app.pl-stage3.com/v1/tenants/'+ base +'/settings', {
+        headers: {
+        accept: 'application/json, text/plain, */*',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        origin: 'https://'+ base +'.vac.pl-stage3.com',
+        priority: 'u=1, i',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-site',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        'x-site-id': ''+ base +'',
+        },
+    })
+
+    response = http.post('https://api2.amplitude.com/2/httpapi',
+        '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.pl-stage3.com/","referring_domain":"'+ base +'.pl-stage3.com","[Amplitude] Page Domain":"'+ base +'.vac.pl-stage3.com","[Amplitude] Page Location":"https://'+ base +'.vac.pl-stage3.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.pl-stage3.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
+        {
+        headers: {
+            accept: '*/*',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/json',
+            origin: 'https://'+ base +'.vac.pl-stage3.com',
+            priority: 'u=1, i',
+            referer: 'https://'+ base +'.vac.pl-stage3.com/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'cross-site',
+            'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        },
+        }
+    )
+  })
+
+  // Automatically added sleep
+  sleep(1)
+
+  group('01_02_Printerlogic_Login_SASS', function () {
+    response = http.post('https://plat-api.app.pl-stage3.com/v1/login/simple',
+      '{"username":"devops@vasion.com","password":"P3rftesting!"}',
+      {
+        headers: {
+          accept: 'application/json, text/plain, */*',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/json',
+          origin: 'https://'+ base +'.vac.pl-stage3.com',
+          priority: 'u=1, i',
+          referer: 'https://'+ base +'.vac.pl-stage3.com/',
+          'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-site',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+          'x-site-id': ''+ base +'',
+        },
+      }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('login: '+ response.body);
+
+    response = http.get('https://plat-api.app.pl-stage3.com/v1/tokens/users', {
+      headers: {
+        accept: 'application/json, text/plain, */*',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        origin: 'https://'+ base +'.vac.pl-stage3.com',
+        priority: 'u=1, i',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-site',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+        'x-site-id': ''+ base +'',
+      },
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('tokens: '+ response.body);
+  })
+
+  group('01_03_Printerlogic_LoadPage_SASS', function () {
+    response = http.get('https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint', {
+          headers: {
+            accept:
+              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            priority: 'u=0, i',
+            referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'same-origin',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            'user-agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          },
+        })
+        check(response, { "status equals 200": (r) => r.status === 200 });
+    
+    response = http.get('https://'+ base +'.vac.pl-stage3.com/print', {
+        headers: {
+        accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=0, i',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'same-origin',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        },
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log('print: '+ response.status);
+
+    response = http.post('https://plat-api.app.pl-stage3.com/v1/one-time-tokens', null, {
+        headers: {
+        accept: 'application/json, text/plain, */*',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        origin: 'https://'+ base +'.vac.pl-stage3.com',
+        priority: 'u=1, i',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-site',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        'x-site-id': ''+ base +'',
+        },
+    })
+    check(response, { "status equals 201": (r) => r.status === 201 });
+    ott = findBetween(response.body, 'token":"', '"')
+    // console.log('tokens: '+ response.status);
+    // console.log('token: ' + ott)
+    // console.log('tokens: '+ response.body);
+    response = http.post('https://'+ base +'.pl-stage3.com/admin/',
+            {
+            ott: ott,
+            },
+            {
+            headers: {
+                accept:
+                'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+                'accept-encoding': 'gzip, deflate, br, zstd',
+                'accept-language': 'en-US,en;q=0.9',
+                'cache-control': 'max-age=0',
+                'content-type': 'application/x-www-form-urlencoded',
+                origin: 'https://'+ base +'.vac.pl-stage3.com',
+                priority: 'u=0, i',
+                referer: 'https://'+ base +'.vac.pl-stage3.com/',
+                'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+                'sec-ch-ua-mobile': '?0',
+                'sec-ch-ua-platform': '"Windows"',
+                'sec-fetch-dest': 'document',
+                'sec-fetch-mode': 'navigate',
+                'sec-fetch-site': 'same-site',
+                'upgrade-insecure-requests': '1',
+                'user-agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            },
+            }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
+    // console.log('Admin: '+ response.body);
+    // console.log('csrfToken: ' + csrfToken);
+        
+    
+    response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
+        headers: {
+        accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        'cache-control': 'max-age=0',
+        priority: 'u=0, i',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'same-site',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        },
+    })
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
+        {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_folder',
+        formatter_name: 'json',
+        open_root: '1',
+        node_id_prefix: 'b',
+        use_checkboxes: '0',
+        },
+        {
+        headers: {
+            accept: 'text/html, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ base +'.pl-stage3.com',
+            priority: 'u=1, i',
+            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-requested-with': 'XMLHttpRequest',
+        },
+        }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php?',
+        {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_navigation',
+        formatter_name: 'json',
+        open_root: '1',
+        display_non_folders: '1',
+        },
+        {
+        headers: {
+            accept: 'text/html, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ base +'.pl-stage3.com',
+            priority: 'u=1, i',
+            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-requested-with': 'XMLHttpRequest',
+        },
+        }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    // console.log(response.body)
+    tree = JSON.parse(response.body)
+    // console.log(tree.n[0])
+    tree =  findBranchByName(tree.n[0], 'PerformanceRootTest' )
+    // console.log(tree)
+
+    // Find the root folder object by name
+    const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
+    // console.log(node)
+
+    // Grab its id
+    rootTestNode = node ? node.id : null;
+    NodeID = rootTestNode;
+
+    response = http.post('https://'+ base +'.pl-stage3.com/admin/query/role.php',
+        {
+        action: 'get_admin_tree_node_options',
+        nodeId: '2',
+        nodeType: 'account',
+        },
+        {
+        headers: {
+            accept: 'application/xml, text/xml, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ base +'.pl-stage3.com',
+            priority: 'u=1, i',
+            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-csrf-token': csrfToken,
+            'x-requested-with': 'XMLHttpRequest',
+        },
+        }
+    )
+    // console.log('role: '+ JSON.stringify(response));
+    check(response, { "status equals 200": (r) => r.status === 200 });
+    check(response, {"Login result code 1": (r) => r.body.includes('<result code="1">')})
+
+    headers= {
+            accept: 'application/xml, text/xml, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ base +'.pl-stage3.com',
+            priority: 'u=1, i',
+            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-csrf-token': csrfToken,
+            'x-requested-with': 'XMLHttpRequest',
+        },
+
+    response = http.post('https://'+ base +'.pl-stage3.com/admin/generators/management_mainpane.php',
+        {
+        time_offset: '-5',
+        nodeid: '2',
+        },
+        {
+        headers: {
+            accept: 'text/html, */*; q=0.01',
+            'accept-encoding': 'gzip, deflate, br, zstd',
+            'accept-language': 'en-US,en;q=0.9',
+            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            origin: 'https://'+ base +'.pl-stage3.com',
+            priority: 'u=1, i',
+            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+            'x-requested-with': 'XMLHttpRequest',
+        },
+        }
+    )
+    check(response, { "status equals 200": (r) => r.status === 200 });
+
+  })
+
+  // Automatically added sleep
+  sleep(1)
+}
+
+export function VALogin() {    
   describe('01_02_Printerlogic_Login', () => {
     const encodedUser = encode.run(USERNAME);
     const encodedPwd = encode.run(PASSWORD);
@@ -338,6 +841,8 @@ export function CreateFolder(_nodeID, _folderName) {
     _folderName = _folderName + '_' + _nodeID 
   }
   describe('01_04_Printerlogic_CreateFolder', () => {
+    // console.log('createfolder ' +_nodeID)
+    // console.log(headers)
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -348,10 +853,9 @@ export function CreateFolder(_nodeID, _folderName) {
         headers: headers,
       }
     )
+    // console.log('role: ' + JSON.stringify(response));
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
-    // console.log('role: ' + JSON.stringify(response.body));
-    
 
     response = http.post('https://'+ envURL +'/admin/design/addfolder.php?usepos=1',
       null,
@@ -416,7 +920,9 @@ export function CreateFolder(_nodeID, _folderName) {
         headers: headers,
       }
     )
+    console.log('role: ' + JSON.stringify(response));
     expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
