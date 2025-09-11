@@ -4,7 +4,7 @@ import { sleep, group, check, fail } from 'k6'
 import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
-import { checkResponse, addItemToJson, getResourceIdFromObject, failureLogs, removeById, addObject, findByType, findById  } from '../../../Utility.js'
+import { checkResponse, addItemToJson, getResourceIdFromObject, failureLogs, removeById, addObject, findByType, findById, validateItem, findParentId, encode, findBranchByName  } from '../../../Utility.js'
 import {} from '../../../users.json'
 
 export const options = {
@@ -266,7 +266,8 @@ export function Login() {
     expect(response.status, "response status").to.equal(200)
     // console.log('browse_complete: ' + JSON.stringify(response));
     tree = JSON.parse(response.body).n[0]
-    console.log(tree)
+    tree =  findBranchByName(tree, 'PerformanceRootTest' )
+    //  console.log(tree)
 
     // Find the root folder object by name
     const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
@@ -400,8 +401,8 @@ export function CreateFolder(_nodeID, _folderName) {
 
     // const newFolder = addItemToJson(tree, _nodeID, 'city', _folderName, NodeID)
     let newFolder = addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
-    console.log('newfolder added: ' + newFolder + NodeID);
-    console.log('tree: ' + JSON.stringify(tree));
+    // console.log('newfolder added: ' + newFolder + NodeID);
+    // console.log('tree: ' + JSON.stringify(tree));
     // console.log('newfolder: '+JSON.stringify(newFolder))
     // console.log(JSON.stringify(tree))
     
@@ -522,8 +523,8 @@ export function CreatePrinter(_nodeID){
       NodeID = findBetween(response.body, '<id>', '</id>')
       // const newPrinter = addItemToJson(tree, _nodeID, 'printer', 'PerformancePrinter_'+ _nodeID, NodeID)
       let newPrinter = addObject(tree, _nodeID, {r:"printer",t:"PerformancePrinter_"+_nodeID,"id":NodeID,"oid":0,"ci":0});
-      console.log('newPrinter: '+ newPrinter + NodeID);
-      console.log('tree: ' + JSON.stringify(tree));
+      // console.log('newPrinter: '+ newPrinter + NodeID);
+      // console.log('tree: ' + JSON.stringify(tree));
 
       response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -574,12 +575,21 @@ export function CreatePrinter(_nodeID){
 
 export function DeletePrinter(_nodeID){
   // _nodeID = getResourceIdFromObject(tree, _nodeID, "printer")
-  console.log('findbyID: '+ JSON.stringify(findById(tree, _nodeID)))
-  if(!findById(tree, _nodeID)){
-     if(!JSON.parse.findById(tree, _nodeID).r=='printer'){
+  // console.log('findbyID: '+ JSON.stringify(findById(tree, _nodeID)))
+  // console.log(tree)
+  // if(!findById(tree, _nodeID)){
+  //   let findme = findById(tree, _nodeID)
+  //   console.log('find printer' +JSON.stringify(findme))
+  //    if(!JSON.parse.findById(tree, _nodeID).r=='printer'){
+  //   let printers = findByType(tree, 'printer')
+  // console.log('printers: '+ JSON.stringify(printers))
+  // }}
+  if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer')
-    console.log('printers: '+ JSON.stringify(printers))
-  }}
+    // console.log('printers: '+ JSON.stringify(printers))
+    // console.log(_nodeID +'replaced with: '+ printers[1].id)
+    _nodeID = printers[1].id
+  }
   
   describe('01_06_Printerlogic_DeletePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -639,7 +649,7 @@ export function DeletePrinter(_nodeID){
     let printerRemoved = removeById(tree, _nodeID);
     console.log('Printer Remove: '+ printerRemoved + _nodeID)
     // console.log('deleteprinter: '+ response.body)
-    NodeID = _nodeID - 1
+   NodeID = findParentId(tree, _nodeID)
     // console.log('NodeID' +NodeID)
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -691,15 +701,21 @@ export function DeletePrinter(_nodeID){
 export function DeleteFolder(_nodeID){
   // _nodeID = getResourceIdFromObject(tree, _nodeID, "city")
   //  console.log('findbyID: '+ JSON.stringify(findById(tree, _nodeID)))
-  if(!findById(tree, _nodeID)){
-    if(!JSON.parse.findById(tree, _nodeID).r=='city'){
+  // if(!findById(tree, _nodeID)){
+  //   if(!JSON.parse.findById(tree, _nodeID).r=='city'){
+  //   let cities = findByType(tree, 'city')
+  //   // console.log('cities: '+ JSON.stringify(cities))
+  //   // console.log('Id not found: '+_nodeID)
+  //   _nodeID = cities[1].id
+  //   // console.log('ID replaced with: '+ _nodeID)
+  //   // console.log(tree)
+  // }}
+  if(!validateItem(tree, _nodeID, "city")){
     let cities = findByType(tree, 'city')
-    // console.log('cities: '+ JSON.stringify(cities))
-    // console.log('Id not found: '+_nodeID)
+    // console.log('printers: '+ JSON.stringify(cities))
+    // console.log(_nodeID +'replacced with: '+ cities[1].id)
     _nodeID = cities[1].id
-    // console.log('ID replaced with: '+ _nodeID)
-    // console.log(tree)
-  }}
+  }
 
   describe('01_07_Printerlogic_DeleteFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -757,8 +773,9 @@ export function DeleteFolder(_nodeID){
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     let folderRemoved = removeById(tree, _nodeID);
-    console.log('Folder Remove: '+ folderRemoved + _nodeID)
-    NodeID = _nodeID - 1
+    // console.log('Folder Remove: '+ folderRemoved + _nodeID)
+    //NodeID = findParentId(tree, _nodeID)
+    NodeID = findParentId(tree, _nodeID, 'city')
     // console.log('NodeID' +NodeID)
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -806,95 +823,6 @@ export function DeleteFolder(_nodeID){
   // Automatically added sleep
   sleep(1)
 }
-
-// TM - encode function from common-5395cd5a65.js
-// Modified to include missing variable declarations, e.g. "var i=0;"
-var encode = {
-	alphabet: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','0','1','2','3','4','5','6','7','8','9','+','/'],
-	dec2bin: function (dec) {
-		return ('00000000' + (dec >>> 0).toString(2)).slice(-8);
-	},
-
-	bin2dec: function (binStr) {
-		return parseInt(binStr,2);
-	},
-
-	char2dec: function (alpha) {
-		if(alpha.length > 1 || alpha.length < 1){
-			return null;
-		}
-		return alpha.charCodeAt(0);
-	},
-
-	string2byteStr: function (str){
-    let D, B;
-		var byteStr = '';
-		for(var i=0;i<str.length;i++){
-			D = this.char2dec(str[i]);
-			B = this.dec2bin(D);
-			byteStr += B;
-		}
-		return byteStr;
-	},
-
-	splitAtSix: function (str) {
-		var sixBinArr = [];
-		var t = '';
-		for(var i = 0; i < str.length; i++){
-			t += str[i];
-			if(t.length % 6 == 0 && i != 0){
-				sixBinArr.push(t);
-				t = '';
-			}
-		}
-		return sixBinArr;
-	},
-
-	bin2char64: function (str) {
-		var idx = parseInt(str,2);
-		return this.alphabet[idx];
-	},
-
-	padString: function (str){
-		// padd to length of 63
-		var overallLength = str.length + ( 3 - (str.length % 3)); // how many to get to multiple of 3
-		var neededChars = 0;
-		if(overallLength < 63){
-			neededChars = 63 - overallLength;
-		}
-		for(var i = 0; i < neededChars; i++){
-			var random = String.fromCharCode(Math.floor(Math.random() * (126 - 0) + 0));
-			str += random;
-		}
-		return str; // should be 63 characters
-	},
-
-	encode: function (str) {
-		// padd to min length of 63, multiple of 3
-		str = this.padString(str);
-		// change to binary string
-		var string = this.string2byteStr(str);
-		// split
-		var a = this.splitAtSix(string);
-		var sixFourCharStr = '';
-		// convert
-		for(var i = 0; i < a.length; i++){
-			var c = this.bin2char64(a[i]);
-			sixFourCharStr += c;
-		}
-		return sixFourCharStr;
-	},
-
-	run: function (str) {
-		var utf8EncodedStr = encodeURIComponent(str);
-		var length = utf8EncodedStr.length;
-		var firstEncoded = this.encode(utf8EncodedStr);
-		var lenHex = length.toString(16);
-		var preEncoded = '0x' + lenHex + '~' + firstEncoded;
-		var lastEncoded = this.encode(preEncoded);
-		return lastEncoded;
-	}
-};
 
 // export function handleSummary(data) {
 //   return {

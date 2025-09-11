@@ -183,3 +183,156 @@ export function removeById(node, id) {
   
   return false;
 }
+
+export function validateItem(tree, targetId, targetType) {
+  function search(node) {
+    if (String(node.id) === String(targetId) && node.r === targetType) {
+      return true;
+    }
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) {
+        if (search(child)) return true;
+      }
+    }
+    return false;
+  }
+  return search(tree);
+}
+
+export function findParentId(node, targetId, targetType, parentId = null) {
+  console.log('in find parent')
+  // First check if target exists at all
+  if (!validateItem(node, targetId, targetType)) {
+    // console.log( targetId + ' doesnt exist')
+    const found = findByType(node, 'city')
+    if(found.length > 2){
+      const num =Math.floor(Math.random() * (found.length - 1)) + 1;
+      // console.log('found.length= '+ found.length)
+      // console.log('num= '+ num)
+      // console.log('new item '+ found[num].id)
+      return found[num].id
+    }
+    // console.log('failed in find parent')
+    return null;
+  }
+
+  // Normal recursion
+  if (String(node.id) === String(targetId)) {
+    // console.log('in find parent success '+ parentId)
+    return parentId;
+  }
+
+  if (Array.isArray(node.n)) {
+    for (const child of node.n) {
+      const result = findParentId(child, targetId, node.id);
+      if (result !== null) {
+        // console.log('in find parent success '+ result)
+        return result;
+      }
+    }
+  }
+  // console.log( targetId + ' has no parent')
+  return null;
+}
+
+export function findBranchByName(node, targetName) {
+  if (node.t === targetName) {
+    return node; // return the full branch starting here
+  }
+
+  if (Array.isArray(node.n)) {
+    for (const child of node.n) {
+      const result = findBranchByName(child, targetName);
+      if (result) return result;
+    }
+  }
+
+  return null; // not found in this branch
+}
+
+export var encode = {
+	alphabet: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','0','1','2','3','4','5','6','7','8','9','+','/'],
+	dec2bin: function (dec) {
+		return ('00000000' + (dec >>> 0).toString(2)).slice(-8);
+	},
+
+	bin2dec: function (binStr) {
+		return parseInt(binStr,2);
+	},
+
+	char2dec: function (alpha) {
+		if(alpha.length > 1 || alpha.length < 1){
+			return null;
+		}
+		return alpha.charCodeAt(0);
+	},
+
+	string2byteStr: function (str){
+    let D, B;
+		var byteStr = '';
+		for(var i=0;i<str.length;i++){
+			D = this.char2dec(str[i]);
+			B = this.dec2bin(D);
+			byteStr += B;
+		}
+		return byteStr;
+	},
+
+	splitAtSix: function (str) {
+		var sixBinArr = [];
+		var t = '';
+		for(var i = 0; i < str.length; i++){
+			t += str[i];
+			if(t.length % 6 == 0 && i != 0){
+				sixBinArr.push(t);
+				t = '';
+			}
+		}
+		return sixBinArr;
+	},
+
+	bin2char64: function (str) {
+		var idx = parseInt(str,2);
+		return this.alphabet[idx];
+	},
+
+	padString: function (str){
+		// padd to length of 63
+		var overallLength = str.length + ( 3 - (str.length % 3)); // how many to get to multiple of 3
+		var neededChars = 0;
+		if(overallLength < 63){
+			neededChars = 63 - overallLength;
+		}
+		for(var i = 0; i < neededChars; i++){
+			var random = String.fromCharCode(Math.floor(Math.random() * (126 - 0) + 0));
+			str += random;
+		}
+		return str; // should be 63 characters
+	},
+
+	encode: function (str) {
+		// padd to min length of 63, multiple of 3
+		str = this.padString(str);
+		// change to binary string
+		var string = this.string2byteStr(str);
+		// split
+		var a = this.splitAtSix(string);
+		var sixFourCharStr = '';
+		// convert
+		for(var i = 0; i < a.length; i++){
+			var c = this.bin2char64(a[i]);
+			sixFourCharStr += c;
+		}
+		return sixFourCharStr;
+	},
+
+	run: function (str) {
+		var utf8EncodedStr = encodeURIComponent(str);
+		var length = utf8EncodedStr.length;
+		var firstEncoded = this.encode(utf8EncodedStr);
+		var lenHex = length.toString(16);
+		var preEncoded = '0x' + lenHex + '~' + firstEncoded;
+		var lastEncoded = this.encode(preEncoded);
+		return lastEncoded;
+	}
+};
