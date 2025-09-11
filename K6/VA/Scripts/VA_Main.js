@@ -42,7 +42,7 @@ PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 
 
 export default function main() {
-  // OpenApp();
+ 
   SassLogin();
   // VALogin();
   for(let i=0; i<2; i++){
@@ -57,81 +57,6 @@ export default function main() {
   // Modify();  
   // Logout()
   }
-
-export function OpenApp() {
-  describe('01_01_Printerlogic_OpenApp', () => {
-    response = http.get('https://'+ envURL +'/admin/', {
-      headers: {
-        accept:
-          'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-        'accept-encoding': 'gzip, deflate, br, zstd',
-        'accept-language': 'en-US,en;q=0.9',
-        priority: 'u=0, i',
-        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'sec-fetch-dest': 'document',
-        'sec-fetch-mode': 'navigate',
-        'sec-fetch-site': 'none',
-        'sec-fetch-user': '?1',
-        'upgrade-insecure-requests': '1',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-      },
-    })
-
-    response = http.get('https://'+ envURL +'/admin/start-session', {
-      headers: {
-        accept: 'application/json, text/javascript, */*; q=0.01',
-        'accept-encoding': 'gzip, deflate, br, zstd',
-        'accept-language': 'en-US,en;q=0.9',
-        priority: 'u=1, i',
-        referer: 'https://'+ envURL +'/admin/',
-        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        'sec-ch-ua-mobile': '?0',
-        'sec-ch-ua-platform': '"Windows"',
-        'sec-fetch-dest': 'empty',
-        'sec-fetch-mode': 'cors',
-        'sec-fetch-site': 'same-origin',
-        'user-agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-requested-with': 'XMLHttpRequest',
-      },
-    })
-
-    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
-      {
-        autoselectdefault: 'false',
-        child_id: '0',
-        filter_name: 'admin_console_folder',
-        formatter_name: 'json',
-        open_root: '1',
-        node_id_prefix: 'b',
-        use_checkboxes: '0',
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
-          priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-  })
-}
 
 export function SassLogin(){
   const str = envURL;
@@ -635,7 +560,80 @@ export function SassLogin(){
   sleep(1)
 }
 
-export function VALogin() {    
+export function VALogin() {  
+    describe('01_01_Printerlogic_OpenApp', () => {
+    response = http.get('https://'+ envURL +'/admin/', {
+      headers: {
+        accept:
+          'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=0, i',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'none',
+        'sec-fetch-user': '?1',
+        'upgrade-insecure-requests': '1',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+      },
+    })
+
+    response = http.get('https://'+ envURL +'/admin/start-session', {
+      headers: {
+        accept: 'application/json, text/javascript, */*; q=0.01',
+        'accept-encoding': 'gzip, deflate, br, zstd',
+        'accept-language': 'en-US,en;q=0.9',
+        priority: 'u=1, i',
+        referer: 'https://'+ envURL +'/admin/',
+        'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+        'sec-ch-ua-mobile': '?0',
+        'sec-ch-ua-platform': '"Windows"',
+        'sec-fetch-dest': 'empty',
+        'sec-fetch-mode': 'cors',
+        'sec-fetch-site': 'same-origin',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+    })
+
+    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
+      {
+        autoselectdefault: 'false',
+        child_id: '0',
+        filter_name: 'admin_console_folder',
+        formatter_name: 'json',
+        open_root: '1',
+        node_id_prefix: 'b',
+        use_checkboxes: '0',
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+  })
+
   describe('01_02_Printerlogic_Login', () => {
     const encodedUser = encode.run(USERNAME);
     const encodedPwd = encode.run(PASSWORD);
