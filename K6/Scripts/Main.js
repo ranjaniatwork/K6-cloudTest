@@ -32,7 +32,7 @@ export const options = {
 let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput, ott
 
 try {
-  users = JSON.parse(open('../../../users.json'));
+  users = JSON.parse(open('../../users.json'));
 } catch (e) {
   console.log("No users.json file found, using credentials from environment variables.");
 }
@@ -808,7 +808,6 @@ export function VALogin() {
       }
     )
     expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     expect(response.body, 'response contains successful').to.include('<result code="1"><desc>Successful</desc>');
     // console.log('role: ' + JSON.stringify(response.body));
 

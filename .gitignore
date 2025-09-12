@@ -1,6 +1,9 @@
 # k6 working docs
 scratchpad.json
+# k6 login info
 users.json
+clientCheckinTokens.json
+# k6 Reporting
 summary.json
 failures.json
 
