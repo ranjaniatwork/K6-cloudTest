@@ -29,17 +29,17 @@ export const options = {
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput, ott
+let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env
 
 try {
   users = JSON.parse(open('../../users.json'));
 } catch (e) {
   console.log("No users.json file found, using credentials from environment variables.");
 }
-envURL = users ? users[0].env : __ENV.ENVIRONMENT || "'+ envURL +'";
+envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
-
+Env = users ? users[0].env : __ENV.ENV || "SASS";
 
 export default function main() {
  
@@ -58,7 +58,27 @@ export default function main() {
   // Logout()
   }
 
-export function SassLogin(envURL){
+ export function Login(Env, envURL, USERNAME, PASSWORD) {
+  let Data
+  console.log('env '+Env)
+  if(Env == "SASS"){
+    console.log(1)
+    Data = SassLogin(envURL, USERNAME, PASSWORD);
+  }else {
+    console.log(2)
+    Data = VALogin(envURL, USERNAME, PASSWORD);
+  }
+  console.log('main: '+JSON.stringify(Data))
+  const headers = JSON.parse(Data).headers
+  let NodeID = JSON.parse(Data).NodeID
+
+  return {
+    headers: headers,
+    NodeID: NodeID,
+  }
+ }
+
+export function SassLogin( envURL, USERNAME, PASSWORD){
   const str = envURL;
   const base = str.split(".")[0];
 
@@ -224,7 +244,7 @@ export function SassLogin(envURL){
 
   group('01_02_Printerlogic_Login_SASS', function () {
     response = http.post('https://plat-api.app.pl-stage3.com/v1/login/simple',
-      '{"username":"devops@vasion.com","password":"P3rftesting!"}',
+      '{"username":"'+ USERNAME +'","password":"'+ PASSWORD +'"}',
       {
         headers: {
           accept: 'application/json, text/plain, */*',
@@ -552,7 +572,7 @@ export function SassLogin(envURL){
   }
 }
 
-export function VALogin(envURL) {  
+export function VALogin(envURL, USERNAME, PASSWORD) {  
     describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://'+ envURL +'/admin/', {
       headers: {
@@ -657,7 +677,6 @@ export function VALogin(envURL) {
         },
       }
     )
-    // console.log('Login: ' + JSON.stringify(response));
     expect(response.status, "response status").to.equal(200)  
   })
 
@@ -817,7 +836,7 @@ export function VALogin(envURL) {
 }
 
 //folders have their parent node appended to folderName
-export function CreateFolder(_nodeID ) {
+export function CreateFolder(headers, _nodeID ) {
   let _folderName = 'PerformanceTest'
   if (!rootTestNode){
     _nodeID = '2'
@@ -895,7 +914,6 @@ export function CreateFolder(_nodeID ) {
         headers: headers,
       }
     )
-    console.log('role: ' + JSON.stringify(response));
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -935,7 +953,7 @@ export function CreateFolder(_nodeID ) {
   }
 }
 
-export function CreatePrinter(_nodeID){
+export function CreatePrinter(headers, _nodeID){
   describe('01_05_Printerlogic_CreatePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -1054,7 +1072,7 @@ export function CreatePrinter(_nodeID){
   }
 }
 
-export function DeletePrinter(_nodeID){
+export function DeletePrinter(headers, _nodeID){
  
   if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer')
@@ -1117,10 +1135,7 @@ export function DeletePrinter(_nodeID){
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     let printerRemoved = removeById(tree, _nodeID);
-    console.log('Printer Remove: '+ printerRemoved + _nodeID)
-    // console.log('deleteprinter: '+ response.body)
    NodeID = findParentId(tree, _nodeID)
-    // console.log('NodeID' +NodeID)
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
@@ -1172,7 +1187,7 @@ export function DeletePrinter(_nodeID){
   }
 }
 
-export function DeleteFolder(_nodeID){
+export function DeleteFolder(headers, _nodeID){
   if(!validateItem(tree, _nodeID, "city")){
     let cities = findByType(tree, 'city')
     _nodeID = cities[1].id
