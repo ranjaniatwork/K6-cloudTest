@@ -29,7 +29,7 @@ export const options = {
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env
 
 try {
   users = JSON.parse(open('../../users.json'));
@@ -42,17 +42,15 @@ PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
 
 export default function main() {
- 
-  SassLogin();
-  // VALogin();
+  Login(Env, envURL, USERNAME, PASSWORD);
   for(let i=0; i<2; i++){
-    CreateFolder(NodeID);   //rootTestNode is the folder where performance folders and printers will be created
+    CreateFolder(tree, headers, NodeID);   //rootTestNode is the folder where performance folders and printers will be created
   }
-   CreatePrinter(NodeID);
+   CreatePrinter(tree, headers, NodeID)
   const num = Math.floor(Math.random() * 10) + 1;
   // if(num === 1){
-    // DeletePrinter(NodeID);
-    // DeleteFolder(NodeID);
+  //  DeletePrinter(tree, headers, NodeID)
+  //  DeleteFolder(tree, headers, NodeID)
   // }
   // Modify();  
   // Logout()
@@ -60,19 +58,18 @@ export default function main() {
 
  export function Login(Env, envURL, USERNAME, PASSWORD) {
   let Data
-  console.log('env '+Env)
   if(Env == "SASS"){
-    console.log(1)
     Data = SassLogin(envURL, USERNAME, PASSWORD);
   }else {
-    console.log(2)
     Data = VALogin(envURL, USERNAME, PASSWORD);
   }
-  console.log('main: '+JSON.stringify(Data))
-  const headers = JSON.parse(Data).headers
-  let NodeID = JSON.parse(Data).NodeID
+  const LoginData = Data
+  const headers = LoginData.headers
+  let NodeID = LoginData.NodeID
+  let tree = LoginData.tree
 
   return {
+    tree: tree,
     headers: headers,
     NodeID: NodeID,
   }
@@ -354,7 +351,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
     })
     check(response, { "status equals 201": (r) => r.status === 201 });
+    
     ott = findBetween(response.body, 'token":"', '"')
+    
     response = http.post('https://'+ base +'.pl-stage3.com/admin/',
             {
             ott: ott,
@@ -475,12 +474,8 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     tree = JSON.parse(response.body)
     tree =  findBranchByName(tree.n[0], 'PerformanceRootTest' )
 
-    // Find the root folder object by name
-    const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
-
     // Grab its id
-    rootTestNode = node ? node.id : null;
-    NodeID = rootTestNode;
+    const NodeID = tree ? tree.id : null;
 
     response = http.post('https://'+ base +'.pl-stage3.com/admin/query/role.php',
         {
@@ -567,6 +562,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   sleep(1)
 
   return {
+    tree: tree,
     headers: headers,
     NodeID: NodeID,
   }
@@ -775,12 +771,8 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     tree = JSON.parse(response.body).n[0]
     tree =  findBranchByName(tree, 'PerformanceRootTest' )
 
-    // Find the root folder object by name
-    const node = tree.n?.find(item => item.r === "city" && item.t === "PerformanceRootTest")  ?? null
-
     // Grab its id
-    rootTestNode = node ? node.id : null;
-    NodeID = rootTestNode;
+    const NodeID = node ? node.id : null;
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
@@ -830,20 +822,22 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
   sleep(1)
 
    return {
+    tree: tree,
     headers: headers,
     NodeID: NodeID,
   }
 }
 
 //folders have their parent node appended to folderName
-export function CreateFolder(headers, _nodeID ) {
+export function CreateFolder(tree, headers, _nodeID ) {
   let _folderName = 'PerformanceTest'
-  if (!rootTestNode){
+  if (!_nodeID){
     _nodeID = '2'
     _folderName = 'PerformanceRootTest'
   }else{
     _folderName = _folderName + '_' + _nodeID 
   }
+
   describe('01_04_Printerlogic_CreateFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
@@ -900,7 +894,7 @@ export function CreateFolder(headers, _nodeID ) {
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
-    rootTestNode = NodeID
+    // rootTestNode = NodeID
 
     let newFolder = addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
     
@@ -949,11 +943,13 @@ export function CreateFolder(headers, _nodeID ) {
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
-export function CreatePrinter(headers, _nodeID){
+export function CreatePrinter(tree, headers, _nodeID){
   describe('01_05_Printerlogic_CreatePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -1068,11 +1064,13 @@ export function CreatePrinter(headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
-export function DeletePrinter(headers, _nodeID){
+export function DeletePrinter(tree, headers, _nodeID){
  
   if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer')
@@ -1183,11 +1181,13 @@ export function DeletePrinter(headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
-export function DeleteFolder(headers, _nodeID){
+export function DeleteFolder(tree, headers, _nodeID){
   if(!validateItem(tree, _nodeID, "city")){
     let cities = findByType(tree, 'city')
     _nodeID = cities[1].id
