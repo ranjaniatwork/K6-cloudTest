@@ -200,25 +200,18 @@ export function validateItem(tree, targetId, targetType) {
 }
 
 export function findParentId(node, targetId, targetType, parentId = null) {
-  console.log('in find parent')
   // First check if target exists at all
   if (!validateItem(node, targetId, targetType)) {
-    // console.log( targetId + ' doesnt exist')
     const found = findByType(node, 'city')
     if(found.length > 2){
       const num =Math.floor(Math.random() * (found.length - 1)) + 1;
-      // console.log('found.length= '+ found.length)
-      // console.log('num= '+ num)
-      // console.log('new item '+ found[num].id)
       return found[num].id
     }
-    // console.log('failed in find parent')
     return null;
   }
 
   // Normal recursion
   if (String(node.id) === String(targetId)) {
-    // console.log('in find parent success '+ parentId)
     return parentId;
   }
 
@@ -226,12 +219,10 @@ export function findParentId(node, targetId, targetType, parentId = null) {
     for (const child of node.n) {
       const result = findParentId(child, targetId, node.id);
       if (result !== null) {
-        // console.log('in find parent success '+ result)
         return result;
       }
     }
   }
-  // console.log( targetId + ' has no parent')
   return null;
 }
 
