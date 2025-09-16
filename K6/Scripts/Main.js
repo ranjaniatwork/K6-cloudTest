@@ -11,6 +11,9 @@ export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
   summaryTimeUnit: 's',
    thresholds: {
+    'group_duration{group:::01_01_Printerlogic_OpenApp_SASS}': ['p(90) < 2000'],
+    'group_duration{group:::01_02_Printerlogic_Login_SASS}': ['p(90) < 2000'],
+    'group_duration{group:::01_03_Printerlogic_LoadPage_SASS}': ['p(90) < 2000'],
     'group_duration{group:::01_01_Printerlogic_OpenApp}': ['p(90) < 2000'],
     'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 2000'],
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
@@ -29,7 +32,7 @@ export const options = {
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env, Data
 
 try {
   users = JSON.parse(open('../../users.json'));
@@ -42,18 +45,8 @@ PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
 
 export default function main() {
-  Login(Env, envURL, USERNAME, PASSWORD);
-  for(let i=0; i<2; i++){
-    CreateFolder(tree, headers, NodeID);   //rootTestNode is the folder where performance folders and printers will be created
-  }
-   CreatePrinter(tree, headers, NodeID)
-  const num = Math.floor(Math.random() * 10) + 1;
-  // if(num === 1){
-  //  DeletePrinter(tree, headers, NodeID)
-  //  DeleteFolder(tree, headers, NodeID)
-  // }
-  // Modify();  
-  // Logout()
+  CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD)
+
   }
 
  export function Login(Env, envURL, USERNAME, PASSWORD) {
@@ -79,7 +72,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   const str = envURL;
   const base = str.split(".")[0];
 
-  group('01_01_Printerlogic_OpenApp_SASS', function () {
+  describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
         headers: {
         accept:
@@ -99,7 +92,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://'+ base +'.pl-stage3.com/admin/start-session', {
       headers: {
@@ -119,7 +112,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-requested-with': 'XMLHttpRequest',
       },
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
       {
@@ -152,7 +145,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
   
     response = http.get('https://'+ base +'.vac.pl-stage3.com/login?redirect=/print', {
         headers: {
@@ -173,6 +166,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://'+ base +'.vac.pl-stage3.com/vac-ui-stack/importmap.json', {
         headers: {
@@ -191,6 +185,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://plat-api.app.pl-stage3.com/v1/tenants/'+ base +'/settings', {
         headers: {
@@ -211,7 +206,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-site-id': ''+ base +'',
         },
     })
-
+    expect(response.status, "response status").to.equal(200)
     response = http.post('https://api2.amplitude.com/2/httpapi',
         '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.pl-stage3.com/","referring_domain":"'+ base +'.pl-stage3.com","[Amplitude] Page Domain":"'+ base +'.vac.pl-stage3.com","[Amplitude] Page Location":"https://'+ base +'.vac.pl-stage3.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.pl-stage3.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
         {
@@ -234,12 +229,13 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
+    expect(response.status, "response status").to.equal(200)
   })
 
   // Automatically added sleep
   sleep(1)
 
-  group('01_02_Printerlogic_Login_SASS', function () {
+  describe('01_02_Printerlogic_Login_SASS', () => {
     response = http.post('https://plat-api.app.pl-stage3.com/v1/login/simple',
       '{"username":"'+ USERNAME +'","password":"'+ PASSWORD +'"}',
       {
@@ -263,7 +259,8 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
       }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('loggedin":"true');
 
     response = http.get('https://plat-api.app.pl-stage3.com/v1/tokens/users', {
       headers: {
@@ -284,10 +281,10 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-site-id': ''+ base +'',
       },
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
   })
 
-  group('01_03_Printerlogic_LoadPage_SASS', function () {
+  describe('01_03_Printerlogic_LoadPage_SASS', () => {
     response = http.get('https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint', {
           headers: {
             accept:
@@ -307,8 +304,8 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'user-agent':
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           },
-        })
-        check(response, { "status equals 200": (r) => r.status === 200 });
+    })
+    expect(response.status, "response status").to.equal(200)
     
     response = http.get('https://'+ base +'.vac.pl-stage3.com/print', {
         headers: {
@@ -329,7 +326,8 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
+
 
     response = http.post('https://plat-api.app.pl-stage3.com/v1/one-time-tokens', null, {
         headers: {
@@ -351,7 +349,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
     })
     check(response, { "status equals 201": (r) => r.status === 201 });
-    
     ott = findBetween(response.body, 'token":"', '"')
     
     response = http.post('https://'+ base +'.pl-stage3.com/admin/',
@@ -381,7 +378,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             },
             }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
         
     
@@ -405,7 +402,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
         {
@@ -438,7 +435,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php?',
         {
@@ -470,7 +467,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree =  findBranchByName(tree.n[0], 'PerformanceRootTest' )
 
@@ -505,7 +502,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
     check(response, {"Login result code 1": (r) => r.body.includes('<result code="1">')})
 
     headers= {
@@ -554,7 +551,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
-    check(response, { "status equals 200": (r) => r.status === 200 });
+    expect(response.status, "response status").to.equal(200)
 
   })
 
@@ -1301,12 +1298,13 @@ export function DeleteFolder(tree, headers, _nodeID){
   }
 }
 
-// export function handleSummary(data) {
-//   return {
-//     "summary.json": JSON.stringify(data, null, 2),
-//     "failures.json": JSON.stringify(failureLogs, null, 2), // write all failures
-//     // stdout: JSON.stringify(data, null, 2), // still print summary
-//   };
-// }
-
+export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
+    Data = Login(Env, envURL, USERNAME, PASSWORD);
+    console.log('create: ' +JSON.stringify(Data))
+    headers = Data.headers
+    NodeID = Data.NodeID
+    tree = Data.tree
+    CreateFolder(tree, headers, NodeID);
+    CreatePrinter(tree, headers, NodeID)
+}
 
