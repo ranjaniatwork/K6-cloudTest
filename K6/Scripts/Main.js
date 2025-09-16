@@ -8,6 +8,13 @@ import { checkResponse,  removeById, addObject, findByType, validateItem, findPa
 import {} from '../../users.json'
 
 export const options = {
+  cloud: {
+    // Project: Default project
+    projectID: 3789495,
+    // Test runs with the same name groups test runs together.
+    name: 'Test (16/09/2025-09:02:54)',
+    staticIPs: true,
+  },
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
   summaryTimeUnit: 's',
    thresholds: {
@@ -92,6 +99,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://'+ base +'.pl-stage3.com/admin/start-session', {
@@ -112,6 +120,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-requested-with': 'XMLHttpRequest',
       },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
@@ -145,6 +154,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   
     response = http.get('https://'+ base +'.vac.pl-stage3.com/login?redirect=/print', {
@@ -166,6 +176,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://'+ base +'.vac.pl-stage3.com/vac-ui-stack/importmap.json', {
@@ -185,6 +196,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://plat-api.app.pl-stage3.com/v1/tenants/'+ base +'/settings', {
@@ -206,7 +218,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-site-id': ''+ base +'',
         },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
+
     response = http.post('https://api2.amplitude.com/2/httpapi',
         '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.pl-stage3.com/","referring_domain":"'+ base +'.pl-stage3.com","[Amplitude] Page Domain":"'+ base +'.vac.pl-stage3.com","[Amplitude] Page Location":"https://'+ base +'.vac.pl-stage3.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.pl-stage3.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
         {
@@ -229,6 +243,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
 
@@ -259,6 +274,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: 'loggedin":"true'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('loggedin":"true');
 
@@ -281,6 +297,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-site-id': ''+ base +'',
       },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
 
@@ -305,8 +322,11 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           },
     })
+    console.log('print ' +JSON.stringify(response))
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     
+
     response = http.get('https://'+ base +'.vac.pl-stage3.com/print', {
         headers: {
         accept:
@@ -326,6 +346,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
 
@@ -348,8 +369,10 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-site-id': ''+ base +'',
         },
     })
+    checkResponse(response, {expectStatus: 201});
     expect(response.status, "response status").to.equal(201)
     ott = findBetween(response.body, 'token":"', '"')
+    // console.log('OTT ' +response.body)
     
     response = http.post('https://'+ base +'.pl-stage3.com/admin/',
             {
@@ -378,6 +401,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             },
             }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
         
@@ -402,6 +426,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
@@ -435,6 +460,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php?',
@@ -467,6 +493,8 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
+    // console.log('browsercomplete ' +response.body)
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree =  findBranchByName(tree.n[0], 'PerformanceRootTest' )
@@ -502,6 +530,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -551,9 +580,12 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
 
+  // console.log(tree);
+  // console.log(NodeID);
   // Automatically added sleep
   sleep(1)
 
@@ -669,6 +701,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)  
   })
 
@@ -694,6 +727,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
       }, 
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
     
@@ -715,6 +749,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         'x-requested-with': 'XMLHttpRequest',
       },
     })
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
@@ -748,6 +783,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php?',
@@ -763,6 +799,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body).n[0]
     tree =  findBranchByName(tree, 'PerformanceRootTest' )
@@ -799,6 +836,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -811,6 +849,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
          headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
 
@@ -845,6 +884,7 @@ export function CreateFolder(tree, headers, _nodeID ) {
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -870,6 +910,7 @@ export function CreateFolder(tree, headers, _nodeID ) {
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
@@ -903,6 +944,7 @@ export function CreateFolder(tree, headers, _nodeID ) {
         headers: headers,
       }
     )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -932,6 +974,7 @@ export function CreateFolder(tree, headers, _nodeID ) {
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
   // Automatically added sleep
@@ -956,6 +999,7 @@ export function CreatePrinter(tree, headers, _nodeID){
           headers: headers,
         }
       )
+      checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
       expect(response.status, "response status").to.equal(200)
       expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -978,7 +1022,8 @@ export function CreatePrinter(tree, headers, _nodeID){
           'x-requested-with': 'XMLHttpRequest',
         },
       })
-      expect(response.status, "response status").to.equal(200)
+      checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
 
       response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
         {
@@ -1024,6 +1069,7 @@ export function CreatePrinter(tree, headers, _nodeID){
           headers: headers,
         }
       )
+      checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
       expect(response.status, "response status").to.equal(200)
       expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -1053,7 +1099,8 @@ export function CreatePrinter(tree, headers, _nodeID){
           },
         }
       )
-      expect(response.status, "response status").to.equal(200)
+      checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
     })
     // Automatically added sleep
   sleep(1)
@@ -1113,6 +1160,7 @@ export function DeletePrinter(tree, headers, _nodeID){
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
@@ -1170,6 +1218,7 @@ export function DeletePrinter(tree, headers, _nodeID){
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
   // Automatically added sleep
@@ -1229,6 +1278,7 @@ export function DeleteFolder(tree, headers, _nodeID){
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
@@ -1286,6 +1336,7 @@ export function DeleteFolder(tree, headers, _nodeID){
         },
       }
     )
+    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
   // Automatically added sleep
@@ -1299,9 +1350,11 @@ export function DeleteFolder(tree, headers, _nodeID){
 export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
     Data = Login(Env, envURL, USERNAME, PASSWORD);
     console.log('create: ' +JSON.stringify(Data))
+    console.log(tree)
     headers = Data.headers
     NodeID = Data.NodeID
     tree = Data.tree
+    console.log(tree)
     CreateFolder(tree, headers, NodeID);
     CreatePrinter(tree, headers, NodeID)
 }
