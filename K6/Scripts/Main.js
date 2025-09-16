@@ -472,7 +472,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     tree =  findBranchByName(tree.n[0], 'PerformanceRootTest' )
 
     // Grab its id
-    const NodeID = tree ? tree.id : null;
+    NodeID = tree ? tree.id : null;
 
     response = http.post('https://'+ base +'.pl-stage3.com/admin/query/role.php',
         {
@@ -890,9 +890,8 @@ export function CreateFolder(tree, headers, _nodeID ) {
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
-    // rootTestNode = NodeID
 
-    let newFolder = addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
+    addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
     
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
