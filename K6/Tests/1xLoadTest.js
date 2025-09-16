@@ -1,9 +1,4 @@
-import { sleep, group, check, fail } from 'k6'
-import http from 'k6/http'
-import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
-import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
-import { checkResponse, addItemToJson, getResourceIdFromObject, failureLogs, removeById, addObject, findByType, findById, validateItem, findParentId, encode, findBranchByName  } from '../../Utility.js'
-import { CreateFolder, CreatePrinter, DeletePrinter, DeleteFolder, Login} from '../Scripts/Main.js'
+import { CreateFolder, CreatePrinter, DeletePrinter, DeleteFolder, Login, CreateFolderandPrinter, SassLogin } from '../Scripts/Main.js'
 import { CheckIn } from '../Scripts/clientcheckin.js'
 
 export const options = {
@@ -42,7 +37,7 @@ export const options = {
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, rootTestNode, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env
+let USERNAME, PASSWORD, users, envURL, Env
 
 try {
   users = JSON.parse(open('../../users.json'));
@@ -54,7 +49,7 @@ USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
 
-export default function main() {
+export default function () {
 
 }
 
@@ -69,12 +64,7 @@ export function Delete() {
 }
 
 export function Create() {
-    const Data = Login(Env, envURL, USERNAME, PASSWORD);
-    console.log('create: ' +Data)
-    const headers = Data.headers
-    let NodeID = Data.NodeID
-    CreateFolder(headers, NodeID);
-    CreatePrinter(headers, NodeID)
+     CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD)
 }
 
 export function ClientCheckin() {
