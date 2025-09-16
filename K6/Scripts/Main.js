@@ -1,10 +1,10 @@
 // Creator: WebInspector 537.36
 
-import { sleep, group, check, fail } from 'k6'
+import { sleep } from 'k6'
 import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
-import { checkResponse, addItemToJson, getResourceIdFromObject, failureLogs, removeById, addObject, findByType, findById, validateItem, findParentId, encode, findBranchByName  } from '../../Utility.js'
+import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName  } from '../../Utility.js'
 import {} from '../../users.json'
 
 export const options = {
@@ -348,7 +348,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'x-site-id': ''+ base +'',
         },
     })
-    check(response, { "status equals 201": (r) => r.status === 201 });
+    expect(response.status, "response status").to.equal(201)
     ott = findBetween(response.body, 'token":"', '"')
     
     response = http.post('https://'+ base +'.pl-stage3.com/admin/',
@@ -503,7 +503,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         }
     )
     expect(response.status, "response status").to.equal(200)
-    check(response, {"Login result code 1": (r) => r.body.includes('<result code="1">')})
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     headers= {
             accept: 'application/xml, text/xml, */*; q=0.01',
@@ -552,7 +552,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         }
     )
     expect(response.status, "response status").to.equal(200)
-
   })
 
   // Automatically added sleep
