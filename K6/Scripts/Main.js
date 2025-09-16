@@ -322,7 +322,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           },
     })
-    console.log('print ' +JSON.stringify(response))
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     
@@ -372,7 +371,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 201});
     expect(response.status, "response status").to.equal(201)
     ott = findBetween(response.body, 'token":"', '"')
-    // console.log('OTT ' +response.body)
     
     response = http.post('https://'+ base +'.pl-stage3.com/admin/',
             {
@@ -493,7 +491,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         }
     )
-    // console.log('browsercomplete ' +response.body)
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
@@ -583,9 +580,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
-
-  // console.log(tree);
-  // console.log(NodeID);
   // Automatically added sleep
   sleep(1)
 
@@ -1349,12 +1343,9 @@ export function DeleteFolder(tree, headers, _nodeID){
 
 export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
     Data = Login(Env, envURL, USERNAME, PASSWORD);
-    console.log('create: ' +JSON.stringify(Data))
-    console.log(tree)
     headers = Data.headers
     NodeID = Data.NodeID
     tree = Data.tree
-    console.log(tree)
     CreateFolder(tree, headers, NodeID);
     CreatePrinter(tree, headers, NodeID)
 }
