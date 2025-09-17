@@ -34,7 +34,7 @@ export default function main() {
     CheckIn();
 }
 
-export function CheckIn() {
+export function CheckIn(envURL, token) {
   describe('02_01_Printerlogic_ClientCheckin', () => {
     // TODO get actual sized checkIn body 
     response = http.post('https://'+ envURL +'/client/gateway.php?checkin=1',

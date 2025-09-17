@@ -184,6 +184,22 @@ export function removeById(node, id) {
   return false;
 }
 
+export function findNode(tree, targetId, targetType) {
+  function search(node) {
+    if (String(node.id) === String(targetId) && node.r === targetType) {
+      return node;
+    }
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) {
+        const result = search(child);
+        if (result) return result;
+      }
+    }
+    return null;
+  }
+  return search(tree);
+}
+
 export function validateItem(tree, targetId, targetType) {
   function search(node) {
     if (String(node.id) === String(targetId) && node.r === targetType) {
