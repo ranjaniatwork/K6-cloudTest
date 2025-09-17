@@ -820,7 +820,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     tree =  findBranchByName(tree, 'PerformanceRootTest' )
 
     // Grab its id
-    const NodeID = node ? node.id : null;
+    const NodeID = tree ? tree.id : null;
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
