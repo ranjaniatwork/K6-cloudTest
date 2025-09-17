@@ -4,7 +4,7 @@ import { sleep } from 'k6'
 import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
-import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName  } from '../../Utility.js'
+import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
 import {} from '../../users.json'
 
 export const options = {
@@ -1341,12 +1341,265 @@ export function DeleteFolder(tree, headers, _nodeID){
   }
 }
 
+export function ModifyFolder(tree, headers, _nodeID){
+  let node
+  if(!validateItem(tree, _nodeID, "city")){
+    let cities = findByType(tree, 'city')
+    node = cities[1]
+  } else {
+    node = findNode(tree, NodeID, 'city')
+  }
+
+  describe('01_07_Printerlogic_DeleteFolder', () => {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: node.id,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: node.id,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
+
+    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
+      {
+        action: 'apply_data',
+        setfolder: '1', 
+        nodeid: node.id,
+        doGetNode: node.id,
+        city_title: node.t + '_Modified',
+        node_hidden: ''      
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    NodeID = findParentId(tree, _nodeID, 'city')
+
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: NodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: NodeID,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
+  })
+  // Automatically added sleep
+  sleep(1)
+
+  return {
+    NodeID: NodeID,
+  }
+}
+
+export function ModifyPrinter(tree, headers, _nodeID){
+  let node
+  if(!validateItem(tree, _nodeID, "printer")){
+    let printers = findByType(tree, 'printer')
+    node = printers[1]
+  } else {
+    node = findNode(tree, NodeID, 'printer')
+  }
+  
+
+  describe('01_09_Printerlogic_ModifyPrinter', () => {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: node.id,
+        nodeType: 'printer',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: node.id,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
+
+    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
+      {
+        action: 'apply_data',
+        setprinter: '1',
+        nodeid: node.id,
+        doGetNode: node.id,
+        printer_id: node.oid,
+        str_title: node.t + '_modified',
+        str_id: node.oid,
+        str_location: 'Performance Location',
+        str_comment: 'Performance Modifiy',
+        node_hidden: '',
+        int_is_color: '0',
+        int_supports_duplex: '0',
+        int_job_cost_template: '1',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    NodeID = findParentId(tree, _nodeID, 'city')
+
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: NodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: NodeID,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
+  })
+  // Automatically added sleep
+  sleep(1)
+
+  return {
+    NodeID: NodeID,
+  }
+}
+
+// TestCase Functions
 export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
     Data = Login(Env, envURL, USERNAME, PASSWORD);
-    headers = Data.headers
-    NodeID = Data.NodeID
-    tree = Data.tree
-    CreateFolder(tree, headers, NodeID);
-    CreatePrinter(tree, headers, NodeID)
+
+    Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
+    Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
 }
+
+
 
