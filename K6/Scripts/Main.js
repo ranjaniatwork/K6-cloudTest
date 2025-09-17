@@ -5,6 +5,7 @@ import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
+import { CheckIn } from './ClientCheckin.js'
 import {} from '../../users.json'
 
 export const options = {
@@ -29,17 +30,36 @@ export const options = {
     'group_duration{group:::01_06_Printerlogic_DeletePrinter}': ['p(90) < 2000'],
     'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
   },
-  // noCookiesReset: false,
+  noCookiesReset: false,
   // discardResponseBodies: true,
   scenarios: {
-    contacts: {
+    Create: {
+      exec: 'Create',
       executor: 'shared-iterations',
+      vus: 1,
+      iterations: 2
+    },
+    Modify: {
+      executor: 'shared-iterations',
+      exec: 'Modify',
+      vus: 1,
+      iterations: 1
+    },
+    Delete: {
+      executor: 'shared-iterations',
+      exec: 'Delete',
+      vus: 1,
+      iterations: 1
+    },
+    ClientCheckin: {
+      executor: 'shared-iterations',
+      exec: 'ClientCheckin',
       vus: 1,
       iterations: 1
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env, Data
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env, Data, token
 
 try {
   users = JSON.parse(open('../../users.json'));
@@ -50,9 +70,10 @@ envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
+token = users ? users[0].token : __ENV.TOKEN || "<redacted>";
 
 export default function main() {
-  CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD)
+  Create(Env, envURL, USERNAME, PASSWORD)
 
   }
 
@@ -1594,11 +1615,29 @@ export function ModifyPrinter(tree, headers, _nodeID){
 }
 
 // TestCase Functions
-export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
+export function Create() {
     Data = Login(Env, envURL, USERNAME, PASSWORD);
 
     Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
     Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
+}
+
+export function Delete() {
+    Data = Login(Env, envURL, USERNAME, PASSWORD);
+
+    Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
+    Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
+}
+
+export function Modify() {
+    Data = Login(Env, envURL, USERNAME, PASSWORD);
+
+    Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
+    Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
+}
+
+export function ClientCheckin() {
+    CheckIn(envURL, token)
 }
 
 
