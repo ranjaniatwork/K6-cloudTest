@@ -1361,12 +1361,15 @@ export function DeleteFolder(tree, headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
 export function ModifyFolder(tree, headers, _nodeID){
   let node
+
   if(!validateItem(tree, _nodeID, "city")){
     let cities = findByType(tree, 'city')
     node = cities[1]
@@ -1483,12 +1486,15 @@ export function ModifyFolder(tree, headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
 export function ModifyPrinter(tree, headers, _nodeID){
   let node
+
   if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer')
     node = printers[1]
@@ -1613,6 +1619,8 @@ export function ModifyPrinter(tree, headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
