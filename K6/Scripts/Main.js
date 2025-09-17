@@ -2088,6 +2088,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
     // Log the value before any request
     console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
 
+<<<<<<< HEAD:K6/Scripts/Main.js
     // Validate the ipaddressid
     if (!ipaddressid) {
       throw new Error('DeleteIPAddress: ipaddressid is missing or invalid!');
@@ -2171,10 +2172,14 @@ export function ClientCheckin() {
 }
 
 export function CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) {
+=======
+export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
+>>>>>>> f3039e7 (modify export function):K6/VA/Scripts/VA_Main.js
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   headers = Data.headers
   NodeID = Data.NodeID
   tree = Data.tree
+<<<<<<< HEAD:K6/Scripts/Main.js
   Data = CreateFolder(tree, headers, NodeID);
   Data = CreateServiceClient(tree, headers, NodeID);
   let createResult = CreateServiceClient(tree, headers, NodeID);
@@ -2195,3 +2200,13 @@ export function CreatefolderandIPAddress(Env, envURL, USERNAME, PASSWORD) {
 }
 
 
+=======
+  CreateFolder(tree, headers, NodeID);
+  CreatePrinter(tree, headers, NodeID)
+  CreateServiceClient(tree, headers, NodeID)
+  DeleteServiceClient(tree, headers, NodeID)
+  CreateIPAddress(tree, headers, NodeID)
+  DeleteIPAddress(tree, headers, NodeID)
+  DeleteFolder(tree, headers, NodeID)
+}
+>>>>>>> f3039e7 (modify export function):K6/VA/Scripts/VA_Main.js
