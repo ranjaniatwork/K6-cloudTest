@@ -1967,7 +1967,6 @@ export function DeleteIPAddress(tree, headers, _nodeID) {
 }
 
 
-
 export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   console.log('create: ' + JSON.stringify(Data))
@@ -1977,6 +1976,8 @@ export function CreateFolderandPrinter(Env, envURL, USERNAME, PASSWORD) {
   CreateFolder(tree, headers, NodeID);
   CreatePrinter(tree, headers, NodeID)
   CreateServiceClient(tree, headers, NodeID)
+  DeleteServiceClient(tree, headers, NodeID)
   CreateIPAddress(tree, headers, NodeID)
+  DeleteIPAddress(tree, headers, NodeID)
+  DeleteFolder(tree, headers, NodeID)
 }
-
