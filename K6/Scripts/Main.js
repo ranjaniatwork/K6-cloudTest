@@ -29,6 +29,9 @@ export const options = {
     'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 2000'],
     'group_duration{group:::01_06_Printerlogic_DeletePrinter}': ['p(90) < 2000'],
     'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
+    'group_duration{group:::01_08_Printerlogic_ModifyFolder}': ['p(90) < 2000'],
+    'group_duration{group:::01_09_Printerlogic_ModifyPrinter}': ['p(90) < 2000'],
+    'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 2000'],
   },
   noCookiesReset: false,
   // discardResponseBodies: true,
@@ -59,7 +62,7 @@ export const options = {
     },
   },
 }
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, checkOutput, ott, Env, Data, token
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
 
 try {
   users = JSON.parse(open('../../users.json'));
@@ -1358,12 +1361,15 @@ export function DeleteFolder(tree, headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
 export function ModifyFolder(tree, headers, _nodeID){
   let node
+
   if(!validateItem(tree, _nodeID, "city")){
     let cities = findByType(tree, 'city')
     node = cities[1]
@@ -1371,7 +1377,7 @@ export function ModifyFolder(tree, headers, _nodeID){
     node = findNode(tree, NodeID, 'city')
   }
 
-  describe('01_07_Printerlogic_DeleteFolder', () => {
+  describe('01_08_Printerlogic_ModifyFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -1480,12 +1486,15 @@ export function ModifyFolder(tree, headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
 
 export function ModifyPrinter(tree, headers, _nodeID){
   let node
+
   if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer')
     node = printers[1]
@@ -1610,6 +1619,8 @@ export function ModifyPrinter(tree, headers, _nodeID){
   sleep(1)
 
   return {
+    tree: tree,
+    headers: headers,
     NodeID: NodeID,
   }
 }
@@ -1627,6 +1638,8 @@ export function Delete() {
 
     Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
     Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
+    Data = DeletePrinter(Data.tree, Data.headers, Data.NodeID);
+    Data = DeleteFolder(Data.tree, Data.headers, Data.NodeID);
 }
 
 export function Modify() {
@@ -1634,6 +1647,8 @@ export function Modify() {
 
     Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
     Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
+    Data = ModifyPrinter(Data.tree, Data.headers, Data.NodeID);
+    Data = ModifyFolder(Data.tree, Data.headers, Data.NodeID);
 }
 
 export function ClientCheckin() {

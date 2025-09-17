@@ -149,7 +149,7 @@ export function findById(node, id) {
 
 // Recursive search for all nodes with given "r" type
 export function findByType(node, r, results = []) {
-  if (node.r === r) results.push(node);
+  if (node.r && node.r === r) results.push(node);
   if (Array.isArray(node.n)) {
     for (const child of node.n) {
       findByType(child, r, results);
@@ -186,7 +186,13 @@ export function removeById(node, id) {
 
 export function findNode(tree, targetId, targetType) {
   function search(node) {
-    if (String(node.id) === String(targetId) && node.r === targetType) {
+    if (
+      node &&
+      node.id != null &&
+      node.r != null &&
+      String(node.id) === String(targetId) &&
+      node.r === targetType
+    ) {
       return node;
     }
     if (Array.isArray(node.n)) {
@@ -202,10 +208,16 @@ export function findNode(tree, targetId, targetType) {
 
 export function validateItem(tree, targetId, targetType) {
   function search(node) {
-    if (String(node.id) === String(targetId) && node.r === targetType) {
+    if (
+      node &&
+      node.id != null &&
+      node.r != null &&
+      String(node.id) === String(targetId) &&
+      node.r === targetType
+    ) {
       return true;
     }
-    if (Array.isArray(node.n)) {
+    if (Array.isArray(node?.n)) {
       for (const child of node.n) {
         if (search(child)) return true;
       }
