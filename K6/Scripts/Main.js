@@ -1374,7 +1374,7 @@ export function ModifyFolder(tree, headers, _nodeID){
     let cities = findByType(tree, 'city')
     node = cities[1]
   } else {
-    node = findNode(tree, NodeID, 'city')
+    node = findNode(tree, _nodeID, 'city')
   }
 
   describe('01_08_Printerlogic_ModifyFolder', () => {
@@ -1437,12 +1437,12 @@ export function ModifyFolder(tree, headers, _nodeID){
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
-    NodeID = findParentId(tree, _nodeID, 'city')
+    // NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
+        nodeId: node.id,
         nodeType: 'city',
       },
       {
@@ -1456,7 +1456,7 @@ export function ModifyFolder(tree, headers, _nodeID){
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: NodeID,
+        nodeid: node.id,
       },
       {
         headers: {
@@ -1570,12 +1570,12 @@ export function ModifyPrinter(tree, headers, _nodeID){
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
-    NodeID = findParentId(tree, _nodeID, 'city')
+    // NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
+        nodeId: node.id,
         nodeType: 'city',
       },
       {
@@ -1589,7 +1589,7 @@ export function ModifyPrinter(tree, headers, _nodeID){
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: NodeID,
+        nodeid: node.id,
       },
       {
         headers: {
