@@ -7,6 +7,7 @@ import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js'
 import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
 import {} from '../../users.json'
+import { scenarios } from '../Tests/TestScenarios.js'
 
 export const options = {
   cloud: {
@@ -34,33 +35,33 @@ export const options = {
     'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 2000'],
   },
   noCookiesReset: false,
-  // discardResponseBodies: true,
-  scenarios: {
-    Create: {
-      exec: 'Create',
-      executor: 'shared-iterations',
-      vus: 1,
-      iterations: 2
-    },
-    Modify: {
-      executor: 'shared-iterations',
-      exec: 'Modify',
-      vus: 1,
-      iterations: 1
-    },
-    Delete: {
-      executor: 'shared-iterations',
-      exec: 'Delete',
-      vus: 1,
-      iterations: 1
-    },
-    ClientCheckin: {
-      executor: 'shared-iterations',
-      exec: 'ClientCheckin',
-      vus: 1,
-      iterations: 1
-    },
-  },
+  scenarios: scenarios[0]
+  // {
+  //   Create: {
+  //     exec: 'Create',
+  //     executor: 'shared-iterations',
+  //     vus: 1,
+  //     iterations: 100
+  //   },
+  //   Modify: {
+  //     executor: 'shared-iterations',
+  //     exec: 'Modify',
+  //     vus: 1,
+  //     iterations: 1
+  //   },
+  //   Delete: {
+  //     executor: 'shared-iterations',
+  //     exec: 'Delete',
+  //     vus: 1,
+  //     iterations: 1
+  //   },
+  //   ClientCheckin: {
+  //     executor: 'shared-iterations',
+  //     exec: 'ClientCheckin',
+  //     vus: 1,
+  //     iterations: 1
+  //   },
+  // },
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
 
