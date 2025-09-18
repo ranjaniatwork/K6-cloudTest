@@ -7,6 +7,7 @@ import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js'
 import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
 import {} from '../../users.json'
+import { scenarios } from '../Tests/TestScenarios.js'
 
 export const options = {
   cloud: {
@@ -34,33 +35,33 @@ export const options = {
     'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 2000'],
   },
   noCookiesReset: false,
-  // discardResponseBodies: true,
-  scenarios: {
-    Create: {
-      exec: 'Create',
-      executor: 'shared-iterations',
-      vus: 1,
-      iterations: 2
-    },
-    Modify: {
-      executor: 'shared-iterations',
-      exec: 'Modify',
-      vus: 1,
-      iterations: 1
-    },
-    Delete: {
-      executor: 'shared-iterations',
-      exec: 'Delete',
-      vus: 1,
-      iterations: 1
-    },
-    ClientCheckin: {
-      executor: 'shared-iterations',
-      exec: 'ClientCheckin',
-      vus: 1,
-      iterations: 1
-    },
-  },
+  scenarios: scenarios[0]
+  // {
+  //   Create: {
+  //     exec: 'Create',
+  //     executor: 'shared-iterations',
+  //     vus: 1,
+  //     iterations: 100
+  //   },
+  //   Modify: {
+  //     executor: 'shared-iterations',
+  //     exec: 'Modify',
+  //     vus: 1,
+  //     iterations: 1
+  //   },
+  //   Delete: {
+  //     executor: 'shared-iterations',
+  //     exec: 'Delete',
+  //     vus: 1,
+  //     iterations: 1
+  //   },
+  //   ClientCheckin: {
+  //     executor: 'shared-iterations',
+  //     exec: 'ClientCheckin',
+  //     vus: 1,
+  //     iterations: 1
+  //   },
+  // },
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
 
@@ -1374,7 +1375,7 @@ export function ModifyFolder(tree, headers, _nodeID){
     let cities = findByType(tree, 'city')
     node = cities[1]
   } else {
-    node = findNode(tree, NodeID, 'city')
+    node = findNode(tree, _nodeID, 'city')
   }
 
   describe('01_08_Printerlogic_ModifyFolder', () => {
@@ -1437,12 +1438,12 @@ export function ModifyFolder(tree, headers, _nodeID){
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
-    NodeID = findParentId(tree, _nodeID, 'city')
+    // NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
+        nodeId: node.id,
         nodeType: 'city',
       },
       {
@@ -1456,7 +1457,7 @@ export function ModifyFolder(tree, headers, _nodeID){
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: NodeID,
+        nodeid: node.id,
       },
       {
         headers: {
@@ -1570,12 +1571,12 @@ export function ModifyPrinter(tree, headers, _nodeID){
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
-    NodeID = findParentId(tree, _nodeID, 'city')
+    // NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
+        nodeId: node.id,
         nodeType: 'city',
       },
       {
@@ -1589,7 +1590,7 @@ export function ModifyPrinter(tree, headers, _nodeID){
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: NodeID,
+        nodeid: node.id,
       },
       {
         headers: {
