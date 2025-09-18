@@ -5,28 +5,28 @@ export const scenarios = [
             exec: 'Create',
             executor: 'shared-iterations',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
         Modify: {
             executor: 'shared-iterations',
             exec: 'Modify',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
         Delete: {
             executor: 'shared-iterations',
             exec: 'Delete',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
         ClientCheckin: {
             executor: 'shared-iterations',
             exec: 'ClientCheckin',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
    },
