@@ -1692,7 +1692,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
 
     //add-service-host.php
 
-    console.log("service client - add-service-host.php", response.body);
+    // console.log("service client - add-service-host.php", response.body);
 
     let now = new Date();
     let serviceHostName = `Perftest${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
@@ -1703,7 +1703,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     let ip3 = Math.floor(Math.random() * 256);
     let ip4 = Math.floor(Math.random() * 256);
     let randomIP = `${ip1}.${ip2}.${ip3}.${ip4}`;
-    console.log("Generated random IP address:", randomIP);
+    // console.log("Generated random IP address:", randomIP);
 
 
     let payload = {
@@ -1715,7 +1715,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     };
 
     // Log the server request payload (after payload is defined)
-    console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
+    // console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
     response = http.post(
       'https://' + envURL + '/api/service-hosts',
       JSON.stringify(payload),
@@ -1762,9 +1762,9 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       }
     }
     if (serviceclientid) {
-      console.log("Correlated serviceclientid:", serviceclientid);
+      // console.log("Correlated serviceclientid:", serviceclientid);
     } else {
-      console.log("serviceclientid not found in response:", response.body);
+      console.error("serviceclientid not found in response:", response.body);
     }
 
     // Store the correlated value for use in the next request
@@ -1775,7 +1775,6 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     if (typeof Data !== 'undefined') {
       let serviceClientResult = { serviceclientid: serviceclientid };
       Data.serviceclientid = serviceClientResult && serviceClientResult.serviceclientid ? serviceClientResult.serviceclientid : null;
-      console.log('create: ' + JSON.stringify(Data));
     }
 
     // Prevent ReferenceError if serviceclientid is not found
@@ -1961,9 +1960,9 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     }
 
     if (ipaddressid) {
-      console.log("Correlated ipaddressid:", ipaddressid);
+      // console.log("Correlated ipaddressid:", ipaddressid);
     } else {
-      console.log("ipaddressid not found in response:", response.body);
+      console.error("ipaddressid not found in response:", response.body);
     }
 
     // Store the correlated value for use in the next request
@@ -1974,7 +1973,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     if (typeof Data !== 'undefined') {
       let ipResult = { ipaddressid: ipaddressid };
       Data.ipaddressid = ipResult && ipResult.ipaddressid ? ipResult.ipaddressid : null;
-      console.log('create: ' + JSON.stringify(Data));
     }
 
     // Prevent ReferenceError if ipaddressid is not found
@@ -2049,7 +2047,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
 export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
     // Log the value before any request
-    console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
+    // console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
 
     // Validate the ipaddressid
     if (!ipaddressid) {
@@ -2068,7 +2066,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      console.log('DeleteIPAddress: delete response:', response.body);
+      // console.log('DeleteIPAddress: delete response:', response.body);
 
       // Fetch admin tree node options
       response = http.post(
@@ -2082,7 +2080,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      console.log('DeleteIPAddress: after role.php');
+      // console.log('DeleteIPAddress: after role.php');
 
       // Update the management main pane
       response = http.post(
@@ -2095,7 +2093,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      console.log('DeleteIPAddress: after management_mainpane.php');
+      // console.log('DeleteIPAddress: after management_mainpane.php');
     } catch (error) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
