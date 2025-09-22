@@ -42,6 +42,7 @@ export const options = {
   scenarios: scenarios[0]
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
+let correlation_vars = {};
 
 try {
   users = JSON.parse(open('../../users.json'));
@@ -2132,7 +2133,7 @@ export function ClientCheckin() {
     CheckIn(envURL, token)
 }
 
-export function CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) {
+export function CreatefolderandServiceClient() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   headers = Data.headers
   NodeID = Data.NodeID
@@ -2144,7 +2145,7 @@ export function CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) {
   Data = DeleteFolder(tree, headers, NodeID)
 }
 
-export function CreatefolderandIPAddress(Env, envURL, USERNAME, PASSWORD) {
+export function CreatefolderandIPAddress() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   headers = Data.headers
   NodeID = Data.NodeID
