@@ -1,19 +1,9 @@
-let correlation_vars = {};
 // Creator: WebInspector 537.36
 
 import { sleep } from 'k6'
 import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
-<<<<<<<< HEAD:K6/Scripts/Main.js
-import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
-import { CheckIn } from './ClientCheckin.js'
-import {} from '../../users.json'
-import { scenarios } from '../Tests/TestScenarios.js'
-========
-import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode } from '../../Utility.js'
-import { } from '../../users.json'
->>>>>>>> d0929b4 (second commit):K6/Scripts/IPaddress.js
 import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
 import {} from '../../users.json'
@@ -27,16 +17,8 @@ export const options = {
     name: 'Test (16/09/2025-09:02:54)',
     staticIPs: true,
   },
-  cloud: {
-    // Project: Default project
-    projectID: 3789495,
-    // Test runs with the same name groups test runs together.
-    name: 'Test (16/09/2025-09:02:54)',
-    staticIPs: true,
-  },
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
   summaryTimeUnit: 's',
-   thresholds: {
    thresholds: {
     'group_duration{group:::01_01_Printerlogic_OpenApp_SASS}': ['p(90) < 2000'],
     'group_duration{group:::01_02_Printerlogic_Login_SASS}': ['p(90) < 2000'],
@@ -45,7 +27,6 @@ export const options = {
     'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 2000'],
     'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
     'group_duration{group:::01_04_Printerlogic_CreateFolder}': ['p(90) < 2000'],
-<<<<<<<< HEAD:K6/Scripts/Main.js
     'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 2000'],
     'group_duration{group:::01_06_Printerlogic_DeletePrinter}': ['p(90) < 2000'],
     'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
@@ -56,89 +37,39 @@ export const options = {
     'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 2000'],
     'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 2000'],
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
-
-========
-    'group_duration{group:::01_05_Printerlogic_ServiceClient}': ['p(90) < 2000'],
-    'group_duration{group:::01_06_Printerlogic_DeleteServiceClient}': ['p(90) < 2000'],
-    'group_duration{group:::01_07_Printerlogic_CreateIPAddress}': ['p(90) < 2000'],
-    'group_duration{group:::01_08_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
-    'group_duration{group:::0101_09_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
-    'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
-    'group_duration{group:::01_08_Printerlogic_ModifyFolder}': ['p(90) < 2000'],
-    'group_duration{group:::01_09_Printerlogic_ModifyPrinter}': ['p(90) < 2000'],
-    'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 2000'],
-    'group_duration{group:::01_10_Printerlogic_ServiceClient}': ['p(90) < 2000'],
-    'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 2000'],
-    'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 2000'],
-    'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
-
   },
   noCookiesReset: false,
   scenarios: scenarios[0]
-  // {
-  //   Create: {
-  //     exec: 'Create',
-  //     executor: 'shared-iterations',
-  //     vus: 1,
-  //     iterations: 100
-  //   },
-  //   Modify: {
-  //     executor: 'shared-iterations',
-  //     exec: 'Modify',
-  //     vus: 1,
-  //     iterations: 1
-  //   },
-  //   Delete: {
-  //     executor: 'shared-iterations',
-  //     exec: 'Delete',
-  //     vus: 1,
-  //     iterations: 1
-  //   },
-  //   ClientCheckin: {
-  //     executor: 'shared-iterations',
-  //     exec: 'ClientCheckin',
-  //     vus: 1,
-  //     iterations: 1
-  //   },
-  // },
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
 
 try {
   users = JSON.parse(open('../../users.json'));
+  console.log(`Current VU number: ${__VU} ` + JSON.stringify(users));
 } catch (e) {
-  console.log("No users.json file found, using credentials from environment variables.");
+  console.log(e); 
+  // console.log("No users.json file found, using credentials from environment variables.");
 }
-envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng02.pl-stage3.com";
-USERNAME = users ? users[0].user : __ENV.USERNAME || "devops@vasion.com";
-PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "P3rftesting!";
+envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
+USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
+PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
 token = users ? users[0].token : __ENV.TOKEN || "<redacted>";
-token = users ? users[0].token : __ENV.TOKEN || "<redacted>";
+// console.log("envURL: " + envURL);
+// console.log("USERNAME: " + USERNAME); 
+// console.log("PASSWORD: " + PASSWORD);
+// console.log("Env: " + Env);   
+// console.log("token: " + token);
 
 export default function main() {
-<<<<<<<< HEAD:K6/Scripts/Main.js
-  Create(Env, envURL, USERNAME, PASSWORD)
-========
-  CreatefolderandIPAddress(Env, envURL, USERNAME, PASSWORD)
-  //CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) 
->>>>>>>> d0929b4 (second commit):K6/Scripts/IPaddress.js
   Create(Env, envURL, USERNAME, PASSWORD)
 
   }
-  }
 
- export function Login(Env, envURL, USERNAME, PASSWORD) {
  export function Login(Env, envURL, USERNAME, PASSWORD) {
   let Data
-<<<<<<<< HEAD:K6/Scripts/Main.js
   if(Env == "SASS"){
-========
-  console.log("Environment: " + Env);
-  if(Env == "SASS"){
->>>>>>>> d0929b4 (second commit):K6/Scripts/IPaddress.js
     Data = SassLogin(envURL, USERNAME, PASSWORD);
-  }else {
   }else {
     Data = VALogin(envURL, USERNAME, PASSWORD);
   }
@@ -153,9 +84,7 @@ export default function main() {
     NodeID: NodeID,
   }
  }
- }
 
-export function SassLogin( envURL, USERNAME, PASSWORD){
 export function SassLogin( envURL, USERNAME, PASSWORD){
   const str = envURL;
   const base = str.split(".")[0];
@@ -163,10 +92,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
         headers: {
-    response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
-        headers: {
         accept:
-            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
@@ -182,20 +108,16 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        },
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.get('https://'+ base +'.pl-stage3.com/admin/start-session', {
     response = http.get('https://'+ base +'.pl-stage3.com/admin/start-session', {
       headers: {
         accept: 'application/json, text/javascript, */*; q=0.01',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.pl-stage3.com/admin/',
         referer: 'https://'+ base +'.pl-stage3.com/admin/',
         'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
         'sec-ch-ua-mobile': '?0',
@@ -211,7 +133,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
       {
         autoselectdefault: 'false',
@@ -229,9 +150,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ base +'.pl-stage3.com',
-          origin: 'https://'+ base +'.pl-stage3.com',
           priority: 'u=1, i',
-          referer: 'https://'+ base +'.pl-stage3.com/admin/',
           referer: 'https://'+ base +'.pl-stage3.com/admin/',
           'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
           'sec-ch-ua-mobile': '?0',
@@ -250,16 +169,11 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   
     response = http.get('https://'+ base +'.vac.pl-stage3.com/login?redirect=/print', {
         headers: {
-  
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/login?redirect=/print', {
-        headers: {
         accept:
-            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=0, i',
-        referer: 'https://'+ base +'.pl-stage3.com/',
         referer: 'https://'+ base +'.pl-stage3.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -271,21 +185,16 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        },
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://'+ base +'.vac.pl-stage3.com/vac-ui-stack/importmap.json', {
         headers: {
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/vac-ui-stack/importmap.json', {
-        headers: {
         accept: '*/*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
         referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -296,24 +205,18 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        },
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
     response = http.get('https://plat-api.app.pl-stage3.com/v1/tenants/'+ base +'/settings', {
         headers: {
-    response = http.get('https://plat-api.app.pl-stage3.com/v1/tenants/'+ base +'/settings', {
-        headers: {
         accept: 'application/json, text/plain, */*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         origin: 'https://'+ base +'.vac.pl-stage3.com',
-        origin: 'https://'+ base +'.vac.pl-stage3.com',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.pl-stage3.com/',
-        referer: 'https://'+ base +'.pl-stage3.com/',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -324,17 +227,11 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         'x-site-id': ''+ base +'',
         },
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-site-id': ''+ base +'',
-        },
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-
     response = http.post('https://api2.amplitude.com/2/httpapi',
-        '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.pl-stage3.com/","referring_domain":"'+ base +'.pl-stage3.com","[Amplitude] Page Domain":"'+ base +'.vac.pl-stage3.com","[Amplitude] Page Location":"https://'+ base +'.vac.pl-stage3.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.pl-stage3.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
-        {
         '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.pl-stage3.com/","referring_domain":"'+ base +'.pl-stage3.com","[Amplitude] Page Domain":"'+ base +'.vac.pl-stage3.com","[Amplitude] Page Location":"https://'+ base +'.vac.pl-stage3.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.pl-stage3.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
         {
         headers: {
@@ -352,23 +249,8 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'sec-fetch-mode': 'cors',
             'sec-fetch-site': 'cross-site',
             'user-agent':
-            accept: '*/*',
-            'accept-encoding': 'gzip, deflate, br, zstd',
-            'accept-language': 'en-US,en;q=0.9',
-            'content-type': 'application/json',
-            origin: 'https://'+ base +'.vac.pl-stage3.com',
-            priority: 'u=1, i',
-            referer: 'https://'+ base +'.vac.pl-stage3.com/',
-            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-            'sec-ch-ua-mobile': '?0',
-            'sec-ch-ua-platform': '"Windows"',
-            'sec-fetch-dest': 'empty',
-            'sec-fetch-mode': 'cors',
-            'sec-fetch-site': 'cross-site',
-            'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
-        }
         }
     )
     checkResponse(response, {expectStatus: 200});
@@ -381,7 +263,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   describe('01_02_Printerlogic_Login_SASS', () => {
     response = http.post('https://plat-api.app.pl-stage3.com/v1/login/simple',
       '{"username":"'+ USERNAME +'","password":"'+ PASSWORD +'"}',
-      '{"username":"'+ USERNAME +'","password":"'+ PASSWORD +'"}',
       {
         headers: {
           accept: 'application/json, text/plain, */*',
@@ -389,9 +270,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/json',
           origin: 'https://'+ base +'.vac.pl-stage3.com',
-          origin: 'https://'+ base +'.vac.pl-stage3.com',
           priority: 'u=1, i',
-          referer: 'https://'+ base +'.vac.pl-stage3.com/',
           referer: 'https://'+ base +'.vac.pl-stage3.com/',
           'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
           'sec-ch-ua-mobile': '?0',
@@ -401,7 +280,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
           'sec-fetch-site': 'same-site',
           'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
-          'x-site-id': ''+ base +'',
           'x-site-id': ''+ base +'',
         },
       }
@@ -416,9 +294,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         origin: 'https://'+ base +'.vac.pl-stage3.com',
-        origin: 'https://'+ base +'.vac.pl-stage3.com',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/',
         referer: 'https://'+ base +'.vac.pl-stage3.com/',
         'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
         'sec-ch-ua-mobile': '?0',
@@ -429,7 +305,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'user-agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
         'x-site-id': ''+ base +'',
-        'x-site-id': ''+ base +'',
       },
     })
     checkResponse(response, {expectStatus: 200});
@@ -437,25 +312,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   })
 
   describe('01_03_Printerlogic_LoadPage_SASS', () => {
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint', {
-          headers: {
-            accept:
-              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-            'accept-encoding': 'gzip, deflate, br, zstd',
-            'accept-language': 'en-US,en;q=0.9',
-            priority: 'u=0, i',
-            referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
-            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-            'sec-ch-ua-mobile': '?0',
-            'sec-ch-ua-platform': '"Windows"',
-            'sec-fetch-dest': 'document',
-            'sec-fetch-mode': 'navigate',
-            'sec-fetch-site': 'same-origin',
-            'sec-fetch-user': '?1',
-            'upgrade-insecure-requests': '1',
-            'user-agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          },
     response = http.get('https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint', {
           headers: {
             accept:
@@ -484,11 +340,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         headers: {
         accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=0, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint',
         referer: 'https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -500,8 +354,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        },
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
@@ -509,14 +361,11 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
 
     response = http.post('https://plat-api.app.pl-stage3.com/v1/one-time-tokens', null, {
         headers: {
-        headers: {
         accept: 'application/json, text/plain, */*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         origin: 'https://'+ base +'.vac.pl-stage3.com',
-        origin: 'https://'+ base +'.vac.pl-stage3.com',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/',
         referer: 'https://'+ base +'.vac.pl-stage3.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -525,9 +374,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'sec-fetch-mode': 'cors',
         'sec-fetch-site': 'same-site',
         'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        'x-site-id': ''+ base +'',
-        },
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         'x-site-id': ''+ base +'',
         },
@@ -550,34 +396,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
                 'content-type': 'application/x-www-form-urlencoded',
                 origin: 'https://'+ base +'.vac.pl-stage3.com',
                 priority: 'u=0, i',
-                referer: 'https://'+ base +'.pl-stage3.com/',
-                'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-                'sec-ch-ua-mobile': '?0',
-                'sec-ch-ua-platform': '"Windows"',
-                'sec-fetch-dest': 'document',
-                'sec-fetch-mode': 'navigate',
-                'sec-fetch-site': 'same-site',
-                'upgrade-insecure-requests': '1',
-                'user-agent':
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            },
-            }
-    
-    response = http.post('https://'+ base +'.pl-stage3.com/admin/',
-            {
-            ott: ott,
-            },
-            {
-            headers: {
-                accept:
-                'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-                'accept-encoding': 'gzip, deflate, br, zstd',
-                'accept-language': 'en-US,en;q=0.9',
-                'cache-control': 'max-age=0',
-                'content-type': 'application/x-www-form-urlencoded',
-                origin: 'https://'+ base +'.vac.pl-stage3.com',
-                priority: 'u=0, i',
-                referer: 'https://'+ base +'.pl-stage3.com/',
+                referer: 'https://'+ base +'.vac.pl-stage3.com/',
                 'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
                 'sec-ch-ua-mobile': '?0',
                 'sec-ch-ua-platform': '"Windows"',
@@ -597,19 +416,13 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     
     response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
         headers: {
-        
-    
-    response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
-        headers: {
         accept:
-            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         'cache-control': 'max-age=0',
         priority: 'u=0, i',
-        referer: 'https://'+ base +'.pl-stage3.com/',
-        referer: 'https://'+ base +'.pl-stage3.com/',
+        referer: 'https://'+ base +'.vac.pl-stage3.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -620,14 +433,10 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
         },
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-        },
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
-        {
     response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
         {
         autoselectdefault: 'false',
@@ -759,15 +568,12 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         },
         {
         headers: {
-        headers: {
             accept: 'text/html, */*; q=0.01',
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
             origin: 'https://'+ base +'.pl-stage3.com',
-            origin: 'https://'+ base +'.pl-stage3.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.pl-stage3.com/admin/',
             referer: 'https://'+ base +'.pl-stage3.com/admin/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
@@ -777,9 +583,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'sec-fetch-site': 'same-origin',
             'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
             'x-requested-with': 'XMLHttpRequest',
-        },
         },
         }
     )
@@ -796,9 +600,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   }
 }
 
-export function VALogin(envURL, USERNAME, PASSWORD) {  
-    describe('01_01_Printerlogic_OpenApp', () => {
-    response = http.get('https://'+ envURL +'/admin/', {
 export function VALogin(envURL, USERNAME, PASSWORD) {  
     describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://'+ envURL +'/admin/', {
@@ -822,13 +623,11 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     })
 
     response = http.get('https://'+ envURL +'/admin/start-session', {
-    response = http.get('https://'+ envURL +'/admin/start-session', {
       headers: {
         accept: 'application/json, text/javascript, */*; q=0.01',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=1, i',
-        referer: 'https://'+ envURL +'/admin/',
         referer: 'https://'+ envURL +'/admin/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -842,7 +641,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       },
     })
 
-    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
       {
         autoselectdefault: 'false',
@@ -860,9 +658,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
           referer: 'https://'+ envURL +'/admin/',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -883,8 +679,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     const encodedPwd = encode.run(PASSWORD);
     
     response = http.post('https://'+ envURL +'/admin/query/verify_login.php',
-    
-    response = http.post('https://'+ envURL +'/admin/query/verify_login.php',
       {
         user: encodedUser,
         password: encodedPwd,
@@ -897,9 +691,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
           referer: 'https://'+ envURL +'/admin/',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -919,7 +711,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
   describe('01_03_Printerlogic_LoadPage', () => {
     response = http.get('https://'+ envURL +'/admin/', {
-    response = http.get('https://'+ envURL +'/admin/', {
       headers: {
         accept:
           'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -927,7 +718,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         'accept-language': 'en-US,en;q=0.9',
         'cache-control': 'max-age=0',
         priority: 'u=0, i',
-        referer: 'https://'+ envURL +'/admin/',
         referer: 'https://'+ envURL +'/admin/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -940,13 +730,10 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         'user-agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
       }, 
-      }, 
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
-    
-    response = http.get('https://'+ envURL +'/admin/start-session', {
     
     response = http.get('https://'+ envURL +'/admin/start-session', {
       headers: {
@@ -954,7 +741,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=1, i',
-        referer: 'https://'+ envURL +'/admin/',
         referer: 'https://'+ envURL +'/admin/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
@@ -969,8 +755,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
-    
-    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
     
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php',
       {
@@ -989,9 +773,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
           referer: 'https://'+ envURL +'/admin/',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -1009,7 +791,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/lib/common/browse_complete.php?',
-    response = http.post('https://'+ envURL +'/lib/common/browse_complete.php?',
       {
         autoselectdefault: 'false',
         child_id: '0',
@@ -1026,10 +807,8 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body).n[0]
     tree =  findBranchByName(tree, 'PerformanceRootTest' )
-    tree =  findBranchByName(tree, 'PerformanceRootTest' )
 
     // Grab its id
-    const NodeID = tree ? tree.id : null;
     const NodeID = tree ? tree.id : null;
 
     headers = {
@@ -1051,34 +830,12 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
           'x-csrf-token': csrfToken,
           'x-requested-with': 'XMLHttpRequest',
         }
-          accept: 'application/xml, text/xml, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
-          priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-csrf-token': csrfToken,
-          'x-requested-with': 'XMLHttpRequest',
-        }
 
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: '2',
         nodeType: 'account',
-      },{
-        headers: headers,
-      }
       },{
         headers: headers,
       }
@@ -1088,57 +845,22 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: '2',
       },
       {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
-          priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            'x-requested-with': 'XMLHttpRequest',
-        },
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
-          priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            'x-requested-with': 'XMLHttpRequest',
-        },
+         headers: headers,
       }
     )
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
+
   // Automatically added sleep
   sleep(1)
 
-  return {
+   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
@@ -1147,20 +869,15 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
 //folders have their parent node appended to folderName
 export function CreateFolder(tree, headers, _nodeID ) {
-export function CreateFolder(tree, headers, _nodeID ) {
   let _folderName = 'PerformanceTest'
-  if (!_nodeID){
   if (!_nodeID){
     _nodeID = '2'
     _folderName = 'PerformanceRootTest'
   }else{
     _folderName = _folderName + '_' + _nodeID 
-  }else{
-    _folderName = _folderName + '_' + _nodeID 
   }
 
   describe('01_04_Printerlogic_CreateFolder', () => {
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -1176,7 +893,6 @@ export function CreateFolder(tree, headers, _nodeID ) {
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://'+ envURL +'/admin/design/addfolder.php?usepos=1',
-    response = http.post('https://'+ envURL +'/admin/design/addfolder.php?usepos=1',
       null,
       {
         headers: {
@@ -1184,9 +900,7 @@ export function CreateFolder(tree, headers, _nodeID ) {
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
           referer: 'https://'+ envURL +'/admin/',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -1204,7 +918,6 @@ export function CreateFolder(tree, headers, _nodeID ) {
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
-    response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
       {
         is_hidden: '0',
         parentid: _nodeID,
@@ -1219,14 +932,11 @@ export function CreateFolder(tree, headers, _nodeID ) {
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
     addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
-    
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
     
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
@@ -1243,7 +953,6 @@ export function CreateFolder(tree, headers, _nodeID ) {
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: NodeID,
@@ -1255,9 +964,7 @@ export function CreateFolder(tree, headers, _nodeID ) {
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/',
           referer: 'https://'+ envURL +'/admin/',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -1286,19 +993,6 @@ export function CreateFolder(tree, headers, _nodeID ) {
 
 export function CreatePrinter(tree, headers, _nodeID){
   describe('01_05_Printerlogic_CreatePrinter', () => {
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
-        {
-          action: 'get_admin_tree_node_options',
-          nodeId: _nodeID,
-          nodeType: 'folder',
-        },
-        {
-          headers: headers,
-        }
-      )
-      checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-      expect(response.status, "response status").to.equal(200)
-      expect(response.body, 'response contains successful').to.include('<result code="1">');
     response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
           action: 'get_admin_tree_node_options',
@@ -1368,39 +1062,6 @@ export function CreatePrinter(tree, headers, _nodeID){
       expect(response.body, 'response contains successful').to.include('<result code="1">');
       NodeID = findBetween(response.body, '<id>', '</id>')
       let newPrinter = addObject(tree, _nodeID, {r:"printer",t:"PerformancePrinter_"+_nodeID,"id":NodeID,"oid":0,"ci":0});
-      response = http.post('https://'+ envURL +'/admin/query/treeview_ajax.php',
-        {
-          is_hidden: '0',
-          parentid: _nodeID,
-          classname: 'printer',
-          title: 'PerformancePrinter_'+ _nodeID,
-          location: 'Performance',
-          comment: '',
-          update_printer_id: '-1',
-          ip_address: 'Performance',
-          is_pull_printer: '0',
-          is_omplus_managed: '0',
-          os_4: '',
-          os_9: '',
-          os_99: '',
-          os_7: '',
-          os_10: '',
-          os_50: '',
-          os_61: '',
-          os_65: '',
-          mouseleft: '0',
-          mousetop: '0',
-          objectid: '',
-        },
-        {
-          headers: headers,
-        }
-      )
-      checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-      expect(response.status, "response status").to.equal(200)
-      expect(response.body, 'response contains successful').to.include('<result code="1">');
-      NodeID = findBetween(response.body, '<id>', '</id>')
-      let newPrinter = addObject(tree, _nodeID, {r:"printer",t:"PerformancePrinter_"+_nodeID,"id":NodeID,"oid":0,"ci":0});
 
       response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -1415,47 +1076,7 @@ export function CreatePrinter(tree, headers, _nodeID){
       checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
       expect(response.status, "response status").to.equal(200)
       expect(response.body, 'response contains successful').to.include('<result code="1">');
-      response = http.post('https://'+ envURL +'/admin/query/role.php',
-        {
-          action: 'get_admin_tree_node_options',
-          nodeId: NodeID,
-          nodeType: 'printer',
-        },
-        {
-          headers: headers,
-        }
-      )
-      checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-      expect(response.status, "response status").to.equal(200)
-      expect(response.body, 'response contains successful').to.include('<result code="1">');
 
-      response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-        {
-          time_offset: '-5',
-          nodeid: NodeID,
-        },
-        {
-          headers: {
-            accept: 'text/html, */*; q=0.01',
-            'accept-encoding': 'gzip, deflate, br, zstd',
-            'accept-language': 'en-US,en;q=0.9',
-            'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            origin: 'https://'+ envURL +'',
-            priority: 'u=1, i',
-            referer: 'https://'+ envURL +'/admin/',
-            'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-            'sec-ch-ua-mobile': '?0',
-            'sec-ch-ua-platform': '"Windows"',
-            'sec-fetch-dest': 'empty',
-            'sec-fetch-mode': 'cors',
-            'sec-fetch-site': 'same-origin',
-            'user-agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            'x-requested-with': 'XMLHttpRequest',
-          },
-        }
-      )
-      checkResponse(response, {expectStatus: 200});
       response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
         {
           time_offset: '-5',
@@ -1484,169 +1105,14 @@ export function CreatePrinter(tree, headers, _nodeID){
       )
       checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
-    })
-    // Automatically added sleep
     })
     // Automatically added sleep
   sleep(1)
-========
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'folder',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/design/add-service-host.php',
-      null,
-      {
-        headers: headers,
-      }
-
-    )
-
-    //add-service-host.php
-
-    console.log("service client - add-service-host.php", response.body);
-
-    let now = new Date();
-    let serviceHostName = `Perftest${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
-
-    // Generate fully random IP address: randamnum:randamnum:randamnum:randamnum
-    let ip1 = Math.floor(Math.random() * 256);
-    let ip2 = Math.floor(Math.random() * 256);
-    let ip3 = Math.floor(Math.random() * 256);
-    let ip4 = Math.floor(Math.random() * 256);
-    let randomIP = `${ip1}.${ip2}.${ip3}.${ip4}`;
-    console.log("Generated random IP address:", randomIP);
-
-
-    let payload = {
-      serviceHost: {
-        name: 'PerfClient_' + _nodeID,
-        hostname: randomIP,
-        parent_node_id: _nodeID
-      }
-    };
-
-    // Log the server request payload (after payload is defined)
-    console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
-    response = http.post(
-      'https://' + envURL + '/api/service-hosts',
-      JSON.stringify(payload),
-      {
-        headers: {
-          "sec-ch-ua-platform": `"Windows"`,
-          "x-requested-with": `XMLHttpRequest`,
-          accept: `application/json, text/javascript, */*; q=0.01`,
-          "sec-ch-ua": `"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"`,
-          "content-type": `application/json`,
-          "sec-ch-ua-mobile": `?0`,
-          origin: 'https://' + envURL + '',
-          "sec-fetch-site": `same-origin`,
-          "sec-fetch-mode": `cors`,
-          "sec-fetch-dest": `empty`,
-          referer: 'https://' + envURL + '/admin/',
-          "accept-encoding": `gzip, deflate, br, zstd`,
-          "accept-language": `en-US,en;q=0.9`,
-          priority: `u=1, i`,
-        },
-      }
-    );
-
-
-    // Extract serviceclientid from JSON response (node.id)
-    // serviceclientid is already declared at the top of the function
-    try {
-      let respObj = JSON.parse(response.body);
-      // Try to get id from the response (adjust path as needed)
-      if (respObj && respObj.serviceHost && respObj.serviceHost.node && respObj.serviceHost.node.id) {
-        serviceclientid = respObj.serviceHost.node.id;
-      } else if (respObj && respObj.serviceHost && respObj.serviceHost.id) {
-        serviceclientid = respObj.serviceHost.id;
-      } else if (respObj && respObj.node && respObj.node.id) {
-        serviceclientid = respObj.node.id;
-      } else if (respObj && respObj.id) {
-        serviceclientid = respObj.id;
-      }
-    } catch (e) {
-      // fallback to findBetween if not JSON or structure is different
-      serviceclientid = findBetween(response.body, '"id":', ',');
-      if (!serviceclientid) {
-        serviceclientid = findBetween(response.body, '"id":"', '"');
-      }
-    }
-    if (serviceclientid) {
-      console.log("Correlated serviceclientid:", serviceclientid);
-    } else {
-      console.log("serviceclientid not found in response:", response.body);
-    }
-
-    // Store the correlated value for use in the next request
-    correlation_vars.serviceclientid = serviceclientid;
-    let newServiceClient = addObject(tree, _nodeID, { r: "serviceclient", t: "PerfClient_" + _nodeID, id: serviceclientid, oid: 0, ci: 0 });
-
-    // Add serviceclientid to Data and log (injected at this point)
-    if (typeof Data !== 'undefined') {
-      let serviceClientResult = { serviceclientid: serviceclientid };
-      Data.serviceclientid = serviceClientResult && serviceClientResult.serviceclientid ? serviceClientResult.serviceclientid : null;
-      console.log('create: ' + JSON.stringify(Data));
-    }
-
-    // Prevent ReferenceError if serviceclientid is not found
-    if (!serviceclientid) {
-      throw new Error("serviceclientid is not defined or not found in the response. Aborting further requests.\nResponse: " + response.body);
-    }
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: serviceclientid,
-        nodeType: 'service-host',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeId: serviceclientid,
-      },
-      {
-        headers: headers,
-      }
-    )
-  })
-
 
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
-    serviceclient: serviceclientid,
   }
 }
 
@@ -1656,7 +1122,6 @@ export function DeletePrinter(tree, headers, _nodeID){
     let printers = findByType(tree, 'printer')
     _nodeID = printers[1].id
   }
-  
   
   describe('01_06_Printerlogic_DeletePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -1685,9 +1150,7 @@ export function DeletePrinter(tree, headers, _nodeID){
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
           referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -1702,24 +1165,12 @@ export function DeletePrinter(tree, headers, _nodeID){
       }
     )
     checkResponse(response, {expectStatus: 200});
-    checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
     response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
       {
         action: 'overview_delete',
         'node_ids[]': _nodeID,
-========
-
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: ipaddressid,
->>>>>>>> d0929b4 (second commit):K6/Scripts/IPaddress.js
       },
       {
         headers: headers,
@@ -1730,219 +1181,7 @@ export function DeletePrinter(tree, headers, _nodeID){
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     let printerRemoved = removeById(tree, _nodeID);
    NodeID = findParentId(tree, _nodeID)
-   NodeID = findParentId(tree, _nodeID)
 
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: ipaddressid,
-        nodeType: 'ipaddressrange',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: ipaddressid,
-      },
-      {
-<<<<<<<< HEAD:K6/Scripts/Main.js
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
-          priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, {expectStatus: 200});
-    checkResponse(response, {expectStatus: 200});
-    expect(response.status, "response status").to.equal(200)
-========
-        headers: headers,
-      }
-    )
-
-
->>>>>>>> d0929b4 (second commit):K6/Scripts/IPaddress.js
-  })
-
-  return {
-    tree: tree,
-    headers: headers,
-    NodeID: NodeID,
-    ipaddressid: ipaddressid,
-  }
-}
-
-<<<<<<<< HEAD:K6/Scripts/Main.js
-export function DeleteFolder(tree, headers, _nodeID){
-  if(!validateItem(tree, _nodeID, "city")){
-========
-export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
-  // Log the value before any request
-  console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
-  if (!ipaddressid) {
-    throw new Error('DeleteIPAddress: ipaddressid is missing or invalid!');
-  }
-
-  let response = http.post(
-    'https://' + envURL + '/admin/query/server_write_requests.php',
-    {
-      action: 'overview_delete',
-      'node_ids[]': ipaddressid,
-    },
-    {
-      headers: headers,
-    }
-  );
-  console.log('DeleteIPAddress: delete response:', response.body);
-
-  response = http.post(
-    'https://' + envURL + '/admin/query/role.php',
-    {
-      action: 'get_admin_tree_node_options',
-      nodeId: _nodeID,
-      nodeType: 'city',
-    },
-    {
-      headers: headers,
-    }
-  );
-  console.log('DeleteIPAddress: after role.php 1');
-
-  response = http.post(
-    'https://' + envURL + '/admin/generators/management_mainpane.php',
-    {
-      time_offset: '-5',
-      nodeId: _nodeID,
-    },
-    {
-      headers: headers,
-    }
-  );
-  console.log('DeleteIPAddress: after management_mainpane.php 1');
-
-  response = http.post(
-    'https://' + envURL + '/admin/query/role.php',
-    {
-      action: 'get_admin_tree_node_options',
-      nodeId: _nodeID,
-      nodeType: 'city',
-    },
-    {
-      headers: headers,
-    }
-  );
-  console.log('DeleteIPAddress: after role.php 2');
-
-  response = http.post(
-    'https://' + envURL + '/admin/generators/management_mainpane.php',
-    {
-      time_offset: '-5',
-      nodeId: _nodeID,
-    },
-    {
-      headers: headers,
-    }
-  );
-  console.log('DeleteIPAddress: after management_mainpane.php 2');
-}
-
-export function DeleteFolder(tree, headers, _nodeID){
-  if(!validateItem(tree, _nodeID, "city")){
-    let cities = findByType(tree, 'city')
-    _nodeID = cities[1].id
-  }
-
-<<<<<<<< HEAD:K6/Scripts/Main.js
-  describe('01_07_Printerlogic_DeleteFolder', () => {
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: _nodeID,
-      },
-      {
-<<<<<<<< HEAD:K6/Scripts/Main.js
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
-          priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, {expectStatus: 200});
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
-    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
-      {
-        action: 'overview_delete',
-        'node_ids[]': _nodeID,
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-    removeById(tree, _nodeID);
-    NodeID = findParentId(tree, _nodeID, 'city')
-
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -1954,11 +1193,9 @@ export function DeleteFolder(tree, headers, _nodeID){
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
@@ -1971,9 +1208,125 @@ export function DeleteFolder(tree, headers, _nodeID){
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
+          referer: 'https://'+ envURL +'/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
+  })
+  // Automatically added sleep
+  sleep(1)
+
+  return {
+    tree: tree,
+    headers: headers,
+    NodeID: NodeID,
+  }
+}
+
+export function DeleteFolder(tree, headers, _nodeID){
+  if(!validateItem(tree, _nodeID, "city")){
+    let cities = findByType(tree, 'city')
+    _nodeID = cities[1].id
+  }
+
+  describe('01_07_Printerlogic_DeleteFolder', () => {
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: _nodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: _nodeID,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
           referer: 'https://'+ envURL +'/admin/index.php',
+          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }
+    )
+    checkResponse(response, {expectStatus: 200});
+    expect(response.status, "response status").to.equal(200)
+
+    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
+      {
+        action: 'overview_delete',
+        'node_ids[]': _nodeID,
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    removeById(tree, _nodeID);
+    NodeID = findParentId(tree, _nodeID, 'city')
+
+    response = http.post('https://'+ envURL +'/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: NodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.status, "response status").to.equal(200)
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: NodeID,
+      },
+      {
+        headers: {
+          accept: 'text/html, */*; q=0.01',
+          'accept-encoding': 'gzip, deflate, br, zstd',
+          'accept-language': 'en-US,en;q=0.9',
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          origin: 'https://'+ envURL +'',
+          priority: 'u=1, i',
           referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -2012,35 +1365,8 @@ export function ModifyFolder(tree, headers, _nodeID){
 
   describe('01_08_Printerlogic_ModifyFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
-export function ModifyFolder(tree, headers, _nodeID){
-  let node
-
-  if(!validateItem(tree, _nodeID, "city")){
-    let cities = findByType(tree, 'city')
-    node = cities[1]
-  } else {
-    node = findNode(tree, _nodeID, 'city')
-  }
-
-  describe('01_08_Printerlogic_ModifyFolder', () => {
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
         nodeId: node.id,
         nodeType: 'city',
       },
@@ -2060,15 +1386,11 @@ export function ModifyFolder(tree, headers, _nodeID){
       {
         headers: {
           accept: 'text/html, */*; q=0.01',
-          accept: 'text/html, */*; q=0.01',
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -2077,7 +1399,6 @@ export function ModifyFolder(tree, headers, _nodeID){
           'sec-fetch-mode': 'cors',
           'sec-fetch-site': 'same-origin',
           'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           'x-requested-with': 'XMLHttpRequest',
         },
@@ -2119,45 +1440,8 @@ export function ModifyFolder(tree, headers, _nodeID){
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-    checkResponse(response, {expectStatus: 200});
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
-      {
-        action: 'apply_data',
-        setfolder: '1', 
-        nodeid: node.id,
-        doGetNode: node.id,
-        city_title: node.t + '_Modified',
-        node_hidden: ''      
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-    // NodeID = findBetween(response.body, '<id>', '</id>')
-
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
-        nodeid: node.id,
         nodeid: node.id,
       },
       {
@@ -2167,10 +1451,7 @@ export function ModifyFolder(tree, headers, _nodeID){
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -2180,37 +1461,10 @@ export function ModifyFolder(tree, headers, _nodeID){
           'sec-fetch-site': 'same-origin',
           'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           'x-requested-with': 'XMLHttpRequest',
         },
       }
     )
-    checkResponse(response, {expectStatus: 200});
-    expect(response.status, "response status").to.equal(200)
-  })
-  // Automatically added sleep
-  sleep(1)
-
-  return {
-    tree: tree,
-    headers: headers,
-    NodeID: NodeID,
-  }
-}
-
-export function ModifyPrinter(tree, headers, _nodeID){
-  let node
-
-  if(!validateItem(tree, _nodeID, "printer")){
-    let printers = findByType(tree, 'printer')
-    node = printers[1]
-  } else {
-    node = findNode(tree, NodeID, 'printer')
-  }
-  
-
-  describe('01_09_Printerlogic_ModifyPrinter', () => {
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   })
@@ -2254,34 +1508,15 @@ export function ModifyPrinter(tree, headers, _nodeID){
       {
         time_offset: '-5',
         nodeid: node.id,
-        nodeId: node.id,
-        nodeType: 'printer',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
       },
       {
         headers: {
-          accept: 'text/html, */*; q=0.01',
           accept: 'text/html, */*; q=0.01',
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -2291,58 +1526,10 @@ export function ModifyPrinter(tree, headers, _nodeID){
           'sec-fetch-site': 'same-origin',
           'user-agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           'x-requested-with': 'XMLHttpRequest',
         },
       }
     )
-    checkResponse(response, {expectStatus: 200});
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://'+ envURL +'/admin/query/server_write_requests.php',
-      {
-        action: 'apply_data',
-        setprinter: '1',
-        nodeid: node.id,
-        doGetNode: node.id,
-        printer_id: node.oid,
-        str_title: node.t + '_modified',
-        str_id: node.oid,
-        str_location: 'Performance Location',
-        str_comment: 'Performance Modifiy',
-        node_hidden: '',
-        int_is_color: '0',
-        int_supports_duplex: '0',
-        int_job_cost_template: '1',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-    // NodeID = findBetween(response.body, '<id>', '</id>')
-
-    response = http.post('https://'+ envURL +'/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
-      },
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
@@ -2397,11 +1584,7 @@ export function ModifyPrinter(tree, headers, _nodeID){
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://'+ envURL +'',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ envURL +'',
           priority: 'u=1, i',
-          referer: 'https://'+ envURL +'/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           referer: 'https://'+ envURL +'/admin/index.php',
           'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
           'sec-ch-ua-mobile': '?0',
@@ -2410,7 +1593,6 @@ export function ModifyPrinter(tree, headers, _nodeID){
           'sec-fetch-mode': 'cors',
           'sec-fetch-site': 'same-origin',
           'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
           'x-requested-with': 'XMLHttpRequest',
         },
@@ -2456,18 +1638,11 @@ export function CreateServiceClient(tree, headers, _nodeID) {
         time_offset: '-5',
         nodeId: _nodeID,
       },
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeId: _nodeID,
-      },
       {
         headers: {
           accept: 'text/html, */*; q=0.01',
-          accept: 'text/html, */*; q=0.01',
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
           origin: 'https://' + envURL + '',
           priority: 'u=1, i',
@@ -2488,64 +1663,10 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'folder',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/design/add-service-host.php',
-      null,
-      {
-        headers: headers,
-      }
-
-    )
-
-    //add-service-host.php
-
-    console.log("service client - add-service-host.php", response.body);
-
-    let now = new Date();
-    let serviceHostName = `Perftest${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
-
-    // Generate fully random IP address: randamnum:randamnum:randamnum:randamnum
-    let ip1 = Math.floor(Math.random() * 256);
-    let ip2 = Math.floor(Math.random() * 256);
-    let ip3 = Math.floor(Math.random() * 256);
-    let ip4 = Math.floor(Math.random() * 256);
-    let randomIP = `${ip1}.${ip2}.${ip3}.${ip4}`;
-    console.log("Generated random IP address:", randomIP);
-
-
-    let payload = {
-      serviceHost: {
-        name: 'PerfClient_' + _nodeID,
-        hostname: randomIP,
-        parent_node_id: _nodeID
-      }
-    };
-
-    // Log the server request payload (after payload is defined)
-    console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
-    response = http.post(
-      'https://' + envURL + '/api/service-hosts',
-      JSON.stringify(payload),
         nodeId: _nodeID,
         nodeType: 'folder',
       },
@@ -2605,16 +1726,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
           "sec-ch-ua": `"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"`,
           "content-type": `application/json`,
           "sec-ch-ua-mobile": `?0`,
-          "sec-ch-ua-platform": `"Windows"`,
-          "x-requested-with": `XMLHttpRequest`,
-          accept: `application/json, text/javascript, */*; q=0.01`,
-          "sec-ch-ua": `"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"`,
-          "content-type": `application/json`,
-          "sec-ch-ua-mobile": `?0`,
           origin: 'https://' + envURL + '',
-          "sec-fetch-site": `same-origin`,
-          "sec-fetch-mode": `cors`,
-          "sec-fetch-dest": `empty`,
           "sec-fetch-site": `same-origin`,
           "sec-fetch-mode": `cors`,
           "sec-fetch-dest": `empty`,
@@ -2679,70 +1791,8 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       },
       {
         headers: headers,
-          "accept-encoding": `gzip, deflate, br, zstd`,
-          "accept-language": `en-US,en;q=0.9`,
-          priority: `u=1, i`,
-        },
-      }
-    );
-
-
-    // Extract serviceclientid from JSON response (node.id)
-    // serviceclientid is already declared at the top of the function
-    try {
-      let respObj = JSON.parse(response.body);
-      // Try to get id from the response (adjust path as needed)
-      if (respObj && respObj.serviceHost && respObj.serviceHost.node && respObj.serviceHost.node.id) {
-        serviceclientid = respObj.serviceHost.node.id;
-      } else if (respObj && respObj.serviceHost && respObj.serviceHost.id) {
-        serviceclientid = respObj.serviceHost.id;
-      } else if (respObj && respObj.node && respObj.node.id) {
-        serviceclientid = respObj.node.id;
-      } else if (respObj && respObj.id) {
-        serviceclientid = respObj.id;
-      }
-    } catch (e) {
-      // fallback to findBetween if not JSON or structure is different
-      serviceclientid = findBetween(response.body, '"id":', ',');
-      if (!serviceclientid) {
-        serviceclientid = findBetween(response.body, '"id":"', '"');
-      }
-    }
-    if (serviceclientid) {
-      console.log("Correlated serviceclientid:", serviceclientid);
-    } else {
-      console.log("serviceclientid not found in response:", response.body);
-    }
-
-    // Store the correlated value for use in the next request
-    correlation_vars.serviceclientid = serviceclientid;
-    let newServiceClient = addObject(tree, _nodeID, { r: "serviceclient", t: "PerfClient_" + _nodeID, id: serviceclientid, oid: 0, ci: 0 });
-
-    // Add serviceclientid to Data and log (injected at this point)
-    if (typeof Data !== 'undefined') {
-      let serviceClientResult = { serviceclientid: serviceclientid };
-      Data.serviceclientid = serviceClientResult && serviceClientResult.serviceclientid ? serviceClientResult.serviceclientid : null;
-      console.log('create: ' + JSON.stringify(Data));
-    }
-
-    // Prevent ReferenceError if serviceclientid is not found
-    if (!serviceclientid) {
-      throw new Error("serviceclientid is not defined or not found in the response. Aborting further requests.\nResponse: " + response.body);
-    }
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: serviceclientid,
-        nodeType: 'service-host',
-      },
-      {
-        headers: headers,
       }
     )
-
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
@@ -2751,15 +1801,12 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       {
         time_offset: '-5',
         nodeId: serviceclientid,
-        nodeId: serviceclientid,
       },
       {
-        headers: headers,
         headers: headers,
       }
     )
   })
-
 
 
   return {
@@ -2767,13 +1814,9 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     headers: headers,
     NodeID: NodeID,
     serviceclient: serviceclientid,
-    serviceclient: serviceclientid,
   }
 }
 
-export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
-  describe('01_11_Printerlogic_DeleteServiceClient', () => {
-    response = http.post(
 export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
   describe('01_11_Printerlogic_DeleteServiceClient', () => {
     response = http.post(
@@ -2781,18 +1824,8 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
       {
         action: 'overview_delete',
         nodeId: serviceclientid,
-        nodeId: serviceclientid,
       },
       {
-        headers: headers,
-      }
-    )
-
-    // checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    // expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
         headers: headers,
       }
     )
@@ -2811,12 +1844,6 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
         nodeType: 'city',
       },
       {
-        headers: headers,
-      }
-    )
-
-
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
         headers: headers,
       }
     )
@@ -2837,12 +1864,6 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
 
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
 
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
@@ -2852,13 +1873,6 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
         nodeType: 'city',
       },
       {
-        headers: headers,
-      }
-    )
-
-    // checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    // expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
         headers: headers,
       }
     )
@@ -2888,28 +1902,8 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
     NodeID: NodeID,
   }
 }
-
-        headers: headers,
-      }
-    )
-
-    // checkResponse(response, { expectStatus: 200 });
-    // expect(response.status, "response status").to.equal(200)
-  })
-
-  return {
-    tree: tree,
-    headers: headers,
-    NodeID: NodeID,
-  }
-}
-
-
 
 export function CreateIPAddress(tree, headers, _nodeID) {
-
-  let ipaddressid = null;
-  describe('01_11_Printerlogic_CreateIPAddress', () => {
 
   let ipaddressid = null;
   describe('01_11_Printerlogic_CreateIPAddress', () => {
@@ -2918,13 +1912,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       'https://' + envURL + '/admin/design/addipaddressrange.php',
       null,
       {
-        headers: headers,
-      }
-    )
-
-
-    //let now = new Date();
-    //let ipTitle = `Perftestip${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
         headers: headers,
       }
     )
@@ -2944,7 +1931,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         is_hidden: '0',
         parentid: _nodeID,
         classname: 'ipaddressrange',
-        title: 'PerfIP_' + _nodeID,
         title: 'PerfIP_' + _nodeID,
         ip_start: ipStart,   // no quotes
         ip_end: ipEnd,
@@ -2995,62 +1981,14 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       throw new Error("ipaddressid is not defined or not found in the response. Aborting further requests.\\nResponse: " + response.body);
     }
 
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-    // Then run your extraction logic
-
-    try {
-      // Try to extract using regex for <id>value</id>
-      let match = response.body.match(/<id>(\d+)<\/id>/);
-      if (match && match[1]) {
-        ipaddressid = match[1];
-      }
-    } catch (e) {
-      // fallback: try to find id using string search if needed
-      ipaddressid = findBetween(response.body, '<id>', '</id>');
-    }
-
-    if (ipaddressid) {
-      console.log("Correlated ipaddressid:", ipaddressid);
-    } else {
-      console.log("ipaddressid not found in response:", response.body);
-    }
-
-    // Store the correlated value for use in the next request
-    correlation_vars.ipaddressid = ipaddressid;
-    let newIpAddress = addObject(tree, _nodeID, { r: "ipaddress", t: "IPAddress_" + _nodeID, id: ipaddressid, oid: 0, ci: 0 });
-
-    // Add ipaddressid to Data and log (injected at this point)
-    if (typeof Data !== 'undefined') {
-      let ipResult = { ipaddressid: ipaddressid };
-      Data.ipaddressid = ipResult && ipResult.ipaddressid ? ipResult.ipaddressid : null;
-      console.log('create: ' + JSON.stringify(Data));
-    }
-
-    // Prevent ReferenceError if ipaddressid is not found
-    if (!ipaddressid) {
-      throw new Error("ipaddressid is not defined or not found in the response. Aborting further requests.\\nResponse: " + response.body);
-    }
-
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: ipaddressid,
-        nodeId: ipaddressid,
         nodeType: 'ipaddressrange',
       },
       {
-        headers: headers,
-      }
-    )
-
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
         headers: headers,
       }
     )
@@ -3062,14 +2000,8 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       {
         time_offset: '-5',
         nodeid: ipaddressid,
-        nodeid: ipaddressid,
       },
       {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
         headers: headers,
       }
     )
@@ -3079,18 +2011,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
 
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
-      'https://' + envURL + '/admin/query/role.php',
       {
-        action: 'get_admin_tree_node_options',
-        nodeId: ipaddressid,
-        nodeType: 'ipaddressrange',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
         action: 'get_admin_tree_node_options',
         nodeId: ipaddressid,
         nodeType: 'ipaddressrange',
@@ -3104,10 +2025,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
 
     response = http.post(
       'https://' + envURL + '/admin/generators/management_mainpane.php',
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
       {
-        time_offset: '-5',
-        nodeid: ipaddressid,
         time_offset: '-5',
         nodeid: ipaddressid,
       },
@@ -3226,7 +2144,6 @@ export function CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) {
   Data = DeleteFolder(tree, headers, NodeID)
 }
 
-
 export function CreatefolderandIPAddress(Env, envURL, USERNAME, PASSWORD) {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   headers = Data.headers
@@ -3237,5 +2154,3 @@ export function CreatefolderandIPAddress(Env, envURL, USERNAME, PASSWORD) {
   Data = DeleteIPAddress(tree, headers, NodeID, ipResult.ipaddressid);
   Data = DeleteFolder(tree, headers, NodeID);
 }
-
-
