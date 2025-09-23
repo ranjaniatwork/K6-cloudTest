@@ -2,6 +2,7 @@
 scratchpad*
 # k6 login info
 users.json
+users.js
 clientCheckinTokens.json
 # k6 Reporting
 summary.json

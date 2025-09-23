@@ -6,7 +6,7 @@ import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
-import {} from '../../users.json'
+import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
 export const options = {
@@ -41,26 +41,16 @@ export const options = {
   noCookiesReset: false,
   scenarios: scenarios[0]
 }
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
 let correlation_vars = {};
 
-try {
-  users = JSON.parse(open('../../users.json'));
-  console.log(`Current VU number: ${__VU} ` + JSON.stringify(users));
-} catch (e) {
-  console.log(e); 
-  // console.log("No users.json file found, using credentials from environment variables.");
-}
+console.log(`Current VU number: ${__VU} ` + JSON.stringify(users));
+
 envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
 token = users ? users[0].token : __ENV.TOKEN || "<redacted>";
-// console.log("envURL: " + envURL);
-// console.log("USERNAME: " + USERNAME); 
-// console.log("PASSWORD: " + PASSWORD);
-// console.log("Env: " + Env);   
-// console.log("token: " + token);
 
 export default function main() {
   Create(Env, envURL, USERNAME, PASSWORD)
