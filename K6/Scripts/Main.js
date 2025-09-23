@@ -44,8 +44,6 @@ export const options = {
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
 let correlation_vars = {};
 
-console.log(`Current VU number: ${__VU} ` + JSON.stringify(users));
-
 envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
