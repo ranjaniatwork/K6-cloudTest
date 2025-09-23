@@ -1,6 +1,7 @@
 
 import http from 'k6/http'
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
+import { users } from '../../users.js';
 
 export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
@@ -20,15 +21,10 @@ export const options = {
   },
 }
 
-let response, envURL, token, tokens
+let response, envURL, token
 
-try {
-  tokens = JSON.parse(open('../../clientCheckinTokens.json'));
-} catch (e) {
-  console.log("No users.json file found, using credentials from environment variables.");
-}
-envURL = tokens ? tokens[0].env : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
-token = tokens ? tokens[0].token : __ENV.USERNAME || "redacted";
+envURL = users ? users[0].env : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
+token = users ? users[0].token : __ENV.USERNAME || "redacted";
 
 export default function main() {
     CheckIn();

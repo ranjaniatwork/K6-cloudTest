@@ -6,7 +6,7 @@ import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse,  removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode} from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
-import {} from '../../users.json'
+import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
 export const options = {
@@ -41,25 +41,14 @@ export const options = {
   noCookiesReset: false,
   scenarios: scenarios[0]
 }
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, users, envURL, ott, Env, Data, token
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
+let correlation_vars = {};
 
-try {
-  users = JSON.parse(open('../../users.json'));
-  console.log(`Current VU number: ${__VU} ` + JSON.stringify(users));
-} catch (e) {
-  console.log(e); 
-  // console.log("No users.json file found, using credentials from environment variables.");
-}
 envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[0].env : __ENV.ENV || "SASS";
 token = users ? users[0].token : __ENV.TOKEN || "<redacted>";
-// console.log("envURL: " + envURL);
-// console.log("USERNAME: " + USERNAME); 
-// console.log("PASSWORD: " + PASSWORD);
-// console.log("Env: " + Env);   
-// console.log("token: " + token);
 
 export default function main() {
   Create(Env, envURL, USERNAME, PASSWORD)
@@ -1691,7 +1680,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
 
     //add-service-host.php
 
-    console.log("service client - add-service-host.php", response.body);
+    // console.log("service client - add-service-host.php", response.body);
 
     let now = new Date();
     let serviceHostName = `Perftest${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
@@ -1702,7 +1691,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     let ip3 = Math.floor(Math.random() * 256);
     let ip4 = Math.floor(Math.random() * 256);
     let randomIP = `${ip1}.${ip2}.${ip3}.${ip4}`;
-    console.log("Generated random IP address:", randomIP);
+    // console.log("Generated random IP address:", randomIP);
 
 
     let payload = {
@@ -1714,7 +1703,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     };
 
     // Log the server request payload (after payload is defined)
-    console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
+    // console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
     response = http.post(
       'https://' + envURL + '/api/service-hosts',
       JSON.stringify(payload),
@@ -1761,9 +1750,9 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       }
     }
     if (serviceclientid) {
-      console.log("Correlated serviceclientid:", serviceclientid);
+      // console.log("Correlated serviceclientid:", serviceclientid);
     } else {
-      console.log("serviceclientid not found in response:", response.body);
+      console.error("serviceclientid not found in response:", response.body);
     }
 
     // Store the correlated value for use in the next request
@@ -1774,7 +1763,6 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     if (typeof Data !== 'undefined') {
       let serviceClientResult = { serviceclientid: serviceclientid };
       Data.serviceclientid = serviceClientResult && serviceClientResult.serviceclientid ? serviceClientResult.serviceclientid : null;
-      console.log('create: ' + JSON.stringify(Data));
     }
 
     // Prevent ReferenceError if serviceclientid is not found
@@ -1960,9 +1948,9 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     }
 
     if (ipaddressid) {
-      console.log("Correlated ipaddressid:", ipaddressid);
+      // console.log("Correlated ipaddressid:", ipaddressid);
     } else {
-      console.log("ipaddressid not found in response:", response.body);
+      console.error("ipaddressid not found in response:", response.body);
     }
 
     // Store the correlated value for use in the next request
@@ -1973,7 +1961,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     if (typeof Data !== 'undefined') {
       let ipResult = { ipaddressid: ipaddressid };
       Data.ipaddressid = ipResult && ipResult.ipaddressid ? ipResult.ipaddressid : null;
-      console.log('create: ' + JSON.stringify(Data));
     }
 
     // Prevent ReferenceError if ipaddressid is not found
@@ -2048,7 +2035,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
 export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
     // Log the value before any request
-    console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
+    // console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
 
     // Validate the ipaddressid
     if (!ipaddressid) {
@@ -2067,7 +2054,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      console.log('DeleteIPAddress: delete response:', response.body);
+      // console.log('DeleteIPAddress: delete response:', response.body);
 
       // Fetch admin tree node options
       response = http.post(
@@ -2081,7 +2068,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      console.log('DeleteIPAddress: after role.php');
+      // console.log('DeleteIPAddress: after role.php');
 
       // Update the management main pane
       response = http.post(
@@ -2094,7 +2081,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      console.log('DeleteIPAddress: after management_mainpane.php');
+      // console.log('DeleteIPAddress: after management_mainpane.php');
     } catch (error) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
@@ -2132,7 +2119,7 @@ export function ClientCheckin() {
     CheckIn(envURL, token)
 }
 
-export function CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) {
+export function CreatefolderandServiceClient() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   headers = Data.headers
   NodeID = Data.NodeID
@@ -2144,7 +2131,7 @@ export function CreatefolderandServiceClient(Env, envURL, USERNAME, PASSWORD) {
   Data = DeleteFolder(tree, headers, NodeID)
 }
 
-export function CreatefolderandIPAddress(Env, envURL, USERNAME, PASSWORD) {
+export function CreatefolderandIPAddress() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
   headers = Data.headers
   NodeID = Data.NodeID
