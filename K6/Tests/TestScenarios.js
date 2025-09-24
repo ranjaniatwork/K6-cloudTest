@@ -67,7 +67,7 @@ export const scenarios = [
         },
         CreatefolderandIPAddress: {
             executor: 'ramping-arrival-rate',
-            exec: 'ClientCheckin',
+            exec: 'CreatefolderandIPAddress',
             startRate: 0,
             timeUnit: '60m',
             preAllocatedVUs: 1,
@@ -117,7 +117,7 @@ export const scenarios = [
         },
         CreatefolderandIPAddress: {
             executor: 'shared-iterations',
-            exec: 'ClientCheckin',
+            exec: 'CreatefolderandIPAddress',
             vus: 1,
             iterations: 1,
             maxDuration: '10m'

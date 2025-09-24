@@ -39,7 +39,7 @@ export const options = {
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
   },
   noCookiesReset: false,
-  scenarios: scenarios[0]
+  scenarios: scenarios[1]
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
 let correlation_vars = {};
@@ -1606,8 +1606,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
 
     //console.log("service client - role", response.body);
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
+    response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: _nodeID,
@@ -1618,11 +1617,10 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       }
     )
 
-    checkResponse(response, { expectStatus: 200 });
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeId: _nodeID,
@@ -1652,8 +1650,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
+    response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: _nodeID,
@@ -1669,18 +1666,13 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
 
-    response = http.post(
-      'https://' + envURL + '/admin/design/add-service-host.php',
+    response = http.post('https://' + envURL + '/admin/design/add-service-host.php',
       null,
       {
         headers: headers,
       }
 
     )
-
-    //add-service-host.php
-
-    // console.log("service client - add-service-host.php", response.body);
 
     let now = new Date();
     let serviceHostName = `Perftest${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
@@ -1691,8 +1683,6 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     let ip3 = Math.floor(Math.random() * 256);
     let ip4 = Math.floor(Math.random() * 256);
     let randomIP = `${ip1}.${ip2}.${ip3}.${ip4}`;
-    // console.log("Generated random IP address:", randomIP);
-
 
     let payload = {
       serviceHost: {
@@ -1702,10 +1692,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       }
     };
 
-    // Log the server request payload (after payload is defined)
-    // console.log("service client ADD - request payload:", JSON.stringify(payload, null, 2));
-    response = http.post(
-      'https://' + envURL + '/api/service-hosts',
+    response = http.post('https://' + envURL + '/api/service-hosts',
       JSON.stringify(payload),
       {
         headers: {
@@ -1727,9 +1714,6 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       }
     );
 
-
-    // Extract serviceclientid from JSON response (node.id)
-    // serviceclientid is already declared at the top of the function
     try {
       let respObj = JSON.parse(response.body);
       // Try to get id from the response (adjust path as needed)
@@ -1750,7 +1734,6 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       }
     }
     if (serviceclientid) {
-      // console.log("Correlated serviceclientid:", serviceclientid);
     } else {
       console.error("serviceclientid not found in response:", response.body);
     }
@@ -1770,8 +1753,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       throw new Error("serviceclientid is not defined or not found in the response. Aborting further requests.\nResponse: " + response.body);
     }
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
+    response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: serviceclientid,
@@ -1781,11 +1763,10 @@ export function CreateServiceClient(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeId: serviceclientid,
@@ -1794,6 +1775,8 @@ export function CreateServiceClient(tree, headers, _nodeID) {
         headers: headers,
       }
     )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200)
   })
 
 
@@ -1817,15 +1800,35 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
         headers: headers,
       }
     )
-
-    // checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    // expect(response.status, "response status").to.equal(200)
+    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://' + envURL + '/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: _nodeID,
+        nodeType: 'city',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
+      {
+        time_offset: '-5',
+        nodeid: _nodeID,
+      },
+      {
+        headers: headers,
+      }
+    )
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
+    response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: _nodeID,
@@ -1836,11 +1839,10 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
       }
     )
 
-
+    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: _nodeID,
@@ -1849,39 +1851,8 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    // checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    // expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: _nodeID,
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    // checkResponse(response, { expectStatus: 200 });
-    // expect(response.status, "response status").to.equal(200)
   })
 
   return {
@@ -1896,25 +1867,22 @@ export function CreateIPAddress(tree, headers, _nodeID) {
   let ipaddressid = null;
   describe('01_11_Printerlogic_CreateIPAddress', () => {
 
-    response = http.post(
-      'https://' + envURL + '/admin/design/addipaddressrange.php',
+    response = http.post('https://' + envURL + '/admin/design/addipaddressrange.php',
       null,
       {
         headers: headers,
       }
     )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200)
 
-
-    //let now = new Date();
-    //let ipTitle = `Perftestip${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}${now.getMilliseconds()}`;
     // Generate random first octet between 180 and 254
     let firstOctet = Math.floor(Math.random() * (254 - 180 + 1)) + 180;
     let ipStart = `${firstOctet}.0.0.0`;
     let ipEnd = `${firstOctet}.0.0.5`;
 
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/treeview_ajax.php',
+    response = http.post('https://' + envURL + '/admin/query/treeview_ajax.php',
       {
         is_hidden: '0',
         parentid: _nodeID,
@@ -1932,7 +1900,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     )
 
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     // Then run your extraction logic
 
@@ -1968,8 +1935,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       throw new Error("ipaddressid is not defined or not found in the response. Aborting further requests.\\nResponse: " + response.body);
     }
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
+    response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: ipaddressid,
@@ -1979,11 +1945,10 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
+    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: ipaddressid,
@@ -1992,12 +1957,10 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
+    response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
         nodeId: ipaddressid,
@@ -2007,11 +1970,10 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
+    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_mainpane.php',
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
       {
         time_offset: '-5',
         nodeid: ipaddressid,
@@ -2020,8 +1982,8 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
-
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200)
   })
 
   return {
@@ -2035,7 +1997,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
 export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
     // Log the value before any request
-    // console.log('DeleteIPAddress: about to delete ipaddressid =', ipaddressid);
 
     // Validate the ipaddressid
     if (!ipaddressid) {
@@ -2044,8 +2005,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
 
     try {
       // Delete the IP address
-      let response = http.post(
-        `https://${envURL}/admin/query/server_write_requests.php`,
+      let response = http.post( `https://${envURL}/admin/query/server_write_requests.php`,
         {
           action: 'overview_delete',
           'node_ids[]': ipaddressid,
@@ -2054,11 +2014,11 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      // console.log('DeleteIPAddress: delete response:', response.body);
+      checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
+      expect(response.body, 'response contains successful').to.include('<result code="1">');
 
       // Fetch admin tree node options
-      response = http.post(
-        `https://${envURL}/admin/query/role.php`,
+      response = http.post(`https://${envURL}/admin/query/role.php`,
         {
           action: 'get_admin_tree_node_options',
           nodeId: _nodeID,
@@ -2068,11 +2028,11 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      // console.log('DeleteIPAddress: after role.php');
+      checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
+      expect(response.body, 'response contains successful').to.include('<result code="1">');
 
       // Update the management main pane
-      response = http.post(
-        `https://${envURL}/admin/generators/management_mainpane.php`,
+      response = http.post(`https://${envURL}/admin/generators/management_mainpane.php`,
         {
           time_offset: '-5',
           nodeId: _nodeID,
@@ -2081,7 +2041,8 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
           headers: headers,
         }
       );
-      // console.log('DeleteIPAddress: after management_mainpane.php');
+      checkResponse(response, { expectStatus: 200 });
+      expect(response.status, "response status").to.equal(200)
     } catch (error) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
