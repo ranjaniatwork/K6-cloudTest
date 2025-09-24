@@ -115,20 +115,20 @@ export const scenarios = [
             iterations: 1,
             maxDuration: '10m'
         },
-        // CreatefolderandIPAddress: {
-        //     executor: 'shared-iterations',
-        //     exec: 'ClientCheckin',
-        //     vus: 1,
-        //     iterations: 1,
-        //     maxDuration: '10m'
-        // },
-        // CreatefolderandServiceClient: {
-        //     executor: 'shared-iterations',
-        //     exec: 'CreatefolderandServiceClient',
-        //     vus: 1,
-        //     iterations: 1,
-        //     maxDuration: '10m'
-        // },
+        CreatefolderandIPAddress: {
+            executor: 'shared-iterations',
+            exec: 'CreatefolderandIPAddress',
+            vus: 1,
+            iterations: 1,
+            maxDuration: '10m'
+        },
+        CreatefolderandServiceClient: {
+            executor: 'shared-iterations',
+            exec: 'CreatefolderandServiceClient',
+            vus: 1,
+            iterations: 1,
+            maxDuration: '10m'
+        },
    },
    { //Load test
         Create: {
