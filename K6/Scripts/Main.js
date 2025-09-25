@@ -39,7 +39,7 @@ export const options = {
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
   },
   noCookiesReset: false,
-  scenarios: scenarios[1]
+  scenarios: scenarios[0], //0 - Load test, 1 - Smoke test, 2 - Create data
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
 let correlation_vars = {};
