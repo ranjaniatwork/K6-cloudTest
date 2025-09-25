@@ -6,11 +6,11 @@ export const scenarios = [
             executor: 'ramping-arrival-rate',
             startRate: 0,
             timeUnit: '60m',
-            preAllocatedVUs: 2,
+            preAllocatedVUs: 5,
             maxVUs: 10,
 			stages: [
-				{ target: 100, duration: '5m' },
-                { target: 100, duration: '60m' },
+				{ target: 243, duration: '5m' },
+                { target: 243, duration: '60m' },
 				{ target: 0, duration: '5m' },// Ramps down to 0
 			],
         },
@@ -59,43 +59,38 @@ export const scenarios = [
             exec: 'Create',
             executor: 'shared-iterations',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
         Modify: {
             executor: 'shared-iterations',
             exec: 'Modify',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
         Delete: {
             executor: 'shared-iterations',
             exec: 'Delete',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
         ClientCheckin: {
             executor: 'shared-iterations',
             exec: 'ClientCheckin',
             vus: 1,
-            iterations: 1,
+            iterations: 5,
             maxDuration: '10m'
         },
-        CreatefolderandIPAddress: {
+   },
+   { //Create data
+        Create: {
+            exec: 'Create',
             executor: 'shared-iterations',
-            exec: 'CreatefolderandIPAddress',
-            vus: 1,
-            iterations: 1,
-            maxDuration: '10m'
+            vus: 10,
+            iterations: 1000,
+            maxDuration: '60m'
         },
-        CreatefolderandServiceClient: {
-            executor: 'shared-iterations',
-            exec: 'CreatefolderandServiceClient',
-            vus: 1,
-            iterations: 1,
-            maxDuration: '10m'
-        },
-   }
+    }
 ];
