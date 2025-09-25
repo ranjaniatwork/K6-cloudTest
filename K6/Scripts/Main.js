@@ -1112,7 +1112,8 @@ export function DeletePrinter(tree, headers, _nodeID){
     return
   } else if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer', 'PerformanceRootTest')
-    _nodeID = printers[1].id
+    let num = Math.floor(Math.random() * printers.length) + 1
+    _nodeID = printers[num].id
   }
   
   describe('01_06_Printerlogic_DeletePrinter', () => {
@@ -1233,7 +1234,8 @@ export function DeleteFolder(tree, headers, _nodeID){
     return
   } else if(!validateItem(tree, _nodeID, "city")){
     let cities = findByType(tree, 'city', 'PerformanceRootTest')
-    _nodeID = cities[1].id
+    let num = Math.floor(Math.random() * cities.length) + 1
+    _nodeID = cities[num].id
   }
 
   describe('01_07_Printerlogic_DeleteFolder', () => {
@@ -1355,7 +1357,8 @@ export function ModifyFolder(tree, headers, _nodeID){
     return
   } 
   let cities = findByType(tree, 'city', 'PerformanceRootTest')
-  node = cities[1]
+  let num = Math.floor(Math.random() * cities.length) + 1
+  node = cities[num]
   
   if (node.t=='PerformanceRootTest'){
     NodeID = null;
@@ -1484,7 +1487,8 @@ export function ModifyPrinter(tree, headers, _nodeID){
     return
   } else if(!validateItem(tree, _nodeID, "printer")){
     let printers = findByType(tree, 'printer', 'PerformanceRootTest')
-    node = printers[1]
+    let num = Math.floor(Math.random() * printers.length) + 1
+    node = printers[num]
   } else {
     node = findNode(tree, NodeID, 'printer')
   }
