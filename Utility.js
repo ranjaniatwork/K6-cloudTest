@@ -148,11 +148,13 @@ export function findById(node, id) {
 }
 
 // Recursive search for all nodes with given "r" type
-export function findByType(node, r, results = []) {
-  if (node.r && node.r === r) results.push(node);
+export function findByType(node, r, root, results = []) {
+  if (node.r && node.r === r && node.t !== root) {
+    results.push(node);
+  }
   if (Array.isArray(node.n)) {
     for (const child of node.n) {
-      findByType(child, r, results);
+      findByType(child, r, root, results);
     }
   }
   return results;

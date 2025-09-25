@@ -274,7 +274,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: 'loggedin":"true'});
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('loggedin":"true');
 
     response = http.get('https://plat-api.app.pl-stage3.com/v1/tokens/users', {
@@ -324,7 +323,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     
-
     response = http.get('https://'+ base +'.vac.pl-stage3.com/print', {
         headers: {
         accept:
@@ -346,7 +344,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     })
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
-
 
     response = http.post('https://plat-api.app.pl-stage3.com/v1/one-time-tokens', null, {
         headers: {
@@ -401,8 +398,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
-        
-    
+         
     response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
         headers: {
         accept:
@@ -981,6 +977,11 @@ export function CreateFolder(tree, headers, _nodeID ) {
 }
 
 export function CreatePrinter(tree, headers, _nodeID){
+  if (!_nodeID){
+    console.error('No NodeID provided for CreatePrinter function')
+    return
+  }
+
   describe('01_05_Printerlogic_CreatePrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
         {
@@ -1106,10 +1107,13 @@ export function CreatePrinter(tree, headers, _nodeID){
 }
 
 export function DeletePrinter(tree, headers, _nodeID){
- 
-  if(!validateItem(tree, _nodeID, "printer")){
-    let printers = findByType(tree, 'printer')
-    _nodeID = printers[1].id
+  if (!_nodeID){
+    console.error('No NodeID provided for DeletePrinter function')
+    return
+  } else if(!validateItem(tree, _nodeID, "printer")){
+    let printers = findByType(tree, 'printer', 'PerformanceRootTest')
+    let num = Math.floor(Math.random() * printers.length) + 1
+    _nodeID = printers[num].id
   }
   
   describe('01_06_Printerlogic_DeletePrinter', () => {
@@ -1167,7 +1171,7 @@ export function DeletePrinter(tree, headers, _nodeID){
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
     expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, 'Delete Printer successful').to.include('<result code="1">');
     let printerRemoved = removeById(tree, _nodeID);
    NodeID = findParentId(tree, _nodeID)
 
@@ -1225,9 +1229,13 @@ export function DeletePrinter(tree, headers, _nodeID){
 }
 
 export function DeleteFolder(tree, headers, _nodeID){
-  if(!validateItem(tree, _nodeID, "city")){
-    let cities = findByType(tree, 'city')
-    _nodeID = cities[1].id
+  if (!_nodeID){
+    console.error('No NodeID provided for DeletePrinter function')
+    return
+  } else if(!validateItem(tree, _nodeID, "city")){
+    let cities = findByType(tree, 'city', 'PerformanceRootTest')
+    let num = Math.floor(Math.random() * cities.length) + 1
+    _nodeID = cities[num].id
   }
 
   describe('01_07_Printerlogic_DeleteFolder', () => {
@@ -1284,8 +1292,7 @@ export function DeleteFolder(tree, headers, _nodeID){
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, 'Delete Folder successful').to.include('<result code="1">');
     removeById(tree, _nodeID);
     NodeID = findParentId(tree, _nodeID, 'city')
 
@@ -1345,13 +1352,20 @@ export function DeleteFolder(tree, headers, _nodeID){
 export function ModifyFolder(tree, headers, _nodeID){
   let node
 
-  if(!validateItem(tree, _nodeID, "city")){
-    let cities = findByType(tree, 'city')
-    node = cities[1]
-  } else {
-    node = findNode(tree, _nodeID, 'city')
+  if (!_nodeID){
+    console.error('No NodeID provided for ModifyPrinter function')
+    return
+  } 
+  let cities = findByType(tree, 'city', 'PerformanceRootTest')
+  let num = Math.floor(Math.random() * cities.length) + 1
+  node = cities[num]
+  
+  if (node.t=='PerformanceRootTest'){
+    NodeID = null;
+    console.error('Cannot modify root folder')
+    return
   }
-
+ 
   describe('01_08_Printerlogic_ModifyFolder', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
       {
@@ -1410,8 +1424,7 @@ export function ModifyFolder(tree, headers, _nodeID){
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, 'Modify Folder successful').to.include('<result code="1">');
     // NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -1469,14 +1482,16 @@ export function ModifyFolder(tree, headers, _nodeID){
 
 export function ModifyPrinter(tree, headers, _nodeID){
   let node
-
-  if(!validateItem(tree, _nodeID, "printer")){
-    let printers = findByType(tree, 'printer')
-    node = printers[1]
+  if (!_nodeID){
+    console.error('No NodeID provided for CreatePrinter function')
+    return
+  } else if(!validateItem(tree, _nodeID, "printer")){
+    let printers = findByType(tree, 'printer', 'PerformanceRootTest')
+    let num = Math.floor(Math.random() * printers.length) + 1
+    node = printers[num]
   } else {
     node = findNode(tree, NodeID, 'printer')
   }
-  
 
   describe('01_09_Printerlogic_ModifyPrinter', () => {
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -1543,8 +1558,7 @@ export function ModifyPrinter(tree, headers, _nodeID){
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, 'Modify Printer successful').to.include('<result code="1">');
     // NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://'+ envURL +'/admin/query/role.php',
@@ -1603,8 +1617,6 @@ export function ModifyPrinter(tree, headers, _nodeID){
 export function CreateServiceClient(tree, headers, _nodeID) {
   let serviceclientid = null;
   describe('01_10_Printerlogic_ServiceClient', () => {
-
-    //console.log("service client - role", response.body);
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1801,7 +1813,7 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, 'Delete ServiceClient successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1915,7 +1927,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     }
 
     if (ipaddressid) {
-      // console.log("Correlated ipaddressid:", ipaddressid);
     } else {
       console.error("ipaddressid not found in response:", response.body);
     }
@@ -2015,7 +2026,7 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
         }
       );
       checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-      expect(response.body, 'response contains successful').to.include('<result code="1">');
+      expect(response.body, 'Delete IPAdress successful').to.include('<result code="1">');
 
       // Fetch admin tree node options
       response = http.post(`https://${envURL}/admin/query/role.php`,
@@ -2061,8 +2072,6 @@ export function Create() {
 export function Delete() {
     Data = Login(Env, envURL, USERNAME, PASSWORD);
 
-    Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
-    Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
     Data = DeletePrinter(Data.tree, Data.headers, Data.NodeID);
     Data = DeleteFolder(Data.tree, Data.headers, Data.NodeID);
 }
@@ -2070,8 +2079,6 @@ export function Delete() {
 export function Modify() {
     Data = Login(Env, envURL, USERNAME, PASSWORD);
 
-    Data = CreateFolder(Data.tree, Data.headers, Data.NodeID);
-    Data = CreatePrinter(Data.tree, Data.headers, Data.NodeID);
     Data = ModifyPrinter(Data.tree, Data.headers, Data.NodeID);
     Data = ModifyFolder(Data.tree, Data.headers, Data.NodeID);
 }
