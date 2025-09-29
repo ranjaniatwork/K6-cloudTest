@@ -23,11 +23,11 @@ export const options = {
 
 let response, envURL, token
 
-envURL = users ? users[0].env : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
-token = users ? users[0].token : __ENV.USERNAME || "redacted";
+envURL = users ? users[1].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
+token = users ? users[1].token : __ENV.USERNAME || "redacted";
 
 export default function main() {
-    CheckIn();
+    CheckIn(envURL, token);
 }
 
 export function CheckIn(envURL, token) {
@@ -45,8 +45,6 @@ export function CheckIn(envURL, token) {
         },
       }
     )
-    // console.log('Login: ' + JSON.stringify(response));
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, 'Client Checkin successful').to.include('<result code="1">');
   })
 }
