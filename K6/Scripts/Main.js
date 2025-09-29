@@ -14,7 +14,7 @@ export const options = {
     // Project: Default project
     projectID: 3789495,
     // Test runs with the same name groups test runs together.
-    name: 'Test (16/09/2025-09:02:54)',
+    name: 'LoadTest_30k',
     staticIPs: true,
   },
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
@@ -44,11 +44,12 @@ export const options = {
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
 let correlation_vars = {};
 
-envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
-USERNAME = users ? users[0].user : __ENV.USERNAME || "perf";
-PASSWORD = users ? users[0].pwd : __ENV.PASSWORD || "<redacted>";
-Env = users ? users[0].env : __ENV.ENV || "SASS";
-token = users ? users[0].token : __ENV.TOKEN || "<redacted>";
+const user = 1;  // 0 - perfeng02, 1 - perfeng01, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit
+envURL = users ? users[user].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
+USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
+PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
+Env = users ? users[user].env : __ENV.ENV || "SASS";
+token = users ? users[user].token : __ENV.TOKEN || "<redacted>";
 
 export default function main() {
   Create(Env, envURL, USERNAME, PASSWORD)
