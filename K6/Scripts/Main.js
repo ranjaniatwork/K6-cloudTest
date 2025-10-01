@@ -14,7 +14,7 @@ export const options = {
     // Project: Default project
     projectID: 3789495,
     // Test runs with the same name groups test runs together.
-    name: 'LoadTest_30k',
+    name: 'SRS_LoadTest_30k',
     staticIPs: true,
   },
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
@@ -39,12 +39,12 @@ export const options = {
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
   },
   noCookiesReset: false,
-  scenarios: scenarios[0], //0 - Load test, 1 - Smoke test, 2 - Create data
+  scenarios: scenarios[2], //0 - Load test, 1 - Smoke test, 2 - Create data
 }
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
 let correlation_vars = {};
 
-const user = 1;  // 0 - perfeng02, 1 - perfeng01, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit
+const user = 5;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 envURL = users ? users[user].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
@@ -78,9 +78,10 @@ export default function main() {
 export function SassLogin( envURL, USERNAME, PASSWORD){
   const str = envURL;
   const base = str.split(".")[0];
+  const stage = str.split(".")[1];
 
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
-    response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
+    response = http.get('https://'+ base +'.'+ stage +'.com/admin/', {
         headers: {
         accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -102,13 +103,13 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.get('https://'+ base +'.pl-stage3.com/admin/start-session', {
+    response = http.get('https://'+ base +'.'+ stage +'.com/admin/start-session', {
       headers: {
         accept: 'application/json, text/javascript, */*; q=0.01',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.pl-stage3.com/admin/',
+        referer: 'https://'+ base +'.'+ stage +'.com/admin/',
         'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -123,7 +124,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
+    response = http.post('https://'+ base +'.'+ stage +'.com/lib/common/browse_complete.php',
       {
         autoselectdefault: 'false',
         child_id: '0',
@@ -139,9 +140,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://'+ base +'.pl-stage3.com',
+          origin: 'https://'+ base +'.'+ stage +'.com',
           priority: 'u=1, i',
-          referer: 'https://'+ base +'.pl-stage3.com/admin/',
+          referer: 'https://'+ base +'.'+ stage +'.com/admin/',
           'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
           'sec-ch-ua-mobile': '?0',
           'sec-ch-ua-platform': '"Windows"',
@@ -157,14 +158,14 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
   
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/login?redirect=/print', {
+    response = http.get('https://'+ base +'.vac.'+ stage +'.com/login?redirect=/print', {
         headers: {
         accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=0, i',
-        referer: 'https://'+ base +'.pl-stage3.com/',
+        referer: 'https://'+ base +'.'+ stage +'.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -179,13 +180,13 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/vac-ui-stack/importmap.json', {
+    response = http.get('https://'+ base +'.vac.'+ stage +'.com/vac-ui-stack/importmap.json', {
         headers: {
         accept: '*/*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
+        referer: 'https://'+ base +'.vac.'+ stage +'.com/login?redirect=/print',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -199,14 +200,14 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.get('https://plat-api.app.pl-stage3.com/v1/tenants/'+ base +'/settings', {
+    response = http.get('https://plat-api.app.'+ stage +'.com/v1/tenants/'+ base +'/settings', {
         headers: {
         accept: 'application/json, text/plain, */*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
-        origin: 'https://'+ base +'.vac.pl-stage3.com',
+        origin: 'https://'+ base +'.vac.'+ stage +'.com',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        referer: 'https://'+ base +'.vac.'+ stage +'.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -222,16 +223,16 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     expect(response.status, "response status").to.equal(200)
 
     response = http.post('https://api2.amplitude.com/2/httpapi',
-        '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.pl-stage3.com/","referring_domain":"'+ base +'.pl-stage3.com","[Amplitude] Page Domain":"'+ base +'.vac.pl-stage3.com","[Amplitude] Page Location":"https://'+ base +'.vac.pl-stage3.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.pl-stage3.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
+        '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://'+ base +'.'+ stage +'.com/","referring_domain":"'+ base +'.'+ stage +'.com","[Amplitude] Page Domain":"'+ base +'.vac.'+ stage +'.com","[Amplitude] Page Location":"https://'+ base +'.vac.'+ stage +'.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://'+ base +'.vac.'+ stage +'.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
         {
         headers: {
             accept: '*/*',
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/json',
-            origin: 'https://'+ base +'.vac.pl-stage3.com',
+            origin: 'https://'+ base +'.vac.'+ stage +'.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.vac.pl-stage3.com/',
+            referer: 'https://'+ base +'.vac.'+ stage +'.com/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
@@ -251,7 +252,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   sleep(1)
 
   describe('01_02_Printerlogic_Login_SASS', () => {
-    response = http.post('https://plat-api.app.pl-stage3.com/v1/login/simple',
+    response = http.post('https://plat-api.app.'+ stage +'.com/v1/login/simple',
       '{"username":"'+ USERNAME +'","password":"'+ PASSWORD +'"}',
       {
         headers: {
@@ -259,9 +260,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
           'accept-encoding': 'gzip, deflate, br, zstd',
           'accept-language': 'en-US,en;q=0.9',
           'content-type': 'application/json',
-          origin: 'https://'+ base +'.vac.pl-stage3.com',
+          origin: 'https://'+ base +'.vac.'+ stage +'.com',
           priority: 'u=1, i',
-          referer: 'https://'+ base +'.vac.pl-stage3.com/',
+          referer: 'https://'+ base +'.vac.'+ stage +'.com/',
           'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
           'sec-ch-ua-mobile': '?0',
           'sec-ch-ua-platform': '"Windows"',
@@ -277,14 +278,14 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200, mustInclude: 'loggedin":"true'});
     expect(response.body, 'response contains successful').to.include('loggedin":"true');
 
-    response = http.get('https://plat-api.app.pl-stage3.com/v1/tokens/users', {
+    response = http.get('https://plat-api.app.'+ stage +'.com/v1/tokens/users', {
       headers: {
         accept: 'application/json, text/plain, */*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
-        origin: 'https://'+ base +'.vac.pl-stage3.com',
+        origin: 'https://'+ base +'.vac.'+ stage +'.com',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        referer: 'https://'+ base +'.vac.'+ stage +'.com/',
         'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -301,14 +302,14 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
   })
 
   describe('01_03_Printerlogic_LoadPage_SASS', () => {
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint', {
+    response = http.get('https://'+ base +'.vac.'+ stage +'.com/?redirect=%2Fprint', {
           headers: {
             accept:
               'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             priority: 'u=0, i',
-            referer: 'https://'+ base +'.vac.pl-stage3.com/login?redirect=/print',
+            referer: 'https://'+ base +'.vac.'+ stage +'.com/login?redirect=/print',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
@@ -324,14 +325,14 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
     
-    response = http.get('https://'+ base +'.vac.pl-stage3.com/print', {
+    response = http.get('https://'+ base +'.vac.'+ stage +'.com/print', {
         headers: {
         accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
         priority: 'u=0, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/?redirect=%2Fprint',
+        referer: 'https://'+ base +'.vac.'+ stage +'.com/?redirect=%2Fprint',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -346,14 +347,14 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://plat-api.app.pl-stage3.com/v1/one-time-tokens', null, {
+    response = http.post('https://plat-api.app.'+ stage +'.com/v1/one-time-tokens', null, {
         headers: {
         accept: 'application/json, text/plain, */*',
         'accept-encoding': 'gzip, deflate, br, zstd',
         'accept-language': 'en-US,en;q=0.9',
-        origin: 'https://'+ base +'.vac.pl-stage3.com',
+        origin: 'https://'+ base +'.vac.'+ stage +'.com',
         priority: 'u=1, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        referer: 'https://'+ base +'.vac.'+ stage +'.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -369,7 +370,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     expect(response.status, "response status").to.equal(201)
     ott = findBetween(response.body, 'token":"', '"')
     
-    response = http.post('https://'+ base +'.pl-stage3.com/admin/',
+    response = http.post('https://'+ base +'.'+ stage +'.com/admin/',
             {
             ott: ott,
             },
@@ -381,9 +382,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
                 'accept-language': 'en-US,en;q=0.9',
                 'cache-control': 'max-age=0',
                 'content-type': 'application/x-www-form-urlencoded',
-                origin: 'https://'+ base +'.vac.pl-stage3.com',
+                origin: 'https://'+ base +'.vac.'+ stage +'.com',
                 priority: 'u=0, i',
-                referer: 'https://'+ base +'.vac.pl-stage3.com/',
+                referer: 'https://'+ base +'.vac.'+ stage +'.com/',
                 'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
                 'sec-ch-ua-mobile': '?0',
                 'sec-ch-ua-platform': '"Windows"',
@@ -400,7 +401,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     expect(response.status, "response status").to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
          
-    response = http.get('https://'+ base +'.pl-stage3.com/admin/', {
+    response = http.get('https://'+ base +'.'+ stage +'.com/admin/', {
         headers: {
         accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
@@ -408,7 +409,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         'accept-language': 'en-US,en;q=0.9',
         'cache-control': 'max-age=0',
         priority: 'u=0, i',
-        referer: 'https://'+ base +'.vac.pl-stage3.com/',
+        referer: 'https://'+ base +'.vac.'+ stage +'.com/',
         'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -423,7 +424,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php',
+    response = http.post('https://'+ base +'.'+ stage +'.com/lib/common/browse_complete.php',
         {
         autoselectdefault: 'false',
         child_id: '0',
@@ -439,9 +440,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            origin: 'https://'+ base +'.pl-stage3.com',
+            origin: 'https://'+ base +'.'+ stage +'.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            referer: 'https://'+ base +'.'+ stage +'.com/admin/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
@@ -457,7 +458,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
 
-    response = http.post('https://'+ base +'.pl-stage3.com/lib/common/browse_complete.php?',
+    response = http.post('https://'+ base +'.'+ stage +'.com/lib/common/browse_complete.php?',
         {
         autoselectdefault: 'false',
         child_id: '0',
@@ -472,9 +473,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            origin: 'https://'+ base +'.pl-stage3.com',
+            origin: 'https://'+ base +'.'+ stage +'.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            referer: 'https://'+ base +'.'+ stage +'.com/admin/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
@@ -495,7 +496,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
     // Grab its id
     NodeID = tree ? tree.id : null;
 
-    response = http.post('https://'+ base +'.pl-stage3.com/admin/query/role.php',
+    response = http.post('https://'+ base +'.'+ stage +'.com/admin/query/role.php',
         {
         action: 'get_admin_tree_node_options',
         nodeId: '2',
@@ -507,9 +508,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            origin: 'https://'+ base +'.pl-stage3.com',
+            origin: 'https://'+ base +'.'+ stage +'.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            referer: 'https://'+ base +'.'+ stage +'.com/admin/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
@@ -532,9 +533,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            origin: 'https://'+ base +'.pl-stage3.com',
+            origin: 'https://'+ base +'.'+ stage +'.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            referer: 'https://'+ base +'.'+ stage +'.com/admin/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
@@ -547,7 +548,7 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'x-requested-with': 'XMLHttpRequest',
         },
 
-    response = http.post('https://'+ base +'.pl-stage3.com/admin/generators/management_mainpane.php',
+    response = http.post('https://'+ base +'.'+ stage +'.com/admin/generators/management_mainpane.php',
         {
         time_offset: '-5',
         nodeid: '2',
@@ -558,9 +559,9 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
             'accept-encoding': 'gzip, deflate, br, zstd',
             'accept-language': 'en-US,en;q=0.9',
             'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            origin: 'https://'+ base +'.pl-stage3.com',
+            origin: 'https://'+ base +'.'+ stage +'.com',
             priority: 'u=1, i',
-            referer: 'https://'+ base +'.pl-stage3.com/admin/',
+            referer: 'https://'+ base +'.'+ stage +'.com/admin/',
             'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
             'sec-ch-ua-mobile': '?0',
             'sec-ch-ua-platform': '"Windows"',
