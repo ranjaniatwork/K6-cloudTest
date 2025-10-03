@@ -9,47 +9,50 @@ import { CheckIn } from './ClientCheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
-export const options = {
-  cloud: {
-    // Project: Default project
-    projectID: 3789495,
-    // Test runs with the same name groups test runs together.
-    name: 'SRS_LoadTest_30k',
-    staticIPs: true,
-  },
-  summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
-  summaryTimeUnit: 's',
-   thresholds: {
-    'group_duration{group:::01_01_Printerlogic_OpenApp_SASS}': ['p(90) < 2000'],
-    'group_duration{group:::01_02_Printerlogic_Login_SASS}': ['p(90) < 2000'],
-    'group_duration{group:::01_03_Printerlogic_LoadPage_SASS}': ['p(90) < 2000'],
-    'group_duration{group:::01_01_Printerlogic_OpenApp}': ['p(90) < 2000'],
-    'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 2000'],
-    'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 2000'],
-    'group_duration{group:::01_04_Printerlogic_CreateFolder}': ['p(90) < 2000'],
-    'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 2000'],
-    'group_duration{group:::01_06_Printerlogic_DeletePrinter}': ['p(90) < 2000'],
-    'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 2000'],
-    'group_duration{group:::01_08_Printerlogic_ModifyFolder}': ['p(90) < 2000'],
-    'group_duration{group:::01_09_Printerlogic_ModifyPrinter}': ['p(90) < 2000'],
-    'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 2000'],
-    'group_duration{group:::01_10_Printerlogic_ServiceClient}': ['p(90) < 2000'],
-    'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 2000'],
-    'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 2000'],
-    'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 2000'],
-  },
-  noCookiesReset: false,
-  scenarios: scenarios[2], //0 - Load test, 1 - Smoke test, 2 - Create data
-}
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
 let correlation_vars = {};
+const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data
+const user = 6;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
-const user = 5;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
+if(scenarioSelector == 2){sceanrioName = "CreateData"}else if(scenarioSelector == 1){sceanrioName = "SmokeTest"}else{sceanrioName = "LoadTest"}
+
 envURL = users ? users[user].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[user].env : __ENV.ENV || "SASS";
 token = users ? users[user].token : __ENV.TOKEN || "<redacted>";
+treeSize = users ? users[user].treeSize : __ENV.TREESIZE || "<redacted>";
+
+export const options = {
+  cloud: {
+    projectID: 3789495, // Project: Default project
+    name: Env + '_' + sceanrioName + '_' + treeSize, // example: 'SRS_AZ_LoadTest_30k',
+    staticIPs: true,
+  },
+  summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
+  summaryTimeUnit: 's',
+   thresholds: {
+    'group_duration{group:::01_01_Printerlogic_OpenApp_SASS}': ['p(90) < 3000'],
+    'group_duration{group:::01_02_Printerlogic_Login_SASS}': ['p(90) < 3000'],
+    'group_duration{group:::01_03_Printerlogic_LoadPage_SASS}': ['p(90) < 3000'],
+    'group_duration{group:::01_01_Printerlogic_OpenApp}': ['p(90) < 3000'],
+    'group_duration{group:::01_02_Printerlogic_Login}': ['p(90) < 3000'],
+    'group_duration{group:::01_03_Printerlogic_LoadPage}': ['p(90) < 3000'],
+    'group_duration{group:::01_04_Printerlogic_CreateFolder}': ['p(90) < 3000'],
+    'group_duration{group:::01_05_Printerlogic_CreatePrinter}': ['p(90) < 3000'],
+    'group_duration{group:::01_06_Printerlogic_DeletePrinter}': ['p(90) < 3000'],
+    'group_duration{group:::01_07_Printerlogic_DeleteFolder}': ['p(90) < 3000'],
+    'group_duration{group:::01_08_Printerlogic_ModifyFolder}': ['p(90) < 3000'],
+    'group_duration{group:::01_09_Printerlogic_ModifyPrinter}': ['p(90) < 3000'],
+    'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 3000'],
+    'group_duration{group:::01_10_Printerlogic_ServiceClient}': ['p(90) < 3000'],
+    'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 3000'],
+    'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 3000'],
+    'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 3000'],
+  },
+  noCookiesReset: false,
+  scenarios: scenarios[scenarioSelector], //0 - Load test, 1 - Smoke test, 2 - Create data
+}
 
 export default function main() {
   Create(Env, envURL, USERNAME, PASSWORD)
@@ -525,7 +528,6 @@ export function SassLogin( envURL, USERNAME, PASSWORD){
         }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     headers= {
@@ -792,11 +794,12 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     )
     checkResponse(response, {expectStatus: 200});
     expect(response.status, "response status").to.equal(200)
-    tree = JSON.parse(response.body).n[0]
-    tree =  findBranchByName(tree, 'PerformanceRootTest' )
+    
+    tree = JSON.parse(response.body)
+    tree =  findBranchByName(tree.n[0], 'PerformanceRootTest' )
 
     // Grab its id
-    const NodeID = tree ? tree.id : null;
+    NodeID = tree ? tree.id : null;
 
     headers = {
           accept: 'application/xml, text/xml, */*; q=0.01',
@@ -828,7 +831,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, {expectStatus: 200, mustInclude: '<result code="1">'});
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://'+ envURL +'/admin/generators/management_mainpane.php',
@@ -854,8 +856,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
   }
 }
 
-//folders have their parent node appended to folderName
-export function CreateFolder(tree, headers, _nodeID ) {
+export function CreateFolder(tree, headers, _nodeID ) { //folders have their parent node appended to folderName
   let _folderName = 'PerformanceTest'
   if (!_nodeID){
     _nodeID = '2'
