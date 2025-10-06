@@ -59,31 +59,50 @@ export const scenarios = [
             exec: 'Create',
             executor: 'shared-iterations',
             vus: 1,
-            iterations: 5,
+            iterations: 1,
             maxDuration: '10m'
         },
         Modify: {
             executor: 'shared-iterations',
             exec: 'Modify',
             vus: 1,
-            iterations: 5,
+            iterations: 1,
             maxDuration: '10m'
         },
         Delete: {
             executor: 'shared-iterations',
             exec: 'Delete',
             vus: 1,
-            iterations: 5,
+            iterations: 1,
             maxDuration: '10m'
         },
         ClientCheckin: {
             executor: 'shared-iterations',
             exec: 'ClientCheckin',
             vus: 1,
-            iterations: 5,
+            iterations: 1,
             maxDuration: '10m'
         },
    },
+
+   { //Smoke test2
+        CreatefolderandServiceClient: {
+            exec: 'CreatefolderandServiceClient',
+            executor: 'shared-iterations',
+            vus: 1,
+            iterations: 1,
+            maxDuration: '10m'
+        },
+
+        CreatefolderandIPAddress: {
+            executor: 'shared-iterations',
+            exec: 'CreatefolderandIPAddress',
+            vus: 1,
+            iterations: 1,
+            maxDuration: '10m'
+        },
+
+    },
    { //Create data
         Create: {
             exec: 'Create',

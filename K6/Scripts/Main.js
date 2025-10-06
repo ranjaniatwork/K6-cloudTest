@@ -9,7 +9,7 @@ import { CheckIn } from './ClientCheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
+let response, csrfToken, headers, NodeID, tree, treeusernew, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
 let correlation_vars = {
   newuserid: null,  // Changed from '3' to null
   treeiduser: null,
@@ -17,8 +17,8 @@ let correlation_vars = {
   availableUserIds: [],
   modifiedUserId: null
 };
-const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data
-const user = 6;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
+const scenarioSelector =  2//0 - Load test, 1 - Smoke test, 2 - Create data
+const user = 1;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
 
@@ -60,6 +60,7 @@ export const options = {
     'group_duration{group:::01_16_Printerlogic_AddUsers}': ['p(90) < 3000'],
     'group_duration{group:::01_17_Printerlogic_ModifyFolderToUser}': ['p(90) < 3000'],
     'group_duration{group:::01_18_Printerlogic_DeleteUser}': ['p(90) < 3000'],
+    'group_duration{group:::Test_new}': ['p(90) < 3000'],
 
 
   },
@@ -509,64 +510,83 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
+    const responseData = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
 
     // Grab its id
     NodeID = tree ? tree.id : null;
-
-
+    // Performance measurement start
     try {
-      // Parse the response body
-      const responseData = JSON.parse(response.body);
+      // Parse response only once with safety check
+      const parsedResponse = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+      const rootNode = parsedResponse?.n?.[0];
 
-      // Function to find nodes with id and oid pattern
-      const findNodesWithId = (node) => {
-        let nodes = [];
-        // Check if node has the id and oid pattern we want
-        if (node.id !== undefined && node.oid !== undefined && node.t !== 'PerformanceRootTest') {
-          nodes.push(node);
-        }
-        // Recursively check child nodes
-        if (node.n && Array.isArray(node.n)) {
-          node.n.forEach(child => {
-            nodes = nodes.concat(findNodesWithId(child));
-          });
+      // Find Performance_ branch first for targeted search
+      const perfBranch = findBranchByName(rootNode, 'Performance_');
+
+      // Efficient iterative node finder
+      const findEligibleNodes = (node, maxNodes = 100) => {
+        if (!node) return [];
+        const nodes = [];
+        const stack = [node];
+
+        while (stack.length > 0 && nodes.length < maxNodes) {
+          const current = stack.pop();
+          if (!current) continue;
+
+          if (current.id !== undefined &&
+            current.oid !== undefined &&
+            current.t !== 'PerformanceRootTest') {
+            nodes.push(current);
+          }
+
+          // Spread operator for better performance with small arrays
+          if (current.n?.length > 0) {
+            stack.push(...current.n);
+          }
         }
         return nodes;
       };
 
-      const eligibleNodes = findNodesWithId(responseData.n[0]);
+      // Find eligible nodes with limit for better performance
+      const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
 
+      // Set treeiduser value
       if (eligibleNodes.length > 0) {
-        // Randomly select a node
-        const randomIndex = Math.floor(Math.random() * eligibleNodes.length);
-        const selectedNode = eligibleNodes[randomIndex];
+        const selectedNode = eligibleNodes[Math.floor(Math.random() * eligibleNodes.length)];
+        treeiduser = selectedNode.id;  // Set local variable first
 
-        // Extract the id value
-        treeiduser = selectedNode.id;
-        correlation_vars.treeiduser = treeiduser;
-
-        console.log({
-          message: "Selected node for treeiduser",
-          nodeName: selectedNode.t,
-          nodeId: treeiduser,
-          originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
-        });
+        if (__ENV.SHOW_DEBUG_LOGS) {
+          console.log({
+            message: "Selected node from Performance_ branch",
+            nodeName: selectedNode.t,
+            nodeId: treeiduser,
+            totalEligibleNodes: eligibleNodes.length,
+            originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
+          });
+        }
       } else {
-        // Fallback to random number if no eligible nodes found
         treeiduser = Math.floor(Math.random() * 100000);
-        correlation_vars.treeiduser = treeiduser;
-        console.log("No eligible nodes found, using random treeiduser:", treeiduser);
+        if (__ENV.SHOW_DEBUG_LOGS) {
+          console.log("No eligible nodes found, using random treeiduser:", treeiduser);
+        }
       }
+
+      // Set correlation vars once we have a valid treeiduser
+      if (typeof correlation_vars !== 'object' || correlation_vars === null) {
+        correlation_vars = {};
+      }
+      correlation_vars.treeiduser = treeiduser;
+
     } catch (error) {
-      console.error("Error processing response:", error);
-      // Fallback to random number on error
       treeiduser = Math.floor(Math.random() * 100000);
       correlation_vars.treeiduser = treeiduser;
+      if (__ENV.SHOW_DEBUG_LOGS) {
+        console.error("Error processing response:", error);
+      }
     }
-
 
     response = http.post('https://' + base + '.' + stage + '.com/admin/query/role.php',
       {
@@ -652,23 +672,21 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   sleep(1)
 
 
-  // Store the final treeiduser in correlation vars
-  correlation_vars.treeiduser = treeiduser;
+
 
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
-    tree_userid: treeiduser,
-    treeiduser: treeiduser
-  }
+    treeiduser: treeiduser  // Single return value for the ID
+  };
 }
 
 export function VALogin(envURL, USERNAME, PASSWORD) {
 
-   let treeiduser = null;
+  let treeiduser = null;
   let tree, NodeID, response;
-  
+
   describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://' + envURL + '/admin/', {
       headers: {
@@ -874,82 +892,18 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
-    tree = JSON.parse(response.body)
-    tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+    // Parse response once
+    // Parse response once
+    const parsedResponse = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+    const rootNode = parsedResponse.n[0];
 
-    // Grab its id
+    // Find both branches using the same parsed response
+    tree = findBranchByName(rootNode, 'PerformanceRootTest');
+    let treeusernew = findBranchByName(rootNode, 'Performance_');
+
+    // Grab the ids
     NodeID = tree ? tree.id : null;
-
-    try {
-      // Parse the response body
-      const responseData = JSON.parse(response.body);
-
-      // Function to find nodes with id and oid pattern
-      const findNodesWithId = (node) => {
-        let nodes = [];
-        // Check if node has the id and oid pattern we want
-        if (node.id !== undefined && node.oid !== undefined && node.t !== 'PerformanceRootTest') {
-          nodes.push(node);
-        }
-        // Recursively check child nodes
-        if (node.n && Array.isArray(node.n)) {
-          node.n.forEach(child => {
-            nodes = nodes.concat(findNodesWithId(child));
-          });
-        }
-        return nodes;
-      };
-
-      const eligibleNodes = findNodesWithId(responseData.n[0]);
-
-      if (eligibleNodes.length > 0) {
-        // Randomly select a node
-        const randomIndex = Math.floor(Math.random() * eligibleNodes.length);
-        const selectedNode = eligibleNodes[randomIndex];
-
-        // Extract the id value
-        treeiduser = selectedNode.id;
-        correlation_vars.treeiduser = treeiduser;
-
-        console.log({
-          message: "Selected node for treeiduser",
-          nodeName: selectedNode.t,
-          nodeId: treeiduser,
-          originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
-        });
-      } else {
-        // Fallback to random number if no eligible nodes found
-        treeiduser = Math.floor(Math.random() * 100000);
-        correlation_vars.treeiduser = treeiduser;
-        console.log("No eligible nodes found, using random treeiduser:", treeiduser);
-      }
-    } catch (error) {
-      console.error("Error processing response:", error);
-      // Fallback to random number on error
-      treeiduser = Math.floor(Math.random() * 100000);
-      correlation_vars.treeiduser = treeiduser;
-    }
-
-
-    headers = {
-      accept: 'application/xml, text/xml, */*; q=0.01',
-      'accept-encoding': 'gzip, deflate, br, zstd',
-      'accept-language': 'en-US,en;q=0.9',
-      'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-      origin: 'https://' + envURL + '',
-      priority: 'u=1, i',
-      referer: 'https://' + envURL + '/admin/',
-      'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-      'sec-ch-ua-mobile': '?0',
-      'sec-ch-ua-platform': '"Windows"',
-      'sec-fetch-dest': 'empty',
-      'sec-fetch-mode': 'cors',
-      'sec-fetch-site': 'same-origin',
-      'user-agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-      'x-csrf-token': csrfToken,
-      'x-requested-with': 'XMLHttpRequest',
-    }
+    treeiduser = treeusernew ? treeusernew.id : null;
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1696,7 +1650,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'Modify Printer successful').to.include('<result code="1">');
-    // NodeID = findBetween(response.body, '<id>', '</id>')
+    NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -2412,7 +2366,7 @@ export function AddFolderToUsers(tree, headers, _nodeID, newuserid, treeiduser) 
   describe('01_16_Printerlogic_AddUsers', () => {
     // Use the actual newuserid in the URL
     response = http.get(
-      `https://'+ envURL +'/admin/generators/configure_user_rights_dialog.php?user_id=${newuserid}`,
+      `https://${envURL}/admin/generators/configure_user_rights_dialog.php?user_id=${newuserid}`,
       {
         headers: headers
       }
