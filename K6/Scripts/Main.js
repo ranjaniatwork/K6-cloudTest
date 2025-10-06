@@ -11,7 +11,7 @@ import { scenarios } from '../Tests/TestScenarios.js'
 
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
 let correlation_vars = {};
-const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data
+const scenarioSelector = 2 //0 - Load test, 1 - Smoke test, 2 - Create data
 const user = 0;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
@@ -1381,7 +1381,6 @@ export function ModifyFolder(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
@@ -1413,13 +1412,18 @@ export function ModifyFolder(tree, headers, _nodeID) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
+    const str = node.t;
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
+
+
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'apply_data',
         setfolder: '1',
         nodeid: node.id,
         doGetNode: node.id,
-        city_title: node.t + '_Modified',
+        city_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
         node_hidden: ''
       },
       {
@@ -1428,7 +1432,7 @@ export function ModifyFolder(tree, headers, _nodeID) {
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'Modify Folder successful').to.include('<result code="1">');
-    // NodeID = findBetween(response.body, '<id>', '</id>')
+    NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1508,7 +1512,6 @@ export function ModifyPrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
@@ -1540,6 +1543,10 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
+    const str = node.t;
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
+
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'apply_data',
@@ -1547,7 +1554,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
         nodeid: node.id,
         doGetNode: node.id,
         printer_id: node.oid,
-        str_title: node.t + '_modified',
+        str_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
         str_id: node.oid,
         str_location: 'Performance Location',
         str_comment: 'Performance Modifiy',
@@ -1562,7 +1569,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'Modify Printer successful').to.include('<result code="1">');
-    // NodeID = findBetween(response.body, '<id>', '</id>')
+    NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1575,7 +1582,6 @@ export function ModifyPrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
