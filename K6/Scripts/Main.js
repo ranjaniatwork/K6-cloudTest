@@ -17,7 +17,7 @@ let correlation_vars = {
   availableUserIds: [],
   modifiedUserId: null
 };
-const scenarioSelector =  2//0 - Load test, 1 - Smoke test, 2 - Create data
+const scenarioSelector = 1//0 - Load test, 1 - Smoke test, 2 - Create data
 const user = 1;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
@@ -518,45 +518,49 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     // Grab its id
     NodeID = tree ? tree.id : null;
     // Performance measurement start
+    if (!correlation_vars || typeof correlation_vars !== 'object') {
+      correlation_vars = {};
+    }
+
     try {
-      // Parse response only once with safety check
-      const parsedResponse = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
-      const rootNode = parsedResponse?.n?.[0];
+      // Parse response directly
+      const parsedResponse = JSON.parse(response.body);
+      const rootNode = parsedResponse.n && parsedResponse.n[0];
 
       // Find Performance_ branch first for targeted search
       const perfBranch = findBranchByName(rootNode, 'Performance_');
 
-      // Efficient iterative node finder
       const findEligibleNodes = (node, maxNodes = 100) => {
         if (!node) return [];
-        const nodes = [];
+        const nodes = new Array(maxNodes);
+        let nodeCount = 0;
         const stack = [node];
 
-        while (stack.length > 0 && nodes.length < maxNodes) {
+        while (stack.length > 0 && nodeCount < maxNodes) {
           const current = stack.pop();
-          if (!current) continue;
 
-          if (current.id !== undefined &&
+          if (current && current.id !== undefined &&
             current.oid !== undefined &&
             current.t !== 'PerformanceRootTest') {
-            nodes.push(current);
+            nodes[nodeCount++] = current;
           }
 
-          // Spread operator for better performance with small arrays
-          if (current.n?.length > 0) {
-            stack.push(...current.n);
+          if (current && current.n) {
+            for (let i = current.n.length - 1; i >= 0; i--) {
+              stack.push(current.n[i]);
+            }
           }
         }
-        return nodes;
+
+        return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
       };
 
-      // Find eligible nodes with limit for better performance
       const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
 
-      // Set treeiduser value
       if (eligibleNodes.length > 0) {
-        const selectedNode = eligibleNodes[Math.floor(Math.random() * eligibleNodes.length)];
-        treeiduser = selectedNode.id;  // Set local variable first
+        // Use bitwise OR 0 for faster Math.floor
+        const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
+        treeiduser = selectedNode.id;
 
         if (__ENV.SHOW_DEBUG_LOGS) {
           console.log({
@@ -568,20 +572,17 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
           });
         }
       } else {
-        treeiduser = Math.floor(Math.random() * 100000);
+        // Use bitwise OR 0 for faster Math.floor
+        treeiduser = (Math.random() * 100000) | 0;
         if (__ENV.SHOW_DEBUG_LOGS) {
           console.log("No eligible nodes found, using random treeiduser:", treeiduser);
         }
       }
 
-      // Set correlation vars once we have a valid treeiduser
-      if (typeof correlation_vars !== 'object' || correlation_vars === null) {
-        correlation_vars = {};
-      }
       correlation_vars.treeiduser = treeiduser;
 
     } catch (error) {
-      treeiduser = Math.floor(Math.random() * 100000);
+      treeiduser = (Math.random() * 100000) | 0;
       correlation_vars.treeiduser = treeiduser;
       if (__ENV.SHOW_DEBUG_LOGS) {
         console.error("Error processing response:", error);
@@ -891,19 +892,86 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     )
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
+    const responseData = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+    expect(response.status, "response status").to.equal(200)
+    tree = JSON.parse(response.body)
+    tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
 
-    // Parse response once
-    // Parse response once
-    const parsedResponse = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
-    const rootNode = parsedResponse.n[0];
-
-    // Find both branches using the same parsed response
-    tree = findBranchByName(rootNode, 'PerformanceRootTest');
-    let treeusernew = findBranchByName(rootNode, 'Performance_');
-
-    // Grab the ids
+    // Grab its id
     NodeID = tree ? tree.id : null;
-    treeiduser = treeusernew ? treeusernew.id : null;
+    // Performance measurement start
+    if (!correlation_vars || typeof correlation_vars !== 'object') {
+      correlation_vars = {};
+    }
+
+    try {
+      // Parse response directly
+      const parsedResponse = JSON.parse(response.body);
+      const rootNode = parsedResponse.n && parsedResponse.n[0];
+
+      // Find Performance_ branch first for targeted search
+      const perfBranch = findBranchByName(rootNode, 'Performance_');
+
+      const findEligibleNodes = (node, maxNodes = 100) => {
+        if (!node) return [];
+        const nodes = new Array(maxNodes);
+        let nodeCount = 0;
+        const stack = [node];
+
+        while (stack.length > 0 && nodeCount < maxNodes) {
+          const current = stack.pop();
+
+          if (current && current.id !== undefined &&
+            current.oid !== undefined &&
+            current.t !== 'PerformanceRootTest') {
+            nodes[nodeCount++] = current;
+          }
+
+          if (current && current.n) {
+            for (let i = current.n.length - 1; i >= 0; i--) {
+              stack.push(current.n[i]);
+            }
+          }
+        }
+
+        return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
+      };
+
+      const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
+
+      if (eligibleNodes.length > 0) {
+        // Use bitwise OR 0 for faster Math.floor
+        const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
+        treeiduser = selectedNode.id;
+
+        if (__ENV.SHOW_DEBUG_LOGS) {
+          console.log({
+            message: "Selected node from Performance_ branch",
+            nodeName: selectedNode.t,
+            nodeId: treeiduser,
+            totalEligibleNodes: eligibleNodes.length,
+            originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
+          });
+        }
+      } else {
+        // Use bitwise OR 0 for faster Math.floor
+        treeiduser = (Math.random() * 100000) | 0;
+        if (__ENV.SHOW_DEBUG_LOGS) {
+          console.log("No eligible nodes found, using random treeiduser:", treeiduser);
+        }
+      }
+
+      correlation_vars.treeiduser = treeiduser;
+
+    } catch (error) {
+      treeiduser = (Math.random() * 100000) | 0;
+      correlation_vars.treeiduser = treeiduser;
+      if (__ENV.SHOW_DEBUG_LOGS) {
+        console.error("Error processing response:", error);
+      }
+    }
+
+
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
