@@ -1537,7 +1537,6 @@ export function ModifyFolder(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
@@ -1569,13 +1568,18 @@ export function ModifyFolder(tree, headers, _nodeID) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
+    const str = node.t;
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
+
+
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'apply_data',
         setfolder: '1',
         nodeid: node.id,
         doGetNode: node.id,
-        city_title: node.t + '_Modified',
+        city_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
         node_hidden: ''
       },
       {
@@ -1584,7 +1588,7 @@ export function ModifyFolder(tree, headers, _nodeID) {
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'Modify Folder successful').to.include('<result code="1">');
-    // NodeID = findBetween(response.body, '<id>', '</id>')
+    NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1664,7 +1668,6 @@ export function ModifyPrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
@@ -1696,6 +1699,10 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
 
+    const str = node.t;
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
+
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'apply_data',
@@ -1703,7 +1710,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
         nodeid: node.id,
         doGetNode: node.id,
         printer_id: node.oid,
-        str_title: node.t + '_modified',
+        str_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
         str_id: node.oid,
         str_location: 'Performance Location',
         str_comment: 'Performance Modifiy',
@@ -1731,7 +1738,6 @@ export function ModifyPrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
