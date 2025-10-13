@@ -9,20 +9,14 @@ import { CheckIn } from './ClientCheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
-let response, csrfToken, headers, NodeID, tree, treeusernew, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
-let correlation_vars = {
-  newuserid: null,  // Changed from '3' to null
-  treeiduser: null,
-  userIdsQueryString: '',
-  availableUserIds: [],
-  modifiedUserId: null
-};
-const scenarioSelector = 1//0 - Load test, 1 - Smoke test, 2 - Create data
-const user = 1;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
+let correlation_vars = {};
+const scenarioSelector = 2 //0 - Load test, 1 - Smoke test, 2 - Create data
+const user = 0;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
 
-envURL = users ? users[user].envUrl : __ENV.ENVURL || "'+ envURL +'";
+envURL = users ? users[user].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[user].env : __ENV.ENV || "SASS";
@@ -55,14 +49,6 @@ export const options = {
     'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 3000'],
     'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 3000'],
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 3000'],
-    'group_duration{group:::01_14_Printerlogic_ClkToolsUsers}': ['p(90) < 3000'],
-    'group_duration{group:::01_15_Printerlogic_AddUsers}': ['p(90) < 3000'],
-    'group_duration{group:::01_16_Printerlogic_AddUsers}': ['p(90) < 3000'],
-    'group_duration{group:::01_17_Printerlogic_ModifyFolderToUser}': ['p(90) < 3000'],
-    'group_duration{group:::01_18_Printerlogic_DeleteUser}': ['p(90) < 3000'],
-    'group_duration{group:::Test_new}': ['p(90) < 3000'],
-
-
   },
   noCookiesReset: false,
   scenarios: scenarios[scenarioSelector], //0 - Load test, 1 - Smoke test, 2 - Create data
@@ -80,26 +66,22 @@ export function Login(Env, envURL, USERNAME, PASSWORD) {
   } else {
     Data = VALogin(envURL, USERNAME, PASSWORD);
   }
-  const LoginData = Data;
-  const headers = LoginData.headers;
-  let NodeID = LoginData.NodeID;
-  let tree = LoginData.tree;
-
+  const LoginData = Data
+  const headers = LoginData.headers
+  let NodeID = LoginData.NodeID
+  let tree = LoginData.tree
 
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
-    treeiduser: LoginData.treeiduser
-  };
+  }
 }
 
 export function SassLogin(envURL, USERNAME, PASSWORD) {
   const str = envURL;
   const base = str.split(".")[0];
   const stage = str.split(".")[1];
-  let treeiduser = null;
-  let tree, NodeID, response;
 
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://' + base + '.' + stage + '.com/admin/', {
@@ -510,84 +492,12 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    const responseData = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
 
     // Grab its id
     NodeID = tree ? tree.id : null;
-    // Performance measurement start
-    if (!correlation_vars || typeof correlation_vars !== 'object') {
-      correlation_vars = {};
-    }
-
-    try {
-      // Parse response directly
-      const parsedResponse = JSON.parse(response.body);
-      const rootNode = parsedResponse.n && parsedResponse.n[0];
-
-      // Find Performance_ branch first for targeted search
-      const perfBranch = findBranchByName(rootNode, 'Performance_');
-
-      const findEligibleNodes = (node, maxNodes = 100) => {
-        if (!node) return [];
-        const nodes = new Array(maxNodes);
-        let nodeCount = 0;
-        const stack = [node];
-
-        while (stack.length > 0 && nodeCount < maxNodes) {
-          const current = stack.pop();
-
-          if (current && current.id !== undefined &&
-            current.oid !== undefined &&
-            current.t !== 'PerformanceRootTest') {
-            nodes[nodeCount++] = current;
-          }
-
-          if (current && current.n) {
-            for (let i = current.n.length - 1; i >= 0; i--) {
-              stack.push(current.n[i]);
-            }
-          }
-        }
-
-        return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
-      };
-
-      const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
-
-      if (eligibleNodes.length > 0) {
-        // Use bitwise OR 0 for faster Math.floor
-        const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
-        treeiduser = selectedNode.id;
-
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log({
-            message: "Selected node from Performance_ branch",
-            nodeName: selectedNode.t,
-            nodeId: treeiduser,
-            totalEligibleNodes: eligibleNodes.length,
-            originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
-          });
-        }
-      } else {
-        // Use bitwise OR 0 for faster Math.floor
-        treeiduser = (Math.random() * 100000) | 0;
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log("No eligible nodes found, using random treeiduser:", treeiduser);
-        }
-      }
-
-      correlation_vars.treeiduser = treeiduser;
-
-    } catch (error) {
-      treeiduser = (Math.random() * 100000) | 0;
-      correlation_vars.treeiduser = treeiduser;
-      if (__ENV.SHOW_DEBUG_LOGS) {
-        console.error("Error processing response:", error);
-      }
-    }
 
     response = http.post('https://' + base + '.' + stage + '.com/admin/query/role.php',
       {
@@ -672,22 +582,14 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   // Automatically added sleep
   sleep(1)
 
-
-
-
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
-    treeiduser: treeiduser  // Single return value for the ID
-  };
+  }
 }
 
 export function VALogin(envURL, USERNAME, PASSWORD) {
-
-  let treeiduser = null;
-  let tree, NodeID, response;
-
   describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://' + envURL + '/admin/', {
       headers: {
@@ -892,86 +794,32 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     )
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
-    const responseData = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
-    expect(response.status, "response status").to.equal(200)
+
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
 
     // Grab its id
     NodeID = tree ? tree.id : null;
-    // Performance measurement start
-    if (!correlation_vars || typeof correlation_vars !== 'object') {
-      correlation_vars = {};
+
+    headers = {
+      accept: 'application/xml, text/xml, */*; q=0.01',
+      'accept-encoding': 'gzip, deflate, br, zstd',
+      'accept-language': 'en-US,en;q=0.9',
+      'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      origin: 'https://' + envURL + '',
+      priority: 'u=1, i',
+      referer: 'https://' + envURL + '/admin/',
+      'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
+      'sec-ch-ua-mobile': '?0',
+      'sec-ch-ua-platform': '"Windows"',
+      'sec-fetch-dest': 'empty',
+      'sec-fetch-mode': 'cors',
+      'sec-fetch-site': 'same-origin',
+      'user-agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
+      'x-csrf-token': csrfToken,
+      'x-requested-with': 'XMLHttpRequest',
     }
-
-    try {
-      // Parse response directly
-      const parsedResponse = JSON.parse(response.body);
-      const rootNode = parsedResponse.n && parsedResponse.n[0];
-
-      // Find Performance_ branch first for targeted search
-      const perfBranch = findBranchByName(rootNode, 'Performance_');
-
-      const findEligibleNodes = (node, maxNodes = 100) => {
-        if (!node) return [];
-        const nodes = new Array(maxNodes);
-        let nodeCount = 0;
-        const stack = [node];
-
-        while (stack.length > 0 && nodeCount < maxNodes) {
-          const current = stack.pop();
-
-          if (current && current.id !== undefined &&
-            current.oid !== undefined &&
-            current.t !== 'PerformanceRootTest') {
-            nodes[nodeCount++] = current;
-          }
-
-          if (current && current.n) {
-            for (let i = current.n.length - 1; i >= 0; i--) {
-              stack.push(current.n[i]);
-            }
-          }
-        }
-
-        return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
-      };
-
-      const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
-
-      if (eligibleNodes.length > 0) {
-        // Use bitwise OR 0 for faster Math.floor
-        const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
-        treeiduser = selectedNode.id;
-
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log({
-            message: "Selected node from Performance_ branch",
-            nodeName: selectedNode.t,
-            nodeId: treeiduser,
-            totalEligibleNodes: eligibleNodes.length,
-            originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
-          });
-        }
-      } else {
-        // Use bitwise OR 0 for faster Math.floor
-        treeiduser = (Math.random() * 100000) | 0;
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log("No eligible nodes found, using random treeiduser:", treeiduser);
-        }
-      }
-
-      correlation_vars.treeiduser = treeiduser;
-
-    } catch (error) {
-      treeiduser = (Math.random() * 100000) | 0;
-      correlation_vars.treeiduser = treeiduser;
-      if (__ENV.SHOW_DEBUG_LOGS) {
-        console.error("Error processing response:", error);
-      }
-    }
-
-
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -1000,15 +848,11 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
   // Automatically added sleep
   sleep(1)
-  // Store the final treeiduser in correlation vars
-  correlation_vars.treeiduser = treeiduser;
 
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
-    tree_userid: treeiduser,
-    treeiduser: treeiduser
   }
 }
 
@@ -2225,568 +2069,6 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
     }
   });
 }
-
-
-export function ClkToolsUsers(tree, headers, _NodeID) {
-  describe('01_14_Printerlogic_ClkToolsUsers', () => {
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: '2',
-        nodeType: 'account',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-    //console.log("role.php", response.body); // Debug log
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_ts_account.php',
-      {
-        time_offset: '-5',
-        nodeid: '2',
-        tab: 'Users',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-
-
-    // Add parsing for user IDs from the response
-    try {
-      // Parse the HTML response to extract user IDs
-      const userTableRegex = /<tr\s+title=""\s+id="user_(\d+)"\s+class="(?:odd|even)">/g;
-      let userIds = [];
-      let match;
-
-      while ((match = userTableRegex.exec(response.body)) !== null) {
-        if (match[1] !== "1") { // Exclude user_1 (devops)
-          userIds.push(match[1]);
-        }
-      }
-
-      if (userIds.length > 0) {
-        console.log("Found user IDs:", userIds);
-
-        const userIdsQueryString = `1%2C${userIds.join('%2C')}`;
-
-        // Store the formatted string
-        correlation_vars.userIdsQueryString = userIdsQueryString;
-        correlation_vars.availableUserIds = userIds;
-
-        console.log("Created query string:", userIdsQueryString);
-      } else {
-        console.warn("No eligible user IDs found in response");
-      }
-    } catch (error) {
-      console.error("Error parsing management_ts_account.php response:", error);
-    }
-
-    //console.log("management_ts_account", response.body); // Debug log
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`, // Fixed template literal
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-  })
-}
-
-
-export function Addusers(tree, headers, NodeID, tree_userid) {
-  describe('01_15_Printerlogic_AddUsers', () => {
-    // Generate a random number to append to the username to avoid conflicts
-    const randomNum = Math.floor(Math.random() * 10000);
-    const username = `Perftest_${randomNum}`;
-    const email = `${username}@vasion.com`;
-
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_ts_account.php',
-      {
-        time_offset: '-5',
-        nodeid: '2',
-        tab: 'Users',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
-      //'action=get_assignments&userIds%5B%5D=1%2C4%2C3',
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-
-    response = http.get('https://' + envURL + '/admin/design/adduser.php',
-      { headers: headers })
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/server_write_requests.php',
-      {
-        action: 'users_add',
-        modify_user_id: '0',
-        username: username,
-        email: email,
-        password: 'password1',
-        password2: 'password1',
-        currentPassword: '',
-      },
-      { headers: headers })
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-
-    // Log the server response for debugging
-
-
-
-    try {
-      // Extract response code and message
-      const code = findBetween(response.body, 'code="', '"');
-      const desc = findBetween(response.body, '<desc>', '</desc>');
-
-      if (code === '1') {
-        // Success case - use the returned ID
-        correlation_vars.newuserid = desc;
-        console.log("Successfully created user with ID:", desc);
-      } else {
-        // Error case - throw error instead of using default ID
-        throw new Error(`Failed to create new user: ${desc}`);
-      }
-
-      // Log the final newuserid being used
-      console.log("Using newuserid:", correlation_vars.newuserid);
-    } catch (error) {
-      // Handle any parsing errors by throwing
-      console.error("Error processing response:", error);
-      throw new Error("Failed to get new user ID");
-    }
-
-
-
-    response = http.post(
-      'https://' + envURL + '/admin/generators/management_ts_account.php',
-      {
-        time_offset: '-5',
-        nodeid: '2',
-        tab: 'Users',
-        defuserid: correlation_vars.newuserid,
-        autosetuserrights: '1',
-      },
-      { headers: headers })
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
-      { headers: headers })
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-  })
-}
-
-
-export function AddFolderToUsers(tree, headers, _nodeID, newuserid, treeiduser) {
-  if (!newuserid) {
-    console.error("AddFolderToUsers called without valid newuserid");
-    throw new Error("newuserid is required");
-  }
-
-  // Log the input parameters for debugging
-  console.log("AddFolderToUsers parameters:", {
-    newuserid,
-    treeiduser,
-    correlation_treeiduser: correlation_vars.treeiduser
-  });
-
-  describe('01_16_Printerlogic_AddUsers', () => {
-    // Use the actual newuserid in the URL
-    response = http.get(
-      `https://${envURL}/admin/generators/configure_user_rights_dialog.php?user_id=${newuserid}`,
-      {
-        headers: headers
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-    response = http.post(
-      'https://' + envURL + '/lib/common/browse_complete.php',
-      {
-        autoselectedefault: 'false',
-        child_id: '0',
-        filter_name: 'admin_console_navigation_role_assignment',
-        formatter_name: 'json',
-        open_root: '1',
-        node_id_prefix: 's',
-        use_checkboxes: '0',
-        selected_printers: '',
-      },
-      { headers: headers })
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-
-    console.log("Assigning role with:", {
-      userId: newuserid,
-      treeId: treeiduser,
-      roleId: '2'
-    });
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'add_assignment',
-        userId: newuserid,
-        treeId: treeiduser,
-        roleId: '2',
-      },
-      {
-        headers: headers
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-    // Log the response for debugging
-    console.log("Role assignment response:", response.body);
-
-    response = http.post(
-      'https://' + envURL + '/admin/query/role.php',
-      `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
-      {
-        headers: headers
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
-
-
-  })
-}
-export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
-  describe('01_17_Printerlogic_ModifyFolderToUser', () => {
-    try {
-      // Add folder validation
-      let _folderID = treeiduser;
-
-      // Validate tree parameter
-      if (!tree) {
-        throw new Error('Tree parameter is required for ModifyFolderToUsers');
-      }
-
-      if (!_folderID) {
-        console.error('No NodeID provided for ModifyFolderToUsers function');
-        return;
-      } else if (!validateItem(tree, _folderID, "city")) {
-        let folder = findByType(tree, 'city', 'Performance');
-        if (folder && folder.length > 0) {
-          let num = Math.floor(Math.random() * folder.length);
-          _folderID = folder[num].id;
-          console.log('Selected random folder:', {
-            folderId: _folderID,
-            folderName: folder[num].t
-          });
-        } else {
-          throw new Error('No valid city folders found');
-        }
-      }
-      // Get the stored user IDs from ClkToolsUsers
-      const availableUserIds = correlation_vars.availableUserIds;
-
-      if (!availableUserIds || availableUserIds.length === 0) {
-        throw new Error('No user IDs available from ClkToolsUsers');
-      }
-
-      // Filter out treeiduser if it's in the list
-      const eligibleForModify = availableUserIds.filter(id =>
-        id !== "1" && // Exclude devops
-        id !== treeiduser.toString() // Exclude treeiduser
-      );
-
-      if (eligibleForModify.length === 0) {
-        throw new Error('No eligible users for modification');
-      }
-
-      // Randomly select a user ID
-      const randomIndex = Math.floor(Math.random() * eligibleForModify.length);
-      const selectedUserId = eligibleForModify[randomIndex];
-      correlation_vars.modifiedUserId = selectedUserId;
-
-
-      // Helper function to get next role ID
-      function getNextRoleId(currentRoleId) {
-        const validRoleIds = ['2', '3', '4', '5'];
-        const currentIndex = validRoleIds.indexOf(currentRoleId);
-        return validRoleIds[(currentIndex + 1) % validRoleIds.length];
-      }
-
-
-      // First get current role assignment
-      let response = http.post(
-        'https://' + envURL + '/admin/query/role.php',
-        `action=get_assignments&userIds%5B%5D=${selectedUserId}`,
-        { headers: headers }
-      );
-
-      // Parse current role ID from response
-      const currentRoleMatch = response.body.match(/<roleId>(\d+)<\/roleId>/);
-      const currentRoleId = currentRoleMatch ? currentRoleMatch[1] : '2';
-      const nextRoleId = getNextRoleId(currentRoleId);
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      console.log('Modifying role for user:', {
-        userId: selectedUserId,
-        currentRoleId: currentRoleId,
-        newRoleId: nextRoleId,
-        treeId: _folderID
-      });
-
-      // Remove existing assignment
-      response = http.post(
-        'https://' + envURL + '/admin/query/role.php',
-        {
-          action: 'remove_assignment',
-          userId: selectedUserId,
-          treeId: _folderID,
-          roleId: currentRoleId
-        },
-        { headers: headers }
-      );
-
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      // Add new assignment with next role
-      response = http.post(
-        'https://' + envURL + '/admin/query/role.php',
-        {
-          action: 'add_assignment',
-          userId: selectedUserId,
-          treeId: _folderID,
-          roleId: nextRoleId
-        },
-        { headers: headers }
-      );
-
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      // Verify the changes
-      response = http.post(
-        'https://' + envURL + '/admin/query/role.php',
-        `action=get_assignments&userIds%5B%5D=${selectedUserId}`,
-        { headers: headers }
-      );
-
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      console.log('Role modification complete:', {
-        userId: selectedUserId,
-        oldRoleId: currentRoleId,
-        newRoleId: nextRoleId,
-        folderId: _folderID
-      });
-
-    } catch (error) {
-      console.error('Error in ModifyFolderToUsers:', error.message);
-      throw error;
-    }
-  });
-}
-
-export function Deleteuser(headers, NodeID, treeiduser) {
-  describe('01_18_Printerlogic_DeleteUser', () => {
-
-    try {
-      const availableUserIds = correlation_vars.availableUserIds;
-
-      if (!availableUserIds || availableUserIds.length === 0) {
-        throw new Error('No user IDs available for deletion');
-      }
-
-      // Filter out IDs that were used in other operations
-      const usedIds = new Set([
-        correlation_vars.newuserid, // ID used in AddFolderToUsers
-        correlation_vars.modifiedUserId, // ID used in ModifyFolderToUsers
-        treeiduser.toString() // Exclude treeiduser
-      ]);
-
-      const eligibleIds = availableUserIds.filter(id =>
-        id !== "1" && // Exclude devops
-        !usedIds.has(id) // Exclude IDs used in other operations
-      );
-
-      if (eligibleIds.length === 0) {
-        throw new Error('No eligible user IDs for deletion');
-      }
-
-      // Randomly select a user ID for deletion
-      const randomIndex = Math.floor(Math.random() * eligibleIds.length);
-      const userIdToDelete = eligibleIds[randomIndex];
-
-      console.log('Selected user for deletion:', {
-        availableIds: availableUserIds,
-        usedIds: Array.from(usedIds),
-        eligibleIds: eligibleIds,
-        selectedId: userIdToDelete,
-        treeiduser: treeiduser,
-        modifiedUserId: correlation_vars.modifiedUserId
-      });
-
-      response = http.post(
-        'https://' + envURL + '/admin/query/server_write_requests.php',
-        {
-          action: 'users_remove',
-          //'delete_user_ids[]': '15',
-          'delete_user_ids[]': userIdToDelete
-        },
-        { headers: headers }
-      )
-
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      response = http.post(
-        'https://' + envURL + '/admin/generators/management_ts_account.php',
-        {
-          time_offset: '-5',
-          nodeid: '2',
-          tab: 'Users',
-        },
-        { headers: headers }
-      )
-
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      // Update assignments query
-      response = http.post(
-        'https://' + envURL + '/admin/query/role.php',
-        `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
-        { headers: headers }
-      );
-
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
-
-      console.log('User deletion complete:', {
-        deletedUserId: userIdToDelete
-      });
-
-    } catch (error) {
-      console.error('Error in Deleteuser:', error.message);
-      throw error;
-    }
-  });
-}
-
-
-
-export function Createusers() {
-  // Add initial logging
-  console.log('Starting user operations with:', {
-    newuserid: correlation_vars.newuserid,
-    treeiduser: correlation_vars.treeiduser,
-    availableUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser } = loginData;
-
-  ClkToolsUsers(tree, headers, NodeID, treeiduser);
-  Addusers(tree, headers, NodeID, treeiduser);
-  AddFolderToUsers(tree, headers, NodeID, correlation_vars.newuserid, treeiduser);
-  console.log('Completed user operations:', {
-    finalNewUserId: correlation_vars.newuserid,
-    finalModifiedUserId: correlation_vars.modifiedUserId,
-    remainingUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-}
-
-export function Modifyusers() {
-  // Add initial logging
-  console.log('Starting user operations with:', {
-    newuserid: correlation_vars.newuserid,
-    treeiduser: correlation_vars.treeiduser,
-    availableUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser } = loginData;
-  ClkToolsUsers(tree, headers, NodeID, treeiduser);
-  ModifyFolderToUsers(headers, NodeID, treeiduser, tree);
-
-  console.log('Completed user operations:', {
-    finalNewUserId: correlation_vars.newuserid,
-    finalModifiedUserId: correlation_vars.modifiedUserId,
-    remainingUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-}
-
-
-export function Deleteusers() {
-  // Add initial logging
-  console.log('Starting user operations with:', {
-    newuserid: correlation_vars.newuserid,
-    treeiduser: correlation_vars.treeiduser,
-    availableUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser } = loginData;
-
-  ClkToolsUsers(tree, headers, NodeID, treeiduser);
-
-  Deleteuser(headers, NodeID, treeiduser);
-  console.log('Completed user operations:', {
-    finalNewUserId: correlation_vars.newuserid,
-    finalModifiedUserId: correlation_vars.modifiedUserId,
-    remainingUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-}
-
 
 // TestCase Functions
 export function Create() {
