@@ -92,5 +92,21 @@ export const scenarios = [
             iterations: 1000,
             maxDuration: '60m'
         },
+    },
+    { //Debug
+        Create: {
+            exec: 'Create',
+            executor: 'shared-iterations',
+            vus: 1,
+            iterations: 5,
+            maxDuration: '10m'
+        },
+        Modify: {
+            executor: 'shared-iterations',
+            exec: 'Modify',
+            vus: 1,
+            iterations: 5,
+            maxDuration: '10m'
+        },
     }
 ];
