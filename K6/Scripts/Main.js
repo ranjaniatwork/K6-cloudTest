@@ -5,7 +5,7 @@ import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode } from '../../Utility.js'
-import { CheckIn } from './ClientCheckin.js'
+//import { CheckIn } from './ClientCheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
@@ -17,8 +17,8 @@ let correlation_vars = {
   availableUserIds: [],
   modifiedUserId: null
 };
-const scenarioSelector = 1//0 - Load test, 1 - Smoke test, 2 - Create data
-const user = 1;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
+const scenarioSelector = 1; //0 - Load test, 1 - Smoke test, 2 - Create data1
+const user = 8;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
 
@@ -517,77 +517,11 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
 
     // Grab its id
     NodeID = tree ? tree.id : null;
-    // Performance measurement start
-    if (!correlation_vars || typeof correlation_vars !== 'object') {
-      correlation_vars = {};
-    }
 
-    try {
-      // Parse response directly
-      const parsedResponse = JSON.parse(response.body);
-      const rootNode = parsedResponse.n && parsedResponse.n[0];
-
-      // Find Performance_ branch first for targeted search
-      const perfBranch = findBranchByName(rootNode, 'Performance_');
-
-      const findEligibleNodes = (node, maxNodes = 100) => {
-        if (!node) return [];
-        const nodes = new Array(maxNodes);
-        let nodeCount = 0;
-        const stack = [node];
-
-        while (stack.length > 0 && nodeCount < maxNodes) {
-          const current = stack.pop();
-
-          if (current && current.id !== undefined &&
-            current.oid !== undefined &&
-            current.t !== 'PerformanceRootTest') {
-            nodes[nodeCount++] = current;
-          }
-
-          if (current && current.n) {
-            for (let i = current.n.length - 1; i >= 0; i--) {
-              stack.push(current.n[i]);
-            }
-          }
-        }
-
-        return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
-      };
-
-      const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
-
-      if (eligibleNodes.length > 0) {
-        // Use bitwise OR 0 for faster Math.floor
-        const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
-        treeiduser = selectedNode.id;
-
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log({
-            message: "Selected node from Performance_ branch",
-            nodeName: selectedNode.t,
-            nodeId: treeiduser,
-            totalEligibleNodes: eligibleNodes.length,
-            originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
-          });
-        }
-      } else {
-        // Use bitwise OR 0 for faster Math.floor
-        treeiduser = (Math.random() * 100000) | 0;
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log("No eligible nodes found, using random treeiduser:", treeiduser);
-        }
-      }
-
-      correlation_vars.treeiduser = treeiduser;
-
-    } catch (error) {
-      treeiduser = (Math.random() * 100000) | 0;
-      correlation_vars.treeiduser = treeiduser;
-      if (__ENV.SHOW_DEBUG_LOGS) {
-        console.error("Error processing response:", error);
-      }
-    }
+    correlation_vars = correlation_vars || {};
+    
+    // Get treeiduser using the optimized utility function with correlation state
+    treeiduser = getTreeUserId(response, correlation_vars);
 
     response = http.post('https://' + base + '.' + stage + '.com/admin/query/role.php',
       {
@@ -682,7 +616,6 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     treeiduser: treeiduser  // Single return value for the ID
   };
 }
-
 export function VALogin(envURL, USERNAME, PASSWORD) {
 
   let treeiduser = null;
@@ -899,79 +832,8 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
     // Grab its id
     NodeID = tree ? tree.id : null;
-    // Performance measurement start
-    if (!correlation_vars || typeof correlation_vars !== 'object') {
-      correlation_vars = {};
-    }
-
-    try {
-      // Parse response directly
-      const parsedResponse = JSON.parse(response.body);
-      const rootNode = parsedResponse.n && parsedResponse.n[0];
-
-      // Find Performance_ branch first for targeted search
-      const perfBranch = findBranchByName(rootNode, 'Performance_');
-
-      const findEligibleNodes = (node, maxNodes = 100) => {
-        if (!node) return [];
-        const nodes = new Array(maxNodes);
-        let nodeCount = 0;
-        const stack = [node];
-
-        while (stack.length > 0 && nodeCount < maxNodes) {
-          const current = stack.pop();
-
-          if (current && current.id !== undefined &&
-            current.oid !== undefined &&
-            current.t !== 'PerformanceRootTest') {
-            nodes[nodeCount++] = current;
-          }
-
-          if (current && current.n) {
-            for (let i = current.n.length - 1; i >= 0; i--) {
-              stack.push(current.n[i]);
-            }
-          }
-        }
-
-        return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
-      };
-
-      const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
-
-      if (eligibleNodes.length > 0) {
-        // Use bitwise OR 0 for faster Math.floor
-        const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
-        treeiduser = selectedNode.id;
-
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log({
-            message: "Selected node from Performance_ branch",
-            nodeName: selectedNode.t,
-            nodeId: treeiduser,
-            totalEligibleNodes: eligibleNodes.length,
-            originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
-          });
-        }
-      } else {
-        // Use bitwise OR 0 for faster Math.floor
-        treeiduser = (Math.random() * 100000) | 0;
-        if (__ENV.SHOW_DEBUG_LOGS) {
-          console.log("No eligible nodes found, using random treeiduser:", treeiduser);
-        }
-      }
-
-      correlation_vars.treeiduser = treeiduser;
-
-    } catch (error) {
-      treeiduser = (Math.random() * 100000) | 0;
-      correlation_vars.treeiduser = treeiduser;
-      if (__ENV.SHOW_DEBUG_LOGS) {
-        console.error("Error processing response:", error);
-      }
-    }
-
-
+    // Get treeiduser using the optimized utility function with correlation state
+    treeiduser = getTreeUserId(response, correlation_vars);
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
@@ -2735,7 +2597,9 @@ export function Createusers() {
     availableUserIds: correlation_vars.availableUserIds?.length || 0
   });
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser } = loginData;
+  const { headers, NodeID, tree } = loginData;
+  // Get fresh treeiduser
+  const treeiduser = getTreeUserId(response, correlation_vars);
 
   ClkToolsUsers(tree, headers, NodeID, treeiduser);
   Addusers(tree, headers, NodeID, treeiduser);
@@ -2755,7 +2619,9 @@ export function Modifyusers() {
     availableUserIds: correlation_vars.availableUserIds?.length || 0
   });
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser } = loginData;
+  const { headers, NodeID, tree } = loginData;
+  // Get fresh treeiduser
+  const treeiduser = getTreeUserId(response, correlation_vars);
   ClkToolsUsers(tree, headers, NodeID, treeiduser);
   ModifyFolderToUsers(headers, NodeID, treeiduser, tree);
 
@@ -2775,7 +2641,9 @@ export function Deleteusers() {
     availableUserIds: correlation_vars.availableUserIds?.length || 0
   });
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser } = loginData;
+  const { headers, NodeID, tree } = loginData;
+  // Get fresh treeiduser
+  const treeiduser = getTreeUserId(response, correlation_vars);
 
   ClkToolsUsers(tree, headers, NodeID, treeiduser);
 
@@ -2836,3 +2704,94 @@ export function CreatefolderandIPAddress() {
   Data = DeleteIPAddress(tree, headers, NodeID, ipResult.ipaddressid);
   Data = DeleteFolder(tree, headers, NodeID);
 }
+
+
+
+// Utility function to get tree user ID
+export function getTreeUserId(response, correlation_vars = {}) {
+    // Ensure correlation_vars exists
+    correlation_vars = correlation_vars || {};
+    
+    try {
+        // Fast-fail if response body is invalid
+        if (!response?.body) throw new Error('Invalid response');
+        
+        // Use optional chaining for safer and faster property access
+        const data = JSON.parse(response.body);
+        const rootNode = data?.n?.[0];
+        if (!rootNode) throw new Error('No root node');
+
+        // Quick lookup for Performance_ branch - optimized search
+        const queue = [rootNode];
+        let perfBranch = null;
+
+        // Breadth-first search for Performance_ branch
+        while (queue.length) {
+            const node = queue.shift();
+            if (node.t === 'Performance_') {
+                perfBranch = node;
+                break;
+            }
+            if (node.n?.length) queue.push(...node.n);
+        }
+
+        if (!perfBranch) throw new Error('No Performance_ branch found');
+
+        // Optimized function to find eligible nodes with pre-allocated array
+        const findEligibleNodes = (node, maxNodes = 100) => {
+            if (!node) return [];
+            const nodes = new Array(maxNodes);
+            let nodeCount = 0;
+            const stack = [node];
+
+            while (stack.length > 0 && nodeCount < maxNodes) {
+                const current = stack.pop();
+
+                if (current && current.id !== undefined &&
+                    current.oid !== undefined &&
+                    current.t !== 'PerformanceRootTest') {
+                    nodes[nodeCount++] = current;
+                }
+
+                if (current && current.n) {
+                    for (let i = current.n.length - 1; i >= 0; i--) {
+                        stack.push(current.n[i]);
+                    }
+                }
+            }
+
+            return nodeCount < maxNodes ? nodes.slice(0, nodeCount) : nodes;
+        };
+
+        const eligibleNodes = perfBranch ? findEligibleNodes(perfBranch, 100) : [];
+        let treeiduser;
+
+        if (eligibleNodes.length > 0) {
+            // Use bitwise OR 0 for faster Math.floor
+            const selectedNode = eligibleNodes[(Math.random() * eligibleNodes.length) | 0];
+            treeiduser = selectedNode.id;
+
+            __ENV.SHOW_DEBUG_LOGS && console.log({
+                message: "Selected node from Performance_ branch",
+                nodeName: selectedNode.t,
+                nodeId: treeiduser,
+                totalEligibleNodes: eligibleNodes.length,
+                originalNode: `id:${selectedNode.id},oid:${selectedNode.oid}`
+            });
+        } else {
+            // Use bitwise OR 0 for faster Math.floor
+            treeiduser = (Math.random() * 100000) | 0;
+            __ENV.SHOW_DEBUG_LOGS && console.log("No eligible nodes found, using random treeiduser:", treeiduser);
+        }
+
+        correlation_vars.treeiduser = treeiduser;
+        return treeiduser;
+
+    } catch (error) {
+        const treeiduser = (Math.random() * 100000) | 0;
+        correlation_vars.treeiduser = treeiduser;
+        __ENV.SHOW_DEBUG_LOGS && console.error("Error in getTreeUserId:", error.message);
+        return treeiduser;
+    }
+}
+
