@@ -1424,7 +1424,7 @@ export function ModifyFolder(tree, headers, _nodeID) {
         setfolder: '1',
         nodeid: node.id,
         doGetNode: node.id,
-        city_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
+        city_title: `Perf_${str.split("_")[1]}_Mod_${formattedDate}`,
         node_hidden: ''
       },
       {
@@ -1555,7 +1555,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
         nodeid: node.id,
         doGetNode: node.id,
         printer_id: node.oid,
-        str_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
+        str_title:  `Perf_${str.split("_")[1]}_Mod_${formattedDate}`,
         str_id: node.oid,
         str_location: 'Performance Location',
         str_comment: 'Performance Modifiy',
