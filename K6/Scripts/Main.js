@@ -18,7 +18,7 @@ let correlation_vars = {
   modifiedUserId: null
 };
 const scenarioSelector = 2; //0 - Load test, 1 - Smoke test, 2 - Create data1
-const user = 3  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
+const user = 0  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit, 5 - perfeng01 srs stage, 6 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
 
@@ -87,13 +87,13 @@ export function Login(Env, envURL, USERNAME, PASSWORD) {
   let treeiduser = LoginData.treeiduser;
   let response = LoginData.response;
 
-return {
-  tree: tree,
-  headers: headers,
-  NodeID: NodeID,
-  treeiduser: treeiduser,
-  response: response
-};
+  return {
+    tree: tree,
+    headers: headers,
+    NodeID: NodeID,
+    treeiduser: treeiduser,
+    response: response
+  };
 }
 
 export function SassLogin(envURL, USERNAME, PASSWORD) {
@@ -522,8 +522,6 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     // Grab its id
     NodeID = tree ? tree.id : null;
 
-
-
     response = http.post('https://' + base + '.' + stage + '.com/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -609,7 +607,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
 
 
 
- correlation_vars.treeiduser = treeiduser;
+  correlation_vars.treeiduser = treeiduser;
 
   return {
     tree: tree,
@@ -832,7 +830,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
-     UserTree = JSON.parse(response.body)
+    UserTree = JSON.parse(response.body)
     UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
 
     // Grab its id
@@ -2318,13 +2316,6 @@ export function AddFolderToUsers(tree, headers, _nodeID, newuserid, treeiduser) 
     throw new Error("newuserid is required");
   }
 
-  // Log the input parameters for debugging
-  console.log("AddFolderToUsers parameters:", {
-    newuserid,
-    treeiduser,
-    correlation_treeiduser: correlation_vars.treeiduser
-  });
-
   describe('01_16_Printerlogic_AddUsers', () => {
     // Use the actual newuserid in the URL
     response = http.get(
@@ -2378,7 +2369,7 @@ export function AddFolderToUsers(tree, headers, _nodeID, newuserid, treeiduser) 
     expect(response.status, "response status").to.equal(200);
 
     // Log the response for debugging
-    console.log("Role assignment response:", response.body);
+    //console.log("Role assignment response:", response.body);
 
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
@@ -2394,73 +2385,11 @@ export function AddFolderToUsers(tree, headers, _nodeID, newuserid, treeiduser) 
 
   })
 }
+
 export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
   describe('01_17_Printerlogic_ModifyFolderToUser', () => {
     try {
-      // Validate required parameters
-      if (!tree) {
-        throw new Error('Tree parameter is required for ModifyFolderToUsers');
-      }
-
-      if (!NodeID) {
-        console.error('No NodeID provided for ModifyFolderToUsers function');
-        return;
-      }
-
-      // Add folder validation - use NodeID first, fallback to treeiduser
-      let _folderID = NodeID || treeiduser;
-
-      if (!_folderID) {
-        console.error('No valid folder ID found for ModifyFolderToUsers function');
-        return;
-      } else if (!validateItem(tree, _folderID, "city")) {
-        // Try to find a folder in either PerformanceTest or PerformanceRootTest
-        let folder = findByType(tree, 'city', 'PerformanceTest');
-        if (!folder || folder.length === 0) {
-          folder = findByType(tree, 'city', 'PerformanceRootTest');
-        }
-        
-        if (folder && folder.length > 0) {
-          let num = Math.floor(Math.random() * folder.length);
-          _folderID = folder[num].id;
-          console.log('Selected random folder:', {
-            folderId: _folderID,
-            folderName: folder[num].t
-          });
-        } else {
-          throw new Error('No valid city folders found in Performance or PerformanceRootTest');
-        }
-      }
-      // Get the stored user IDs from ClkToolsUsers
-      const availableUserIds = correlation_vars.availableUserIds;
-
-      if (!availableUserIds || availableUserIds.length === 0) {
-        throw new Error('No user IDs available from ClkToolsUsers');
-      }
-
-      // Filter out devops and treeiduser (if exists) from the list
-      const eligibleForModify = availableUserIds.filter(id => {
-        if (id === "1") return false; // Exclude devops
-        if (treeiduser != null && id === String(treeiduser)) return false; // Exclude treeiduser if it exists
-        return true;
-      });
-
-      if (eligibleForModify.length === 0) {
-        throw new Error('No eligible users for modification');
-      }
-
-      // Randomly select a user ID
-      const randomIndex = Math.floor(Math.random() * eligibleForModify.length);
-      const selectedUserId = eligibleForModify[randomIndex];
-      correlation_vars.modifiedUserId = selectedUserId;
-
-
-      // Helper function to get next role ID
-      function getNextRoleId(currentRoleId) {
-        const validRoleIds = ['2', '3', '4', '5'];
-        const currentIndex = validRoleIds.indexOf(currentRoleId);
-        return validRoleIds[(currentIndex + 1) % validRoleIds.length];
-      }
+      const { folderId: _folderID, selectedUserId } = modifyuserfolderid(tree, NodeID, treeiduser);
 
 
       // First get current role assignment
@@ -2477,12 +2406,6 @@ export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
       checkResponse(response, { expectStatus: 200 });
       expect(response.status, "response status").to.equal(200);
 
-      console.log('Modifying role for user:', {
-        userId: selectedUserId,
-        currentRoleId: currentRoleId,
-        newRoleId: nextRoleId,
-        treeId: _folderID
-      });
 
       // Remove existing assignment
       response = http.post(
@@ -2524,13 +2447,6 @@ export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
       checkResponse(response, { expectStatus: 200 });
       expect(response.status, "response status").to.equal(200);
 
-      console.log('Role modification complete:', {
-        userId: selectedUserId,
-        oldRoleId: currentRoleId,
-        newRoleId: nextRoleId,
-        folderId: _folderID
-      });
-
     } catch (error) {
       console.error('Error in ModifyFolderToUsers:', error.message);
       throw error;
@@ -2538,43 +2454,12 @@ export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
   });
 }
 
+
+
 export function Deleteuser(headers, NodeID, treeiduser) {
   describe('01_18_Printerlogic_DeleteUser', () => {
-
     try {
-      const availableUserIds = correlation_vars.availableUserIds;
-
-      if (!availableUserIds || availableUserIds.length === 0) {
-        throw new Error('No user IDs available for deletion');
-      }
-
-      // Create set of used IDs to exclude
-      const usedIds = new Set();
-      if (correlation_vars.newuserid) usedIds.add(correlation_vars.newuserid); // ID used in AddFolderToUsers
-      if (correlation_vars.modifiedUserId) usedIds.add(correlation_vars.modifiedUserId); // ID used in ModifyFolderToUsers
-      if (treeiduser != null) usedIds.add(String(treeiduser)); // Exclude treeiduser if it exists
-
-      const eligibleIds = availableUserIds.filter(id =>
-        id !== "1" && // Exclude devops
-        !usedIds.has(id) // Exclude IDs used in other operations
-      );
-
-      if (eligibleIds.length === 0) {
-        throw new Error('No eligible user IDs for deletion');
-      }
-
-      // Randomly select a user ID for deletion
-      const randomIndex = Math.floor(Math.random() * eligibleIds.length);
-      const userIdToDelete = eligibleIds[randomIndex];
-
-      console.log('Selected user for deletion:', {
-        availableIds: availableUserIds,
-        usedIds: Array.from(usedIds),
-        eligibleIds: eligibleIds,
-        selectedId: userIdToDelete,
-        treeiduser: treeiduser,
-        modifiedUserId: correlation_vars.modifiedUserId
-      });
+      const userIdToDelete = deleteuserid(treeiduser);
 
       response = http.post(
         'https://' + envURL + '/admin/query/server_write_requests.php',
@@ -2612,9 +2497,6 @@ export function Deleteuser(headers, NodeID, treeiduser) {
       checkResponse(response, { expectStatus: 200 });
       expect(response.status, "response status").to.equal(200);
 
-      console.log('User deletion complete:', {
-        deletedUserId: userIdToDelete
-      });
 
     } catch (error) {
       console.error('Error in Deleteuser:', error.message);
@@ -2623,85 +2505,6 @@ export function Deleteuser(headers, NodeID, treeiduser) {
   });
 }
 
-
-
-export function Createusers() {
-  // Add initial logging
-  console.log('Starting user operations with:', {
-    newuserid: correlation_vars.newuserid,
-    treeiduser: correlation_vars.treeiduser,
-    availableUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
-  
-  // Initialize correlation_vars if needed
-  correlation_vars = correlation_vars || {};
-  
-  // Use the treeiduser from login
-  const treeiduser = loginTreeId;
-
-  ClkToolsUsers(tree, headers, NodeID, treeiduser);
-  Addusers(tree, headers, NodeID, treeiduser);
-  AddFolderToUsers(tree, headers, NodeID, correlation_vars.newuserid, treeiduser);
-  console.log('Completed user operations:', {
-    finalNewUserId: correlation_vars.newuserid,
-    finalModifiedUserId: correlation_vars.modifiedUserId,
-    remainingUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-}
-
-export function Modifyusers() {
-  // Add initial logging
-  console.log('Starting user operations with:', {
-    newuserid: correlation_vars.newuserid,
-    treeiduser: correlation_vars.treeiduser,
-    availableUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
-  
-  // Initialize correlation_vars if needed
-  correlation_vars = correlation_vars || {};
-  
-  // Use the treeiduser from login
-  const treeiduser = loginTreeId;
-  ClkToolsUsers(tree, headers, NodeID, treeiduser);
-  ModifyFolderToUsers(headers, NodeID, treeiduser, tree);
-
-  console.log('Completed user operations:', {
-    finalNewUserId: correlation_vars.newuserid,
-    finalModifiedUserId: correlation_vars.modifiedUserId,
-    remainingUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-}
-
-
-export function Deleteusers() {
-  // Add initial logging
-  console.log('Starting user operations with:', {
-    newuserid: correlation_vars.newuserid,
-    treeiduser: correlation_vars.treeiduser,
-    availableUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
-  
-  // Initialize correlation_vars if needed
-  correlation_vars = correlation_vars || {};
-  
-  // Use the treeiduser from login
-  const treeiduser = loginTreeId;
-
-  ClkToolsUsers(tree, headers, NodeID, treeiduser);
-
-  Deleteuser(headers, NodeID, treeiduser);
-  console.log('Completed user operations:', {
-    finalNewUserId: correlation_vars.newuserid,
-    finalModifiedUserId: correlation_vars.modifiedUserId,
-    remainingUserIds: correlation_vars.availableUserIds?.length || 0
-  });
-}
 
 
 // TestCase Functions
@@ -2753,6 +2556,52 @@ export function CreatefolderandIPAddress() {
   Data = DeleteFolder(tree, headers, NodeID);
 }
 
+function initializeUserOperation() {
+  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
+  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
+
+  // Initialize correlation_vars if needed
+  correlation_vars = correlation_vars || {};
+
+  // Use the treeiduser from login
+  const treeiduser = loginTreeId;
+
+  // Initialize users list
+  ClkToolsUsers(tree, headers, NodeID, treeiduser);
+
+  return {
+    headers,
+    NodeID,
+    tree,
+    treeiduser
+  };
+}
+
+export function Createusers() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  // Create new user
+  Addusers(tree, headers, NodeID, treeiduser);
+
+  // Add folder permissions to the new user
+  AddFolderToUsers(tree, headers, NodeID, correlation_vars.newuserid, treeiduser);
+}
+
+export function Modifyusers() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  // Modify user's folder permissions
+  ModifyFolderToUsers(headers, NodeID, treeiduser, tree);
+}
+
+export function Deleteusers() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  // Find and delete eligible user
+  const userIdToDelete = deleteuserid(treeiduser);
+  Deleteuser(headers, NodeID, treeiduser);
+
+}
 
 
 // Utility function to get tree user ID
@@ -2767,9 +2616,9 @@ export function getTreeUserId(response, correlation_vars = {}) {
     // Use UserTree from correlation_vars if available for user operations
     let data;
     if (correlation_vars.UserTree) {
-        data = { n: [correlation_vars.UserTree] };
+      data = { n: [correlation_vars.UserTree] };
     } else {
-        data = JSON.parse(response.body);
+      data = JSON.parse(response.body);
     }
     const rootNode = data?.n?.[0];
     if (!rootNode) throw new Error('No root node');
@@ -2845,5 +2694,116 @@ export function getTreeUserId(response, correlation_vars = {}) {
     correlation_vars.treeiduser = treeiduser;
     __ENV.SHOW_DEBUG_LOGS && console.error("Error in getTreeUserId:", error.message);
     return treeiduser;
+  }
+}
+
+
+function modifyuserfolderid(tree, NodeID, treeiduser) {
+  try {
+    // Validate required parameters
+    if (!tree) {
+      throw new Error('Tree parameter is required for ModifyFolderToUsers');
+    }
+
+    if (!NodeID) {
+      console.error('No NodeID provided for ModifyFolderToUsers function');
+      return;
+    }
+
+    // Add folder validation - use NodeID first, fallback to treeiduser
+    let _folderID = NodeID || treeiduser;
+
+    if (!_folderID) {
+      console.error('No valid folder ID found for ModifyFolderToUsers function');
+      return;
+    } else if (!validateItem(tree, _folderID, "city")) {
+      // Try to find a folder in either PerformanceTest or PerformanceRootTest
+      let folder = findByType(tree, 'city', 'PerformanceTest');
+      if (!folder || folder.length === 0) {
+        folder = findByType(tree, 'city', 'PerformanceRootTest');
+      }
+
+      if (folder && folder.length > 0) {
+        let num = Math.floor(Math.random() * folder.length);
+        _folderID = folder[num].id;
+        console.log('Selected random folder:', {
+          folderId: _folderID,
+          folderName: folder[num].t
+        });
+      } else {
+        throw new Error('No valid city folders found in Performance or PerformanceRootTest');
+      }
+    }
+
+    // Get the stored user IDs from ClkToolsUsers
+    const availableUserIds = correlation_vars.availableUserIds;
+
+    if (!availableUserIds || availableUserIds.length === 0) {
+      throw new Error('No user IDs available from ClkToolsUsers');
+    }
+
+    // Filter out devops and treeiduser (if exists) from the list
+    const eligibleForModify = availableUserIds.filter(id => {
+      if (id === "1") return false; // Exclude devops
+      if (treeiduser != null && id === String(treeiduser)) return false; // Exclude treeiduser if it exists
+      return true;
+    });
+
+    if (eligibleForModify.length === 0) {
+      throw new Error('No eligible users for modification');
+    }
+
+    // Randomly select a user ID
+    const randomIndex = Math.floor(Math.random() * eligibleForModify.length);
+    const selectedUserId = eligibleForModify[randomIndex];
+    correlation_vars.modifiedUserId = selectedUserId;
+
+    return {
+      folderId: _folderID,
+      selectedUserId: selectedUserId
+    };
+  } catch (error) {
+    console.error('Error in modifyuserfolderid:', error.message);
+    throw error;
+  }
+}
+
+// Helper function to get next role ID
+function getNextRoleId(currentRoleId) {
+  const validRoleIds = ['2', '3', '4', '5'];
+  const currentIndex = validRoleIds.indexOf(currentRoleId);
+  return validRoleIds[(currentIndex + 1) % validRoleIds.length];
+}
+
+
+function deleteuserid(treeiduser) {
+  try {
+    const availableUserIds = correlation_vars.availableUserIds;
+
+    if (!availableUserIds || availableUserIds.length === 0) {
+      throw new Error('No user IDs available for deletion');
+    }
+
+    // Create set of used IDs to exclude
+    const usedIds = new Set();
+    if (correlation_vars.newuserid) usedIds.add(correlation_vars.newuserid); // ID used in AddFolderToUsers
+    if (correlation_vars.modifiedUserId) usedIds.add(correlation_vars.modifiedUserId); // ID used in ModifyFolderToUsers
+    if (treeiduser != null) usedIds.add(String(treeiduser)); // Exclude treeiduser if it exists
+
+    const eligibleIds = availableUserIds.filter(id =>
+      id !== "1" && // Exclude devops
+      !usedIds.has(id) // Exclude IDs used in other operations
+    );
+
+    if (eligibleIds.length === 0) {
+      throw new Error('No eligible user IDs for deletion');
+    }
+
+    // Randomly select a user ID for deletion
+    const randomIndex = Math.floor(Math.random() * eligibleIds.length);
+    return eligibleIds[randomIndex];
+  } catch (error) {
+    console.error('Error in deleteuserid:', error.message);
+    throw error;
   }
 }
