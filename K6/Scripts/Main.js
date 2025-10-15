@@ -1071,8 +1071,8 @@ export function DeletePrinter(tree, headers, _nodeID) {
     NodeID = findParentId(tree, _nodeID)
 
     response = http.batch([
-    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=city", { headers: headers }],
-    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + NodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + NodeID, { headers: headers }],
   ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
@@ -1128,8 +1128,8 @@ export function DeleteFolder(tree, headers, _nodeID) {
     NodeID = findParentId(tree, _nodeID, 'city')
 
     response = http.batch([
-    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=city", { headers: headers }],
-    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + NodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + NodeID, { headers: headers }],
   ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
