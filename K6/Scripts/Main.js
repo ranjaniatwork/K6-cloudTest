@@ -85,7 +85,6 @@ export function Login(Env, envURL, USERNAME, PASSWORD) {
   let NodeID = LoginData.NodeID;
   let tree = LoginData.tree;
   let treeiduser = LoginData.treeiduser;
-  let response = LoginData.response;
 
   return {
     tree: tree,
