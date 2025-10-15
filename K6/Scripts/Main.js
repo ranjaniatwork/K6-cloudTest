@@ -9,7 +9,7 @@ import { CheckIn } from './ClientCheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
-let response, csrfToken, headers, NodeID, tree, treeusernew, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
+let response, csrfToken, headers, NodeID, tree, UserTree, treeusernew, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
 let correlation_vars = {
   newuserid: null,  // Changed from '3' to null
   treeiduser: null,
@@ -84,14 +84,16 @@ export function Login(Env, envURL, USERNAME, PASSWORD) {
   const headers = LoginData.headers;
   let NodeID = LoginData.NodeID;
   let tree = LoginData.tree;
+  let treeiduser = LoginData.treeiduser;
+  let response = LoginData.response;
 
-
-  return {
-    tree: tree,
-    headers: headers,
-    NodeID: NodeID,
-    treeiduser: LoginData.treeiduser
-  };
+return {
+  tree: tree,
+  headers: headers,
+  NodeID: NodeID,
+  treeiduser: treeiduser,
+  response: response
+};
 }
 
 export function SassLogin(envURL, USERNAME, PASSWORD) {
@@ -99,7 +101,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   const base = str.split(".")[0];
   const stage = str.split(".")[1];
   let treeiduser = null;
-  let tree, NodeID, response;
+  let UserTree, tree, NodeID, response;
 
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://' + base + '.' + stage + '.com/admin/', {
@@ -514,14 +516,13 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+    UserTree = JSON.parse(response.body)
+    UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
 
     // Grab its id
     NodeID = tree ? tree.id : null;
 
-    correlation_vars = correlation_vars || {};
 
-    // Get treeiduser using the optimized utility function with correlation state
-    treeiduser = getTreeUserId(response, correlation_vars);
 
     response = http.post('https://' + base + '.' + stage + '.com/admin/query/role.php',
       {
@@ -608,13 +609,16 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
 
 
 
+ correlation_vars.treeiduser = treeiduser;
 
   return {
     tree: tree,
+    UserTree: UserTree,
     headers: headers,
     NodeID: NodeID,
-    treeiduser: treeiduser  // Single return value for the ID
-  };
+    treeiduser: treeiduser,
+    response: response
+  }
 }
 
 export function VALogin(envURL, USERNAME, PASSWORD) {
@@ -828,17 +832,13 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+     UserTree = JSON.parse(response.body)
+    UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
 
     // Grab its id
     NodeID = tree ? tree.id : null;
     // Get treeiduser using the optimized utility function with correlation state
-    treeiduser = getTreeUserId(response, correlation_vars);
-
-    // tree = JSON.parse(response.body)
-    // tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
-
-    // // Grab its id
-    // NodeID = tree ? tree.id : null;
+    //treeiduser = getTreeUserId(UserTree, correlation_vars);
 
     headers = {
       accept: 'application/xml, text/xml, */*; q=0.01',
@@ -892,10 +892,11 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
   return {
     tree: tree,
+    UserTree: UserTree,
     headers: headers,
     NodeID: NodeID,
-    tree_userid: treeiduser,
-    treeiduser: treeiduser
+    treeiduser: treeiduser,
+    response: response
   }
 }
 
@@ -2396,19 +2397,29 @@ export function AddFolderToUsers(tree, headers, _nodeID, newuserid, treeiduser) 
 export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
   describe('01_17_Printerlogic_ModifyFolderToUser', () => {
     try {
-      // Add folder validation
-      let _folderID = treeiduser;
-
-      // Validate tree parameter
+      // Validate required parameters
       if (!tree) {
         throw new Error('Tree parameter is required for ModifyFolderToUsers');
       }
 
-      if (!_folderID) {
+      if (!NodeID) {
         console.error('No NodeID provided for ModifyFolderToUsers function');
         return;
+      }
+
+      // Add folder validation - use NodeID first, fallback to treeiduser
+      let _folderID = NodeID || treeiduser;
+
+      if (!_folderID) {
+        console.error('No valid folder ID found for ModifyFolderToUsers function');
+        return;
       } else if (!validateItem(tree, _folderID, "city")) {
-        let folder = findByType(tree, 'city', 'Performance');
+        // Try to find a folder in either PerformanceTest or PerformanceRootTest
+        let folder = findByType(tree, 'city', 'PerformanceTest');
+        if (!folder || folder.length === 0) {
+          folder = findByType(tree, 'city', 'PerformanceRootTest');
+        }
+        
         if (folder && folder.length > 0) {
           let num = Math.floor(Math.random() * folder.length);
           _folderID = folder[num].id;
@@ -2417,7 +2428,7 @@ export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
             folderName: folder[num].t
           });
         } else {
-          throw new Error('No valid city folders found');
+          throw new Error('No valid city folders found in Performance or PerformanceRootTest');
         }
       }
       // Get the stored user IDs from ClkToolsUsers
@@ -2427,11 +2438,12 @@ export function ModifyFolderToUsers(headers, NodeID, treeiduser, tree) {
         throw new Error('No user IDs available from ClkToolsUsers');
       }
 
-      // Filter out treeiduser if it's in the list
-      const eligibleForModify = availableUserIds.filter(id =>
-        id !== "1" && // Exclude devops
-        id !== treeiduser.toString() // Exclude treeiduser
-      );
+      // Filter out devops and treeiduser (if exists) from the list
+      const eligibleForModify = availableUserIds.filter(id => {
+        if (id === "1") return false; // Exclude devops
+        if (treeiduser != null && id === String(treeiduser)) return false; // Exclude treeiduser if it exists
+        return true;
+      });
 
       if (eligibleForModify.length === 0) {
         throw new Error('No eligible users for modification');
@@ -2536,12 +2548,11 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         throw new Error('No user IDs available for deletion');
       }
 
-      // Filter out IDs that were used in other operations
-      const usedIds = new Set([
-        correlation_vars.newuserid, // ID used in AddFolderToUsers
-        correlation_vars.modifiedUserId, // ID used in ModifyFolderToUsers
-        treeiduser.toString() // Exclude treeiduser
-      ]);
+      // Create set of used IDs to exclude
+      const usedIds = new Set();
+      if (correlation_vars.newuserid) usedIds.add(correlation_vars.newuserid); // ID used in AddFolderToUsers
+      if (correlation_vars.modifiedUserId) usedIds.add(correlation_vars.modifiedUserId); // ID used in ModifyFolderToUsers
+      if (treeiduser != null) usedIds.add(String(treeiduser)); // Exclude treeiduser if it exists
 
       const eligibleIds = availableUserIds.filter(id =>
         id !== "1" && // Exclude devops
@@ -2622,9 +2633,13 @@ export function Createusers() {
     availableUserIds: correlation_vars.availableUserIds?.length || 0
   });
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree } = loginData;
-  // Get fresh treeiduser
-  const treeiduser = getTreeUserId(response, correlation_vars);
+  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
+  
+  // Initialize correlation_vars if needed
+  correlation_vars = correlation_vars || {};
+  
+  // Use the treeiduser from login
+  const treeiduser = loginTreeId;
 
   ClkToolsUsers(tree, headers, NodeID, treeiduser);
   Addusers(tree, headers, NodeID, treeiduser);
@@ -2644,9 +2659,13 @@ export function Modifyusers() {
     availableUserIds: correlation_vars.availableUserIds?.length || 0
   });
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree } = loginData;
-  // Get fresh treeiduser
-  const treeiduser = getTreeUserId(response, correlation_vars);
+  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
+  
+  // Initialize correlation_vars if needed
+  correlation_vars = correlation_vars || {};
+  
+  // Use the treeiduser from login
+  const treeiduser = loginTreeId;
   ClkToolsUsers(tree, headers, NodeID, treeiduser);
   ModifyFolderToUsers(headers, NodeID, treeiduser, tree);
 
@@ -2666,9 +2685,13 @@ export function Deleteusers() {
     availableUserIds: correlation_vars.availableUserIds?.length || 0
   });
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
-  const { headers, NodeID, tree } = loginData;
-  // Get fresh treeiduser
-  const treeiduser = getTreeUserId(response, correlation_vars);
+  const { headers, NodeID, tree, treeiduser: loginTreeId } = loginData;
+  
+  // Initialize correlation_vars if needed
+  correlation_vars = correlation_vars || {};
+  
+  // Use the treeiduser from login
+  const treeiduser = loginTreeId;
 
   ClkToolsUsers(tree, headers, NodeID, treeiduser);
 
@@ -2741,19 +2764,24 @@ export function getTreeUserId(response, correlation_vars = {}) {
     // Fast-fail if response body is invalid
     if (!response?.body) throw new Error('Invalid response');
 
-    // Use optional chaining for safer and faster property access
-    const data = JSON.parse(response.body);
+    // Use UserTree from correlation_vars if available for user operations
+    let data;
+    if (correlation_vars.UserTree) {
+        data = { n: [correlation_vars.UserTree] };
+    } else {
+        data = JSON.parse(response.body);
+    }
     const rootNode = data?.n?.[0];
     if (!rootNode) throw new Error('No root node');
 
-    // Quick lookup for Performance_ branch - optimized search
+    // Quick lookup for PerformanceTest branch - optimized search
     const queue = [rootNode];
     let perfBranch = null;
 
-    // Breadth-first search for Performance_ branch
+    // Breadth-first search for PerformanceTest branch
     while (queue.length) {
       const node = queue.shift();
-      if (node.t === 'Performance_') {
+      if (node.t === 'PerformanceTest_') {
         perfBranch = node;
         break;
       }
