@@ -357,3 +357,182 @@ export var encode = {
 		return lastEncoded;
 	}
 };
+
+
+
+// Utility function to get tree user ID - Optimized version
+export function getTreeUserId(response, correlation_vars = {}) {
+  try {
+    // Fast validation with single condition
+    if (!response?.body || !correlation_vars) throw new Error('Invalid input');
+
+    // Parse data only once and use direct property access
+    const data = correlation_vars.UserTree ? { n: [correlation_vars.UserTree] } : JSON.parse(response.body);
+    const rootNode = data.n?.[0];
+    if (!rootNode) throw new Error('No root node');
+
+    // Pre-allocated arrays for better memory usage
+    const stack = new Array(100);
+    let stackSize = 1;
+    stack[0] = rootNode;
+    
+    // Single-pass node collection with early return
+    const eligibleNodes = new Array(20); // Smaller pre-allocated size
+    let nodeCount = 0;
+    
+    const invalidNodeType = new Set(['PerformanceRootTest']);
+    
+    while (stackSize > 0) {
+      const node = stack[--stackSize];
+      
+      // Fast type check using single condition
+      if (node.id && node.t && node.r && !invalidNodeType.has(node.t)) {
+        eligibleNodes[nodeCount++] = node;
+        if (nodeCount === 20) break; // Early exit when we have enough nodes
+      }
+      
+      // Optimized child node handling
+      if (node.n) {
+        const len = node.n.length;
+        for (let i = 0; i < len && stackSize < 100; i++) {
+          stack[stackSize++] = node.n[i];
+        }
+      }
+    }
+
+    // Fast path for node selection
+    if (nodeCount > 0) {
+      const selectedNode = eligibleNodes[(Math.random() * nodeCount) | 0];
+      correlation_vars.treeiduser = selectedNode.id;
+      
+      if (__ENV.SHOW_DEBUG_LOGS) {
+        console.log(`Selected node: ${selectedNode.t} (${selectedNode.id})`);
+      }
+      
+      return selectedNode.id;
+    }
+
+    // Fast fallback with minimal logging
+    const fallbackId = (Math.random() * 100000) | 0;
+    correlation_vars.treeiduser = fallbackId;
+    return fallbackId;
+
+  } catch (error) {
+    // Minimal error handling with quick fallback
+    const fallbackId = (Math.random() * 100000) | 0;
+    correlation_vars.treeiduser = fallbackId;
+    __ENV.SHOW_DEBUG_LOGS && console.error("Error:", error.message);
+    return fallbackId;
+  }
+}
+
+
+export function modifyuserfolderid(tree, NodeID, treeiduser) {
+  try {
+    // Validate required parameters
+    if (!tree) {
+      throw new Error('Tree parameter is required for ModifyFolderToUsers');
+    }
+
+    if (!NodeID) {
+      console.error('No NodeID provided for ModifyFolderToUsers function');
+      return;
+    }
+
+    // Add folder validation - use NodeID first, fallback to treeiduser
+    let _folderID = NodeID || treeiduser;
+
+    if (!_folderID) {
+      console.error('No valid folder ID found for ModifyFolderToUsers function');
+      return;
+    } else if (!validateItem(tree, _folderID, "city")) {
+      // Try to find a folder in either PerformanceTest or PerformanceRootTest
+      let folder = findByType(tree, 'city', 'PerformanceTest');
+      if (!folder || folder.length === 0) {
+        folder = findByType(tree, 'city', 'PerformanceRootTest');
+      }
+
+      if (folder && folder.length > 0) {
+        let num = Math.floor(Math.random() * folder.length);
+        _folderID = folder[num].id;
+        console.log('Selected random folder:', {
+          folderId: _folderID,
+          folderName: folder[num].t
+        });
+      } else {
+        throw new Error('No valid city folders found in Performance or PerformanceRootTest');
+      }
+    }
+
+    // Get the stored user IDs from ClkToolsUsers
+    const availableUserIds = correlation_vars.availableUserIds;
+
+    if (!availableUserIds || availableUserIds.length === 0) {
+      throw new Error('No user IDs available from ClkToolsUsers');
+    }
+
+    // Filter out devops and treeiduser (if exists) from the list
+    const eligibleForModify = availableUserIds.filter(id => {
+      if (id === "1") return false; // Exclude devops
+      if (treeiduser != null && id === String(treeiduser)) return false; // Exclude treeiduser if it exists
+      return true;
+    });
+
+    if (eligibleForModify.length === 0) {
+      throw new Error('No eligible users for modification');
+    }
+
+    // Randomly select a user ID
+    const randomIndex = Math.floor(Math.random() * eligibleForModify.length);
+    const selectedUserId = eligibleForModify[randomIndex];
+    correlation_vars.modifiedUserId = selectedUserId;
+
+    return {
+      folderId: _folderID,
+      selectedUserId: selectedUserId
+    };
+  } catch (error) {
+    console.error('Error in modifyuserfolderid:', error.message);
+    throw error;
+  }
+}
+
+// Helper function to get next role ID
+export function getNextRoleId(currentRoleId) {
+  const validRoleIds = ['2', '3', '4', '5'];
+  const currentIndex = validRoleIds.indexOf(currentRoleId);
+  return validRoleIds[(currentIndex + 1) % validRoleIds.length];
+}
+
+
+export function deleteuserid(treeiduser) {
+  try {
+    const availableUserIds = correlation_vars.availableUserIds;
+
+    if (!availableUserIds || availableUserIds.length === 0) {
+      throw new Error('No user IDs available for deletion');
+    }
+
+    // Create set of used IDs to exclude
+    const usedIds = new Set();
+    if (correlation_vars.newuserid) usedIds.add(correlation_vars.newuserid); // ID used in AddFolderToUsers
+    if (correlation_vars.modifiedUserId) usedIds.add(correlation_vars.modifiedUserId); // ID used in ModifyFolderToUsers
+    if (treeiduser != null) usedIds.add(String(treeiduser)); // Exclude treeiduser if it exists
+
+    const eligibleIds = availableUserIds.filter(id =>
+      id !== "1" && // Exclude devops
+      !usedIds.has(id) // Exclude IDs used in other operations
+    );
+
+    if (eligibleIds.length === 0) {
+      throw new Error('No eligible user IDs for deletion');
+    }
+
+    // Randomly select a user ID for deletion
+    const randomIndex = Math.floor(Math.random() * eligibleIds.length);
+    return eligibleIds[randomIndex];
+  } catch (error) {
+    console.error('Error in deleteuserid:', error.message);
+    throw error;
+  }
+}
