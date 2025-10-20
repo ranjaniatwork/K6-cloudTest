@@ -13,7 +13,7 @@ import { scenarios } from '../Tests/TestScenarios.js'
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
 let correlation_vars = {};
 const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
-const user = 0;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
+const user = 5;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
 //  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
@@ -1646,7 +1646,7 @@ export function ClientCheckin() {
   CheckIn(envURL, token)
 }
 
-export function ClientCheckin() {
+export function IRSCheckin() {
   IRS_Checkin( envURL, token, type, serviceHostID ) // type: Full, Short, List Service host needs to be pulled before test run
 }
 
