@@ -6,6 +6,7 @@ import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode } from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
+import { IRS_Checkin } from './IRScheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
@@ -50,6 +51,9 @@ export const options = {
     'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 3000'],
     'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 3000'],
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 3000'],
+    'group_duration{group:::03_01_IRSCheckin_Full}': ['p(90) < 3000'],
+    'group_duration{group:::03_02_IRSCheckin_Short}': ['p(90) < 3000'],
+    'group_duration{group:::03_03_IRSCheckin_List}': ['p(90) < 3000'],
   },
   noCookiesReset: false,
   scenarios: scenarios[scenarioSelector], //0 - Load test, 1 - Smoke test, 2 - Create data
@@ -1640,6 +1644,10 @@ export function Modify() {
 
 export function ClientCheckin() {
   CheckIn(envURL, token)
+}
+
+export function ClientCheckin() {
+  IRS_Checkin( envURL, token, type, serviceHostID ) // type: Full, Short, List Service host needs to be pulled before test run
 }
 
 export function CreatefolderandServiceClient() {

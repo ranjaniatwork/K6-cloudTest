@@ -1,13 +1,16 @@
 
 import http from 'k6/http'
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
+import { checkResponse } from '../../Utility.js'
 import { users } from '../../users.js';
 
 export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
   // summaryTimeUnit: 's',
    thresholds: {
-    'group_duration{group:::02_01_Printerlogic_ClientCheckin}': ['p(90) < 2000'],
+    'group_duration{group:::03_01_IRSCheckin_Full}': ['p(90) < 2000'],
+    'group_duration{group:::03_02_IRSCheckin_Short}': ['p(90) < 2000'],
+    'group_duration{group:::03_03_IRSCheckin_List}': ['p(90) < 2000'],
     
   },
   // noCookiesReset: false,
@@ -32,7 +35,7 @@ export default function main() {
     IRS_Checkin(envURL, token, 'Short', '86' )
 }
 
-export function IRS_Checkin(envURL, token, type, serviceHostID ) {
+export function IRS_Checkin( envURL, token, type, serviceHostID ) {
     let num = '', query = '';
     const base = envURL.split(".")[0];
 
@@ -58,18 +61,14 @@ export function IRS_Checkin(envURL, token, type, serviceHostID ) {
     response = http.get(`https://${envURL}/api/service-hosts/${serviceHostID}${query}`,
       {
         headers: {
-            // 'accept-encoding': 'gzip, deflate, br',
-            // 'accept-language': 'en-US,en;q=0.9',
-            // 'user-agent': 'PrinterInstallerClient.exe',
             'Authorization': 'Bearer '+ token,
             'x-site-id': base,
             'x-printerlogic-home-url': `https://${envURL}`,
             'X-PRINTERLOGIC-MS-AUTH-KEY': '1001-LOCAL-ENV-KEY-1001',
-            // 'Authorization: Bearer NJTjpbqO7pwQTckXnm0wW36JKw0KRR9CZ3ixunHp'
         },
       }
     )
-    console.log(response.body);
-    // expect(response.body, 'Client Checkin successful').to.include('<result code="1">');
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200)
   })
 }
