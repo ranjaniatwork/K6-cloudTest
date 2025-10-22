@@ -271,6 +271,87 @@ export function findBranchByName(node, targetName) {
   return null; // not found in this branch
 }
 
+// Count occurrences of each resource type across the provided data tree
+export function getCountByType(data) {
+  const counts = {};
+
+  function walk(node) {
+    if (!node) return;
+    if (node.r) counts[node.r] = (counts[node.r] || 0) + 1;
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) walk(child);
+    }
+  }
+
+  walk(data);
+  return counts;
+}
+
+// For a given folder id (folder type is 'city'), return counts of types inside that folder and total count
+export function getCountInFolder(data, folderId) {
+  // find the node first
+  const folder = findById(data, folderId);
+  if (!folder) {
+    console.error(`Folder id ${folderId} not found`);
+    return null;
+  }
+
+  // user specified that a folder is represented by r === 'city'
+  if (folder.r !== 'city') {
+    console.error(`Node id ${folderId} is not a folder (expected r==='city', got r==='${folder.r}')`);
+    return null;
+  }
+
+  const counts = {};
+  let total = 0;
+
+  function walk(node) {
+    if (!node) return;
+    if (node.r) {
+      counts[node.r] = (counts[node.r] || 0) + 1;
+      total++;
+    }
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) walk(child);
+    }
+  }
+
+  walk(folder);
+  return { folderId, counts, total };
+}
+
+// Return how many folders deep the node with `id` is. Assumption: folder nodes are those with r==='city'.
+// Depth counts folder nodes along the path from the root to the target (including the target if it is a folder).
+export function getFolderDepth(data, id) {
+  const path = [];
+
+  function findPath(node, target) {
+    if (!node) return false;
+    path.push(node);
+    if (String(node.id) === String(target)) return true;
+    if (Array.isArray(node.n)) {
+      for (const child of node.n) {
+        if (findPath(child, target)) return true;
+      }
+    }
+    path.pop();
+    return false;
+  }
+
+  const found = findPath(data, id);
+  if (!found) {
+    console.error(`Node id ${id} not found`);
+    return null;
+  }
+
+  // count folder nodes (r === 'city') in the path
+  let depth = 0;
+  for (const node of path) {
+    if (node && node.r === 'city') depth++;
+  }
+  return depth;
+}
+
 export var encode = {
 	alphabet: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z','0','1','2','3','4','5','6','7','8','9','+','/'],
 	dec2bin: function (dec) {
