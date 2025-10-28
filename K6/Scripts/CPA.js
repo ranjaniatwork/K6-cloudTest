@@ -32,30 +32,17 @@ envURL =  "perfeng02.pl-stage3.com";
 token =  "QZzHfQbq9FsIm2uZvj169207dapIQDmAAN3lcEpi";
 
 export default function main() {
-    IRS_Checkin_APIGW(envURL, token, '215673' )
-    IRS_Checkin_AgentGW(envURL, token, '215673' )
-    IRS_Checkin_CPAGW(envURL, token, '153504' )
+    CPA_Checkin_APIGW(envURL, token, '215673' )
+    CPA_Checkin_AgentGW(envURL, token, '215673' )
+    CPA_Checkin_CPAGW(envURL, token, '153504' )
 }
 
-export function IRS_Checkin_APIGW( envURL, token, PrinterID ) {
+export function CPA_Checkin_APIGW( envURL, token, PrinterID ) {
     const base = envURL.split(".")[0];  //"perfeng02"
 
   describe(`04_01_CPA_Badge`, () => {
-    response = http.post(`https://${envURL}/api-gateway/printers/${PrinterID}/badge-data'`,
-      {
-        "badgeData": [
-          {
-            "value": "badge1234"
-          }
-        ],
-        "meta": {
-          "printer": {
-            "id": PrinterID,
-            "manufacturerName": "Sharp",
-            "hostAddress": "192.168.3.199"
-          }
-        }
-      },
+    response = http.post(`https://${envURL}/api-gateway/printers/12/badge-data`,
+      '{"badgeData":[{"value":"badge1234"}],"meta":{"printer":{"id":123,"manufacturerName":"Sharp","hostAddress":"192.168.3.199"}}}',
       {
         headers: {
             'Authorization': 'Bearer '+ token,
@@ -69,26 +56,14 @@ export function IRS_Checkin_APIGW( envURL, token, PrinterID ) {
   })
 }
 
-export function IRS_Checkin_AgentGW( envURL, token, PrinterID ) {
+export function CPA_Checkin_AgentGW( envURL, token, PrinterID ) {
     const base = envURL.split(".")[0];  //"perfeng02"
     const env = envURL.split(".")[1];   //"pl-stage3"
 
+  //tenant from the api GW meta endpoint
   describe(`04_02_CPA_Badge`, () => {
     response = http.post(`https://agent-api.app.${env}.com/v1/cpa/login/badge`,
-      {
-        "badgeData": [
-          {
-            "value": "badge1234"
-          }
-        ],
-        "meta": {
-          "printer": {
-            "id": 215673,
-            "manufacturerName": "Sharp",
-            "hostAddress": "192.168.3.199"
-          }
-        }
-      },
+      "{\"badgeData\":[{\"value\":\"badge1234\"}],\"meta\":{\"printer\":{\"id\":123,\"manufacturerName\":\"Sharp\",\"hostAddress\":\"192.168.3.199\"}}}",
       {
         headers: {
             'Authorization': 'Bearer '+ token,
@@ -103,22 +78,13 @@ export function IRS_Checkin_AgentGW( envURL, token, PrinterID ) {
   })
 }
 
-export function IRS_Checkin_CPAGW( envURL, token, PrinterID ) {
+export function CPA_Checkin_CPAGW( envURL, token, PrinterID ) {
     const base = envURL.split(".")[0];  //"perfeng02"
     const env = envURL.split(".")[1];   //"pl-stage3"
 
   describe(`04_03_CPA_Badge`, () => {
     response = http.post(`https://cpa-api.app.${env}.com/authenticate/badge`,
-      {
-        "data": [
-          {
-            "type": "badgeData",
-            "attributes": {
-                "value": "badge1234"
-            }
-          }
-        ]
-      },
+      "{\"data\":[{\"type\":\"badgeData\",\"attributes\":{\"value\":\"badge1234\"}}]}",
       {
         headers: {
             'Content-Type': 'application/json',
