@@ -4,7 +4,7 @@ import { sleep } from 'k6'
 import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
-import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode } from '../../Utility.js'
+import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode, deleteuserid, getNextRoleId, modifyuserfolderid, getTreeUserId, } from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
 import { IRS_Checkin } from './IRScheckin.js'
 import { users } from '../../users.js'
@@ -51,6 +51,11 @@ export const options = {
     'group_duration{group:::01_11_Printerlogic_DeleteServiceClient}': ['p(90) < 3000'],
     'group_duration{group:::01_12_Printerlogic_CreateIPAddress}': ['p(90) < 3000'],
     'group_duration{group:::01_13_Printerlogic_DeleteIPAddress}': ['p(90) < 3000'],
+    'group_duration{group:::01_14_Printerlogic_ClkToolsUsers}': ['p(90) < 3000'],
+    'group_duration{group:::01_15_Printerlogic_AddUsers}': ['p(90) < 3000'],
+    'group_duration{group:::01_16_Printerlogic_AddUsers}': ['p(90) < 3000'],
+    'group_duration{group:::01_17_Printerlogic_ModifyFolderToUser}': ['p(90) < 3000'],
+    'group_duration{group:::01_18_Printerlogic_DeleteUser}': ['p(90) < 3000'],
     'group_duration{group:::03_01_IRSCheckin_Full}': ['p(90) < 3000'],
     'group_duration{group:::03_02_IRSCheckin_Short}': ['p(90) < 3000'],
     'group_duration{group:::03_03_IRSCheckin_List}': ['p(90) < 3000'],
@@ -71,22 +76,28 @@ export function Login(Env, envURL, USERNAME, PASSWORD) {
   } else {
     Data = VALogin(envURL, USERNAME, PASSWORD);
   }
-  const LoginData = Data
-  const headers = LoginData.headers
-  let NodeID = LoginData.NodeID
-  let tree = LoginData.tree
+  const LoginData = Data;
+  const headers = LoginData.headers;
+  let NodeID = LoginData.NodeID;
+  let tree = LoginData.tree;
+  let treeiduser = LoginData.treeiduser;
+  let response = LoginData.response;
 
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
-  }
+    treeiduser: treeiduser,
+    response: response
+  };
 }
 
 export function SassLogin(envURL, USERNAME, PASSWORD) {
   const str = envURL;
   const base = str.split(".")[0];
   const stage = str.split(".")[1];
+  let treeiduser = null;
+  let UserTree, tree, NodeID, response;
 
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://' + base + '.' + stage + '.com/admin/', {
@@ -260,8 +271,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   sleep(1)
 
   describe('01_02_Printerlogic_Login_SASS', () => {
-    response = http.post('https://plat-api.app.' + stage + '.com/v1/login/simple',
-      '{"username":"' + USERNAME + '","password":"' + PASSWORD + '"}',
+    response = http.post('https://plat-api.app.' + stage + '.com/v1/login/simple', '{"username":"' + USERNAME + '","password":"' + PASSWORD + '"}',
       {
         headers: {
           accept: 'application/json, text/plain, */*',
@@ -499,7 +509,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
-    tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+    UserTree = JSON.parse(response.body)
 
     // Grab its id
     NodeID = tree ? tree.id : null;
@@ -584,17 +594,28 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
   })
+
+  tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+  UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
+
   // Automatically added sleep
   sleep(1)
 
+  correlation_vars.treeiduser = treeiduser;
+
   return {
     tree: tree,
+    UserTree: UserTree,
     headers: headers,
     NodeID: NodeID,
+    treeiduser: treeiduser,
+    response: response
   }
 }
 
 export function VALogin(envURL, USERNAME, PASSWORD) {
+  let treeiduser = null;
+  let tree, NodeID, response;
   describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://' + envURL + '/admin/', {
       headers: {
@@ -802,6 +823,8 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+    UserTree = JSON.parse(response.body)
+    UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
 
     // Grab its id
     NodeID = tree ? tree.id : null;
@@ -854,10 +877,15 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
   // Automatically added sleep
   sleep(1)
 
+  correlation_vars.treeiduser = treeiduser;
+
   return {
     tree: tree,
+    UserTree: UserTree,
     headers: headers,
     NodeID: NodeID,
+    treeiduser: treeiduser,
+    response: response
   }
 }
 
@@ -1519,11 +1547,10 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
+    
     // Then run your extraction logic
-
     try {
       // Try to extract using regex for <id>value</id>
       let match = response.body.match(/<id>(\d+)<\/id>/);
@@ -1560,9 +1587,9 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
   ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-    checkResponse(response[1], { expectStatus: 200 });
     expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
   })
 
   return {
@@ -1580,9 +1607,9 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
     ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
   ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-    checkResponse(response[1], { expectStatus: 200 });
     expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
   })
   
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
@@ -1610,12 +1637,265 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
     ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
   ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-    checkResponse(response[1], { expectStatus: 200 });
     expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
+      
     } catch (error) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
+    }
+  });
+}
+
+export function ClkToolsUsers(tree, headers, _NodeID) {
+  let userCount = 0; // Initialize count at function level
+
+  describe('01_14_Printerlogic_ClkToolsUsers', () => {
+    response = http.post(
+      'https://' + envURL + '/admin/query/role.php',
+      {
+        action: 'get_admin_tree_node_options',
+        nodeId: '2',
+        nodeType: 'account',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+      {
+        time_offset: '-5',
+        nodeid: '2',
+        tab: 'Users',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    // Add parsing for user IDs from the response
+    try {
+      // Parse the HTML response to extract user IDs
+      const userTableRegex = /<tr\s+title=""\s+id="user_(\d+)"\s+class="(?:odd|even)">/g;
+      let userIds = [];
+      let match;
+
+      while ((match = userTableRegex.exec(response.body)) !== null) {
+        if (match[1] !== "1") { // Exclude user_1 (devops)
+          userIds.push(match[1]);
+        }
+      }
+
+      if (userIds.length > 0) {
+        console.log("Found user IDs:", userIds);
+        userCount = userIds.length;  // Set the count
+
+        const userIdsQueryString = `1%2C${userIds.join('%2C')}`;
+
+        // Store the formatted string
+        correlation_vars.userIdsQueryString = userIdsQueryString;
+        correlation_vars.availableUserIds = userIds;
+
+        console.log("Created query string:", userIdsQueryString);
+      } else {
+        console.warn("No eligible user IDs found in response");
+      }
+    } catch (error) {
+      console.error("Error parsing management_ts_account.php response:", error);
+    }
+
+    response = http.post('https://' + envURL + '/admin/query/role.php',
+      `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`, // Fixed template literal
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200)
+  })
+
+  return userCount; // Return the count from function level
+}
+
+
+
+//export function Addusers(tree, headers, NodeID, tree_userid, performanceTest) {
+export function Addusers(tree, headers, NodeID, tree_userid) {
+  describe('01_15_Printerlogic_AddUsers', () => {
+    // Generate a random number to append to the username to avoid conflicts
+    const randomNum = Math.floor(Math.random() * 10000);
+
+    const username = `Perftest_${randomNum}`;
+    //const username = `Demo_${randomNum}`;
+    const email = `${username}@vasion.com`;
+
+    response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+      {
+        time_offset: '-5',
+        nodeid: '2',
+        tab: 'Users',
+      },
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    response = http.post('https://' + envURL + '/admin/query/role.php',
+      `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
+      //'action=get_assignments&userIds%5B%5D=1%2C4%2C3',
+      {
+        headers: headers,
+      }
+    )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+
+    response = http.get('https://' + envURL + '/admin/design/adduser.php',
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    response = http.post(
+      'https://' + envURL + '/admin/query/server_write_requests.php',
+      {
+        action: 'users_add',
+        modify_user_id: '0',
+        username: username,
+        email: email,
+        password: 'password1',
+        password2: 'password1',
+        currentPassword: '',
+      },
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    // Log the server response for debugging
+    try {
+      // Extract response code and message
+      const code = findBetween(response.body, 'code="', '"');
+      const desc = findBetween(response.body, '<desc>', '</desc>');
+
+      if (code === '1') {
+        // Success case - use the returned ID
+        correlation_vars.newuserid = desc;
+        console.log("Successfully created user with ID:", desc);
+      } else {
+        // Error case - throw error instead of using default ID
+        throw new Error(`Failed to create new user: ${desc}`);
+      }
+
+      // Log the final newuserid being used
+      console.log("Using newuserid:", correlation_vars.newuserid);
+    } catch (error) {
+      // Handle any parsing errors by throwing
+      console.error("Error processing response:", error);
+      throw new Error("Failed to get new user ID");
+    }
+
+    response = http.post(
+      'https://' + envURL + '/admin/generators/management_ts_account.php',
+      {
+        time_offset: '-5',
+        nodeid: '2',
+        tab: 'Users',
+        defuserid: correlation_vars.newuserid,
+        autosetuserrights: '1',
+      },
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    response = http.post('https://' + envURL + '/admin/query/role.php', `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+  })
+}
+
+export function AddAdminRoleToUser(tree, headers, _nodeID, newuserid, treeiduser) {
+  if (!newuserid) {
+    console.error("AddAdminRole called without valid newuserid");
+    throw new Error("newuserid is required");
+  }
+
+  describe('01_16_Printerlogic_AddAdminRoleToUser', () => {
+    response = http.get('https://' + envURL + '/admin/generators/configure_user_rights_dialog.php?user_id=' + newuserid,
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    response = http.post(
+      'https://' + envURL + '/admin/query/role.php',
+      {
+        action: 'add_assignment',
+        userId: newuserid,
+        treeId: '0',
+        roleId: '0',
+      },
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+    response = http.post('https://' + envURL + '/admin/query/role.php', `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
+      { headers: headers })
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, "response status").to.equal(200);
+
+  })
+}
+
+export function Deleteuser(headers, NodeID, treeiduser) {
+  describe('01_18_Printerlogic_DeleteUser', () => {
+    try {
+      const userIdToDelete = deleteuserid(treeiduser);
+
+      response = http.post(
+        'https://' + envURL + '/admin/query/server_write_requests.php',
+        {
+          action: 'users_remove',
+          //'delete_user_ids[]': '15',
+          'delete_user_ids[]': userIdToDelete
+        },
+        { headers: headers }
+      )
+      checkResponse(response, { expectStatus: 200 });
+      expect(response.status, "response status").to.equal(200);
+
+      response = http.post(
+        'https://' + envURL + '/admin/generators/management_ts_account.php',
+        {
+          time_offset: '-5',
+          nodeid: '2',
+          tab: 'Users',
+        },
+        { headers: headers }
+      )
+      checkResponse(response, { expectStatus: 200 });
+      expect(response.status, "response status").to.equal(200);
+
+      // Update assignments query
+      response = http.post(
+        'https://' + envURL + '/admin/query/role.php',
+        `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
+        { headers: headers }
+      );
+      checkResponse(response, { expectStatus: 200 });
+      expect(response.status, "response status").to.equal(200);
+
+    } catch (error) {
+      console.error('Error in Deleteuser:', error.message);
+      throw error;
     }
   });
 }
@@ -1671,4 +1951,138 @@ export function CreatefolderandIPAddress() {
   let ipResult = CreateIPAddress(tree, headers, NodeID);
   Data = DeleteIPAddress(tree, headers, NodeID, ipResult.ipaddressid);
   Data = DeleteFolder(tree, headers, NodeID);
+}
+
+function initializeUserOperation() {
+  const loginData = Login(Env, envURL, USERNAME, PASSWORD);
+  const { headers, NodeID, tree } = loginData;
+
+  // Initialize correlation_vars if needed
+  correlation_vars = correlation_vars || {};
+
+  // Get available nodes first
+  response = http.post(
+    'https://' + envURL + '/lib/common/browse_complete.php',
+    {
+      autoselectedefault: 'false',
+      child_id: '0',
+      filter_name: 'admin_console_navigation_role_assignment',
+      formatter_name: 'json',
+      open_root: '1',
+      node_id_prefix: 's',
+      use_checkboxes: '0',
+    },
+    { headers: headers }
+  );
+
+  // Use getTreeUserId to get a random valid tree ID
+  const treeiduser = getTreeUserId(response, correlation_vars);
+
+  // Store the treeiduser in correlation_vars
+  correlation_vars.treeiduser = treeiduser;
+
+  // Initialize users list and get count
+  const userCount = ClkToolsUsers(tree, headers, NodeID);
+
+  return {
+    headers,
+    NodeID,
+    tree,
+    treeiduser,
+    userCount
+  };
+}
+
+export function Createusers() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  // Create new user
+  Addusers(tree, headers, NodeID, treeiduser);
+
+  // Add folder permissions and admin roles to the new user
+  //AddFolderToUsers(tree, headers, NodeID, correlation_vars.newuserid, treeiduser);
+  AddAdminRoleToUser(tree, headers, NodeID, correlation_vars.newuserid, treeiduser);
+}
+
+export function Modifyusers() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  // Modify user's folder permissions
+  ModifyFolderToUsers(headers, NodeID, treeiduser, tree);
+}
+
+export function Deleteusers() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  // Find and delete eligible user
+  const userIdToDelete = deleteuserid(treeiduser);
+  Deleteuser(headers, NodeID, treeiduser);
+}
+
+export function cleanupuser() {
+  const { headers, NodeID, tree, treeiduser } = initializeUserOperation();
+
+  describe('01_20_Printerlogic_CleanupPerfTestUsers', () => {
+    // Get the management page to load users
+    let response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+      {
+        time_offset: '-5',
+        nodeid: '2',
+        tab: 'Users',
+      },
+      {
+        headers: headers,
+      }
+    );
+    checkResponse(response, { expectStatus: 200 });
+
+    // Parse the response to find users with Perftest_ prefix
+    try {
+      const userTableRegex = /title=""\s+id="user_(\d+)"\s+class="(?:odd|even).*?id="account_users_table_checkbox_Perftest_(\d+)"/g;
+      let match;
+      let userIdsToDelete = [];
+
+      while ((match = userTableRegex.exec(response.body)) !== null) {
+        const userId = match[1];
+        const perfTestId = match[2];
+
+        userIdsToDelete.push(userId);
+        console.log(`Found Perftest user to delete: Perftest_${perfTestId} (User ID: ${userId})`);
+      }
+
+      // Create the query string by joining userIds with %2C
+      const DeletequeryString = userIdsToDelete.join('%2C');
+      console.log('Created query string:', DeletequeryString);
+
+      // Delete each found user
+      for (const userId of userIdsToDelete) {
+        console.log(`Deleting user with ID: ${userId}`);
+
+        // First, verify the user exists
+        response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+          {
+            time_offset: '-5',
+            nodeid: userId,
+          },
+          {
+            headers: headers,
+          }
+        );
+
+        if (response.status === 200) {
+          // Proceed with deletion
+          response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
+            `action=users_remove&delete_user_ids%5B%5D=${DeletequeryString}`,
+            {
+              headers: headers,
+            }
+          );
+
+          checkResponse(response, { expectStatus: 200 });
+        }
+      }
+    } catch (err) {
+      console.error('Error cleaning up perf test users:', err);
+    }
+  });
 }
