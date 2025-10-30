@@ -6,24 +6,19 @@ import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode, deleteuserid, getNextRoleId, modifyuserfolderid, getTreeUserId, } from '../../Utility.js'
 import { CheckIn } from './ClientCheckin.js'
+import { IRS_Checkin } from './IRScheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
-let response, csrfToken, headers, NodeID, tree, UserTree, treeusernew, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
-let correlation_vars = {
-  newuserid: null,  // Changed from '3' to null
-  treeiduser: null,
-  userIdsQueryString: '',
-  availableUserIds: [],
-  modifiedUserId: null
-};
-const scenarioSelector = 2; //0 - Load test, 1 - Smoke test, 2 - Create data1
-const user = 0  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
+let correlation_vars = {};
+const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
+const user = 5;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
 //  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
 
-envURL = users ? users[user].envUrl : __ENV.ENVURL || "'+ envURL +'";
+envURL = users ? users[user].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[user].env : __ENV.ENV || "SASS";
@@ -61,6 +56,9 @@ export const options = {
     'group_duration{group:::01_16_Printerlogic_AddUsers}': ['p(90) < 3000'],
     'group_duration{group:::01_17_Printerlogic_ModifyFolderToUser}': ['p(90) < 3000'],
     'group_duration{group:::01_18_Printerlogic_DeleteUser}': ['p(90) < 3000'],
+    'group_duration{group:::03_01_IRSCheckin_Full}': ['p(90) < 3000'],
+    'group_duration{group:::03_02_IRSCheckin_Short}': ['p(90) < 3000'],
+    'group_duration{group:::03_03_IRSCheckin_List}': ['p(90) < 3000'],
   },
   noCookiesReset: false,
   scenarios: scenarios[scenarioSelector], //0 - Load test, 1 - Smoke test, 2 - Create data
@@ -509,7 +507,6 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    const responseData = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
     expect(response.status, "response status").to.equal(200)
     tree = JSON.parse(response.body)
     UserTree = JSON.parse(response.body)
@@ -823,8 +820,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     )
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
-    const responseData = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
-    expect(response.status, "response status").to.equal(200)
+
     tree = JSON.parse(response.body)
     tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
     UserTree = JSON.parse(response.body)
@@ -832,8 +828,6 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
 
     // Grab its id
     NodeID = tree ? tree.id : null;
-    // Get treeiduser using the optimized utility function with correlation state
-    //treeiduser = getTreeUserId(UserTree, correlation_vars);
 
     headers = {
       accept: 'application/xml, text/xml, */*; q=0.01',
@@ -904,20 +898,15 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
     _folderName = _folderName + '_' + _nodeID
   }
 
-  describe('01_04_Printerlogic_CreateFolder', () => {
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'account',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+     response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=account", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
 
     response = http.post('https://' + envURL + '/admin/design/addfolder.php?usepos=1',
       null,
@@ -943,7 +932,9 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
     )
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
-
+  })
+    
+  describe('01_04_Printerlogic_CreateFolder', () => {
     response = http.post('https://' + envURL + '/admin/query/treeview_ajax.php',
       {
         is_hidden: '0',
@@ -959,54 +950,19 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
     addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
-        nodeType: 'folder',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: NodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=folder", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1024,20 +980,15 @@ export function CreatePrinter(tree, headers, _nodeID) {
     return
   }
 
-  describe('01_05_Printerlogic_CreatePrinter', () => {
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'folder',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=folder", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
 
     response = http.post('https://' + envURL + '/admin/design/addip.php', null, {
       headers: {
@@ -1060,7 +1011,9 @@ export function CreatePrinter(tree, headers, _nodeID) {
     })
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
+  })
 
+  describe('01_05_Printerlogic_CreatePrinter', () => {
     response = http.post('https://' + envURL + '/admin/query/treeview_ajax.php',
       {
         is_hidden: '0',
@@ -1090,53 +1043,18 @@ export function CreatePrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
     let newPrinter = addObject(tree, _nodeID, { r: "printer", t: "PerformancePrinter_" + _nodeID, "id": NodeID, "oid": 0, "ci": 0 });
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
-        nodeType: 'printer',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: NodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=printer", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1158,50 +1076,18 @@ export function DeletePrinter(tree, headers, _nodeID) {
     _nodeID = printers[num].id
   }
 
-  describe('01_06_Printerlogic_DeletePrinter', () => {
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'printer',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=printer", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
 
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: _nodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
+    describe('01_06_Printerlogic_DeletePrinter', () => {
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'overview_delete',
@@ -1212,53 +1098,18 @@ export function DeletePrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'Delete Printer successful').to.include('<result code="1">');
     let printerRemoved = removeById(tree, _nodeID);
     NodeID = findParentId(tree, _nodeID)
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: NodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + NodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + NodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1280,50 +1131,20 @@ export function DeleteFolder(tree, headers, _nodeID) {
     _nodeID = cities[num].id
   }
 
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+   response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
+
+  sleep(1);
+
   describe('01_07_Printerlogic_DeleteFolder', () => {
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: _nodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'overview_delete',
@@ -1338,48 +1159,14 @@ export function DeleteFolder(tree, headers, _nodeID) {
     removeById(tree, _nodeID);
     NodeID = findParentId(tree, _nodeID, 'city')
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: NodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: NodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + NodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + NodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1395,7 +1182,7 @@ export function ModifyFolder(tree, headers, _nodeID) {
   let node
 
   if (!_nodeID) {
-    console.error('No NodeID provided for ModifyPrinter function')
+    console.error('No NodeID provided for ModifyFolder function')
     return
   }
   let cities = findByType(tree, 'city', 'PerformanceRootTest')
@@ -1407,62 +1194,31 @@ export function ModifyFolder(tree, headers, _nodeID) {
     console.error('Cannot modify root folder')
     return
   }
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
+
+  sleep(1);
+
+  const str = node.t;
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
 
   describe('01_08_Printerlogic_ModifyFolder', () => {
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
-    const str = node.t;
-    const today = new Date();
-    const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
-
-
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'apply_data',
         setfolder: '1',
         nodeid: node.id,
         doGetNode: node.id,
-        city_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
+        city_title: `Perf_${str.split("_")[1]}_Mod_${formattedDate}`,
         node_hidden: ''
       },
       {
@@ -1473,48 +1229,14 @@ export function ModifyFolder(tree, headers, _nodeID) {
     expect(response.body, 'Modify Folder successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1529,7 +1251,7 @@ export function ModifyFolder(tree, headers, _nodeID) {
 export function ModifyPrinter(tree, headers, _nodeID) {
   let node
   if (!_nodeID) {
-    console.error('No NodeID provided for CreatePrinter function')
+    console.error('No NodeID provided for ModifyPrinter function')
     return
   } else if (!validateItem(tree, _nodeID, "printer")) {
     let printers = findByType(tree, 'printer', 'PerformanceRootTest')
@@ -1539,53 +1261,24 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     node = findNode(tree, NodeID, 'printer')
   }
 
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=printer", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
+
+  sleep(1); 
+
+  const str = node.t;
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
+
   describe('01_09_Printerlogic_ModifyPrinter', () => {
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'printer',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
-    const str = node.t;
-    const today = new Date();
-    const formattedDate = today.toLocaleDateString('en-US', { day: 'numeric' });
-
     response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'apply_data',
@@ -1593,7 +1286,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
         nodeid: node.id,
         doGetNode: node.id,
         printer_id: node.oid,
-        str_title: `${str.split("_")[0]}_${str.split("_")[1]}_Modified_${formattedDate}`,
+        str_title:  `Perf_${str.split("_")[1]}_Mod_${formattedDate}`,
         str_id: node.oid,
         str_location: 'Performance Location',
         str_comment: 'Performance Modifiy',
@@ -1610,47 +1303,14 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     expect(response.body, 'Modify Printer successful').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: node.id,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: node.id,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/index.php',
-          'sec-ch-ua': '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=city", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1664,8 +1324,20 @@ export function ModifyPrinter(tree, headers, _nodeID) {
 
 export function CreateServiceClient(tree, headers, _nodeID) {
   let serviceclientid = null;
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=folder", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
+
+  sleep(1);
+
   describe('01_10_Printerlogic_ServiceClient', () => {
-
     response = http.post('https://' + envURL + '/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -1678,53 +1350,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     )
 
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeId: _nodeID,
-      },
-      {
-        headers: {
-          accept: 'text/html, */*; q=0.01',
-          'accept-encoding': 'gzip, deflate, br, zstd',
-          'accept-language': 'en-US,en;q=0.9',
-          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          origin: 'https://' + envURL + '',
-          priority: 'u=1, i',
-          referer: 'https://' + envURL + '/admin/',
-          'sec-ch-ua': '"Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"',
-          'sec-ch-ua-mobile': '?0',
-          'sec-ch-ua-platform': '"Windows"',
-          'sec-fetch-dest': 'empty',
-          'sec-fetch-mode': 'cors',
-          'sec-fetch-site': 'same-origin',
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-        },
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'folder',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.status, "response status").to.equal(200)
     expect(response.body, 'response contains successful').to.include('<result code="1">');
-
 
     response = http.post('https://' + envURL + '/admin/design/add-service-host.php',
       null,
@@ -1813,32 +1439,15 @@ export function CreateServiceClient(tree, headers, _nodeID) {
       throw new Error("serviceclientid is not defined or not found in the response. Aborting further requests.\nResponse: " + response.body);
     }
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: serviceclientid,
-        nodeType: 'service-host',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeId: serviceclientid,
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=folder", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + serviceclientid, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
-
 
   return {
     tree: tree,
@@ -1849,9 +1458,21 @@ export function CreateServiceClient(tree, headers, _nodeID) {
 }
 
 export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=folder", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
+
+  sleep(1);
+
   describe('01_11_Printerlogic_DeleteServiceClient', () => {
-    response = http.post(
-      'https://' + envURL + '/admin/query/server_write_requests.php',
+    response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
       {
         action: 'overview_delete',
         nodeId: serviceclientid,
@@ -1863,56 +1484,14 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'Delete ServiceClient successful').to.include('<result code="1">');
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: _nodeID,
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: _nodeID,
-        nodeType: 'city',
-      },
-      {
-        headers: headers,
-      }
-    )
-
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: _nodeID,
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=folder", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
   })
 
   return {
@@ -1923,10 +1502,21 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
 }
 
 export function CreateIPAddress(tree, headers, _nodeID) {
-
   let ipaddressid = null;
-  describe('01_11_Printerlogic_CreateIPAddress', () => {
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=ipaddressrange", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[1].status, "response status").to.equal(200)
+  })
 
+  sleep(1);
+
+  describe('01_11_Printerlogic_CreateIPAddress', () => {
     response = http.post('https://' + envURL + '/admin/design/addipaddressrange.php',
       null,
       {
@@ -1940,7 +1530,6 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     let firstOctet = Math.floor(Math.random() * (254 - 180 + 1)) + 180;
     let ipStart = `${firstOctet}.0.0.0`;
     let ipEnd = `${firstOctet}.0.0.5`;
-
 
     response = http.post('https://' + envURL + '/admin/query/treeview_ajax.php',
       {
@@ -1958,11 +1547,10 @@ export function CreateIPAddress(tree, headers, _nodeID) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
+    
     // Then run your extraction logic
-
     try {
       // Try to extract using regex for <id>value</id>
       let match = response.body.match(/<id>(\d+)<\/id>/);
@@ -1994,55 +1582,14 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       throw new Error("ipaddressid is not defined or not found in the response. Aborting further requests.\\nResponse: " + response.body);
     }
 
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: ipaddressid,
-        nodeType: 'ipaddressrange',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: ipaddressid,
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-
-    response = http.post('https://' + envURL + '/admin/query/role.php',
-      {
-        action: 'get_admin_tree_node_options',
-        nodeId: ipaddressid,
-        nodeType: 'ipaddressrange',
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
-      {
-        time_offset: '-5',
-        nodeid: ipaddressid,
-      },
-      {
-        headers: headers,
-      }
-    )
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=ipaddressrange", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
   })
 
   return {
@@ -2054,9 +1601,18 @@ export function CreateIPAddress(tree, headers, _nodeID) {
 }
 
 export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
+  describe('01_99_Printerlogic_ClickTreeItem', () => {
+    response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=ipaddressrange", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
+  })
+  
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
-    // Log the value before any request
-
     // Validate the ipaddressid
     if (!ipaddressid) {
       throw new Error('DeleteIPAddress: ipaddressid is missing or invalid!');
@@ -2076,39 +1632,21 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
       checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
       expect(response.body, 'Delete IPAdress successful').to.include('<result code="1">');
 
-      // Fetch admin tree node options
-      response = http.post(`https://${envURL}/admin/query/role.php`,
-        {
-          action: 'get_admin_tree_node_options',
-          nodeId: _nodeID,
-          nodeType: 'city',
-        },
-        {
-          headers: headers,
-        }
-      );
-      checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-      expect(response.body, 'response contains successful').to.include('<result code="1">');
-
-      // Update the management main pane
-      response = http.post(`https://${envURL}/admin/generators/management_mainpane.php`,
-        {
-          time_offset: '-5',
-          nodeId: _nodeID,
-        },
-        {
-          headers: headers,
-        }
-      );
-      checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200)
+      response = http.batch([
+    ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID +"\u0026nodeType=ipaddressrange", { headers: headers }],
+    ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
+      
     } catch (error) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
     }
   });
 }
-
 
 export function ClkToolsUsers(tree, headers, _NodeID) {
   let userCount = 0; // Initialize count at function level
@@ -2125,7 +1663,6 @@ export function ClkToolsUsers(tree, headers, _NodeID) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
@@ -2208,7 +1745,6 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
@@ -2219,14 +1755,12 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
         headers: headers,
       }
     )
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
 
     response = http.get('https://' + envURL + '/admin/design/adduser.php',
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
@@ -2242,15 +1776,10 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
         currentPassword: '',
       },
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
-
     // Log the server response for debugging
-
-
-
     try {
       // Extract response code and message
       const code = findBetween(response.body, 'code="', '"');
@@ -2283,13 +1812,11 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
         autosetuserrights: '1',
       },
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/role.php', `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
@@ -2305,10 +1832,8 @@ export function AddAdminRoleToUser(tree, headers, _nodeID, newuserid, treeiduser
   describe('01_16_Printerlogic_AddAdminRoleToUser', () => {
     response = http.get('https://' + envURL + '/admin/generators/configure_user_rights_dialog.php?user_id=' + newuserid,
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
-
 
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
@@ -2319,13 +1844,11 @@ export function AddAdminRoleToUser(tree, headers, _nodeID, newuserid, treeiduser
         roleId: '0',
       },
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/role.php', `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
       { headers: headers })
-
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200);
 
@@ -2346,7 +1869,6 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         },
         { headers: headers }
       )
-
       checkResponse(response, { expectStatus: 200 });
       expect(response.status, "response status").to.equal(200);
 
@@ -2359,7 +1881,6 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         },
         { headers: headers }
       )
-
       checkResponse(response, { expectStatus: 200 });
       expect(response.status, "response status").to.equal(200);
 
@@ -2369,10 +1890,8 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
         { headers: headers }
       );
-
       checkResponse(response, { expectStatus: 200 });
       expect(response.status, "response status").to.equal(200);
-
 
     } catch (error) {
       console.error('Error in Deleteuser:', error.message);
@@ -2380,8 +1899,6 @@ export function Deleteuser(headers, NodeID, treeiduser) {
     }
   });
 }
-
-
 
 // TestCase Functions
 export function Create() {
@@ -2407,6 +1924,10 @@ export function Modify() {
 
 export function ClientCheckin() {
   CheckIn(envURL, token)
+}
+
+export function IRSCheckin() {
+  IRS_Checkin( envURL, token, type, serviceHostID ) // type: Full, Short, List Service host needs to be pulled before test run
 }
 
 export function CreatefolderandServiceClient() {
@@ -2513,7 +2034,6 @@ export function cleanupuser() {
         headers: headers,
       }
     );
-
     checkResponse(response, { expectStatus: 200 });
 
     // Parse the response to find users with Perftest_ prefix
@@ -2539,8 +2059,7 @@ export function cleanupuser() {
         console.log(`Deleting user with ID: ${userId}`);
 
         // First, verify the user exists
-        response = http.post(
-          'https://' + envURL + '/admin/generators/management_ts_account.php',
+        response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
           {
             time_offset: '-5',
             nodeid: userId,
@@ -2552,8 +2071,7 @@ export function cleanupuser() {
 
         if (response.status === 200) {
           // Proceed with deletion
-          response = http.post(
-            'https://' + envURL + '/admin/query/server_write_requests.php',
+          response = http.post('https://' + envURL + '/admin/query/server_write_requests.php',
             `action=users_remove&delete_user_ids%5B%5D=${DeletequeryString}`,
             {
               headers: headers,
