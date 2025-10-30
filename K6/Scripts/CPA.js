@@ -8,9 +8,9 @@ export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
   // summaryTimeUnit: 's',
    thresholds: {
-    'group_duration{group:::03_01_IRSCheckin_Full}': ['p(90) < 2000'],
-    'group_duration{group:::03_02_IRSCheckin_Short}': ['p(90) < 2000'],
-    'group_duration{group:::03_03_IRSCheckin_List}': ['p(90) < 2000'],
+    'group_duration{group:::04_01_CPA_APIGW}': ['p(90) < 2000'],
+    'group_duration{group:::04_02_CPA_AgentGW}': ['p(90) < 2000'],
+    'group_duration{group:::04_03_CPA_CPAGW}': ['p(90) < 2000'],
     
   },
   // noCookiesReset: false,
@@ -27,9 +27,9 @@ export const options = {
 let response, envURL, token
 
 // envURL = users ? users[0].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
-// token = users ? users[0].token : __ENV.USERNAME || "redacted";
+// token = users ? users[0].tokenCPA : __ENV.TOKENCPA || "redacted";
 envURL =  "perfeng02.pl-stage3.com";
-token =  "QZzHfQbq9FsIm2uZvj169207dapIQDmAAN3lcEpi";
+token =  "redacted";
 
 export default function main() {
     CPA_Checkin_APIGW(envURL, token, '215673' )
@@ -40,7 +40,7 @@ export default function main() {
 export function CPA_Checkin_APIGW( envURL, token, PrinterID ) {
     const base = envURL.split(".")[0];  //"perfeng02"
 
-  describe(`04_01_CPA_Badge`, () => {
+  describe(`04_01_CPA_APIGW`, () => {
     response = http.post(`https://${envURL}/api-gateway/printers/12/badge-data`,
       '{"badgeData":[{"value":"badge1234"}],"meta":{"printer":{"id":123,"manufacturerName":"Sharp","hostAddress":"192.168.3.199"}}}',
       {
@@ -61,7 +61,7 @@ export function CPA_Checkin_AgentGW( envURL, token, PrinterID ) {
     const env = envURL.split(".")[1];   //"pl-stage3"
 
   //tenant from the api GW meta endpoint
-  describe(`04_02_CPA_Badge`, () => {
+  describe(`04_02_CPA_AgentGW`, () => {
     response = http.post(`https://agent-api.app.${env}.com/v1/cpa/login/badge`,
       "{\"badgeData\":[{\"value\":\"badge1234\"}],\"meta\":{\"printer\":{\"id\":123,\"manufacturerName\":\"Sharp\",\"hostAddress\":\"192.168.3.199\"}}}",
       {
@@ -82,7 +82,7 @@ export function CPA_Checkin_CPAGW( envURL, token, PrinterID ) {
     const base = envURL.split(".")[0];  //"perfeng02"
     const env = envURL.split(".")[1];   //"pl-stage3"
 
-  describe(`04_03_CPA_Badge`, () => {
+  describe(`04_03_CPA_CPAGW`, () => {
     response = http.post(`https://cpa-api.app.${env}.com/authenticate/badge`,
       "{\"data\":[{\"type\":\"badgeData\",\"attributes\":{\"value\":\"badge1234\"}}]}",
       {
