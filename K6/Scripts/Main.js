@@ -11,9 +11,16 @@ import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
-let correlation_vars = {};
-const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
-const user = 5;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
+
+let correlation_vars = {
+  newuserid: null,  // Changed from '3' to null
+  treeiduser: null,
+  userIdsQueryString: '',
+  availableUserIds: [],
+  modifiedUserId: null
+};
+const scenarioSelector = 2 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
+const user = 0;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
 //  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
@@ -80,15 +87,11 @@ export function Login(Env, envURL, USERNAME, PASSWORD) {
   const headers = LoginData.headers;
   let NodeID = LoginData.NodeID;
   let tree = LoginData.tree;
-  let treeiduser = LoginData.treeiduser;
-  let response = LoginData.response;
 
   return {
     tree: tree,
     headers: headers,
-    NodeID: NodeID,
-    treeiduser: treeiduser,
-    response: response
+    NodeID: NodeID
   };
 }
 
@@ -96,8 +99,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   const str = envURL;
   const base = str.split(".")[0];
   const stage = str.split(".")[1];
-  let treeiduser = null;
-  let UserTree, tree, NodeID, response;
+  let UserTree
 
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://' + base + '.' + stage + '.com/admin/', {
@@ -508,12 +510,9 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     )
     checkResponse(response, { expectStatus: 200 });
     expect(response.status, "response status").to.equal(200)
+    
     tree = JSON.parse(response.body)
-    UserTree = JSON.parse(response.body)
-
-    // Grab its id
-    NodeID = tree ? tree.id : null;
-
+    
     response = http.post('https://' + base + '.' + stage + '.com/admin/query/role.php',
       {
         action: 'get_admin_tree_node_options',
@@ -596,20 +595,19 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   })
 
   tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
-  UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
+  UserTree = findBranchByName(tree.n[0], 'PerformanceTest_')
+
+  // Grab its id
+  NodeID = tree ? tree.id : null;
 
   // Automatically added sleep
   sleep(1)
-
-  correlation_vars.treeiduser = treeiduser;
 
   return {
     tree: tree,
     UserTree: UserTree,
     headers: headers,
-    NodeID: NodeID,
-    treeiduser: treeiduser,
-    response: response
+    NodeID: NodeID
   }
 }
 
@@ -822,13 +820,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
 
     tree = JSON.parse(response.body)
-    tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
-    UserTree = JSON.parse(response.body)
-    UserTree = findBranchByName(UserTree.n[0], 'PerformanceTest_')
-
-    // Grab its id
-    NodeID = tree ? tree.id : null;
-
+    
     headers = {
       accept: 'application/xml, text/xml, */*; q=0.01',
       'accept-encoding': 'gzip, deflate, br, zstd',
@@ -877,15 +869,17 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
   // Automatically added sleep
   sleep(1)
 
-  correlation_vars.treeiduser = treeiduser;
+  tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
+  UserTree = findBranchByName(tree.n[0], 'PerformanceTest_')
+
+  // Grab its id
+  NodeID = tree ? tree.id : null;
 
   return {
     tree: tree,
     UserTree: UserTree,
     headers: headers,
-    NodeID: NodeID,
-    treeiduser: treeiduser,
-    response: response
+    NodeID: NodeID
   }
 }
 
