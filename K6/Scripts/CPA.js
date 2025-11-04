@@ -26,10 +26,8 @@ export const options = {
 
 let response, envURL, token
 
-// envURL = users ? users[0].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
-// token = users ? users[0].tokenCPA : __ENV.TOKENCPA || "redacted";
-envURL =  "perfeng02.pl-stage3.com";
-token =  "redacted";
+envURL = users ? users[0].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
+token = users ? users[0].tokenCPA : __ENV.TOKENCPA || "redacted";
 
 export default function main() {
     CPA_Checkin_APIGW(envURL, token, '215673' )
