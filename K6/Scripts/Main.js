@@ -19,7 +19,7 @@ let correlation_vars = {
   availableUserIds: [],
   modifiedUserId: null
 };
-const scenarioSelector = 2 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
+const scenarioSelector = 3 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
 const user = 0;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
 //  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure
 
@@ -66,6 +66,13 @@ export const options = {
     'group_duration{group:::03_01_IRSCheckin_Full}': ['p(90) < 3000'],
     'group_duration{group:::03_02_IRSCheckin_Short}': ['p(90) < 3000'],
     'group_duration{group:::03_03_IRSCheckin_List}': ['p(90) < 3000'],
+    'group_duration{group:::04_01_Reports_AdminAuditClick}': ['p(90) < 3000'],
+    'group_duration{group:::04_02_Reports_AdminAuditSearch}': ['p(90) < 3000'],
+    'group_duration{group:::04_03_Reports_ListWorkStationClick}': ['p(90) < 3000'],
+    'group_duration{group:::04_04_Reports_ListWorkStationSearch}': ['p(90) < 3000'],
+    'group_duration{group:::04_05_Reports_PrinterStatusAll}': ['p(90) < 3000'],
+    'group_duration{group:::04_06_Reports_PrintJobClick}': ['p(90) < 3000'],
+    'group_duration{group:::04_07_Reports_PrintJobRunReport}': ['p(90) < 3000'],
   },
   noCookiesReset: false,
   scenarios: scenarios[scenarioSelector], //0 - Load test, 1 - Smoke test, 2 - Create data
@@ -1894,6 +1901,231 @@ export function Deleteuser(headers, NodeID, treeiduser) {
   });
 }
 
+//Report Functions
+export function ReportAdminAudit(headers){
+  describe('04_01_Reports_AdminAuditClick', () => {
+    response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+      "time_offset=-6&nodeid=2&tab=Administrative+Audit+Records",
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+  })
+  
+  sleep (1);
+
+  describe('04_02_Reports_AdminAuditSearch', () => {
+    response = http.post('https://' + envURL + '/admin/query/audit_auditrecords.php',
+      "page=1&pagecount=-1&start_date=2025%2F11%2F12&stop_date=2025%2F11%2F12&start_time=12%3A00+AM&stop_time=11%3A59+PM&time_offset=-6&object_name=&username=&order=printed_asc",
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200, mustInclude: 'report-results default-table' });
+  expect(response.body, 'response contains report').to.include('report-results default-table');
+  })
+  
+  sleep (1);
+
+}
+
+export function ReportListWorkStation(headers){
+  describe('04_03_Reports_ListWorkStationClick', () => {
+    response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+    {
+      time_offset: '-6',
+      nodeid: '2',
+      tab: 'Workstations',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+  })
+  
+  sleep (1);
+
+  describe('04_04_Reports_ListWorkStationSearch', () => {
+     response = http.post('https://' + envURL + '/admin/query/list_view_data_workstation_ajax.php',
+    {
+      user: '',
+      workstation_shortname: '',
+      workstation_longname: '',
+      workstation_os: '',
+      workstation_ipv4: '',
+      workstation_checkin_time_initial_from: '+12:00+AM+-6',
+      workstation_checkin_time_initial_to: '+11:59+PM+-6',
+      workstation_checkin_time_latest_from: '+12:00+AM+-6',
+      workstation_checkin_time_latest_to: '+11:59+PM+-6',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+
+  response = http.post('https://' + envURL + '/admin/query/list_view_data_workstation.php',
+    {
+      workstation_user: '',
+      workstation_shortname: '',
+      workstation_longname: '',
+      workstation_os: '',
+      workstation_ipv4: '',
+      page: '1',
+      workstation_pagination_limit: '50000',
+      workstation_client_version: '',
+      workstation_checkin_time_initial_from: '+12:00+AM+-6',
+      workstation_checkin_time_initial_to: '+11:59+PM+-6',
+      workstation_checkin_time_latest_from: '+12:00+AM+-6',
+      workstation_checkin_time_latest_to: '+11:59+PM+-6',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200, mustInclude: 'result":"1"' });
+  expect(response.body, 'response contains successful').to.include('result":"1"');
+  })
+  
+  sleep (1);
+
+}
+
+export function ReportPrinterStatusAll(headers){
+  describe('04_05_Reports_PrinterStatusAll', () => {
+    response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+    {
+      time_offset: '-6',
+      nodeid: '2',
+      tab: 'All+Printers',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+
+  response = http.post('https://' + envURL + '/admin/query/list_view_data.php',
+    {
+      names:
+        'printerName,serialNumber,path,location,comment,webInterface,statusLastAttempted,statusLastUpdated,icmpPingStatus,snmpConsoleMessage,snmpOperationalState,snmpCurrentStatus,snmpErrorCondition,snmpModel,snmpHasColor,snmpHasDuplex,snmpUptime,snmpHostname,snmpIpAddress,snmpMacAddress,snmpLifetimePageCount',
+      time_offset: '-6',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200, mustInclude: 'PerformancePrinter' });
+  expect(response.body, 'response contains report').to.include('PerformancePrinter');
+  })
+  
+  sleep (1);
+}
+
+export function ReportPrintJobRecords(headers){
+  describe('04_06_Reports_PrintJobClick', () => {
+    response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
+    {
+      time_offset: '-6',
+      nodeid: '2',
+      tab: 'Overview',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+
+  response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
+    {
+      time_offset: '-6',
+      nodeid: '2',
+      tab: 'Print+Job+Records',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+
+   response = http.batch([
+    ['POST', 'https://' + envURL + '/lib/common/browse_complete.php', "autoselectdefault=false&child_id=0&filter_name=admin_console_folder&formatter_name=json&open_root=1&node_id_prefix=b&use_checkboxes=0", { headers: headers }],
+    ['GET', 'https://' + envURL + '/admin/reports/schedule', , { headers: headers }],
+    ['GET', 'https://' + envURL + '/admin/settings/validate-smtp', , { headers: headers }],
+  ]);
+    checkResponse(response[0], { expectStatus: 200, mustInclude: 'PerformanceRootTest' });
+    checkResponse(response[1], { expectStatus: 200 });
+    checkResponse(response[2], { expectStatus: 200, mustInclude: '"is_valid":true' });
+    expect(response[0].body, 'response contains successful').to.include('PerformanceRootTest');
+    expect(response[1].status, "response status").to.equal(200)
+    expect(response[2].body, 'response contains isValid').to.include('"is_valid":true');
+  })
+  
+  sleep (1);
+
+  describe('04_07_Reports_PrintJobRunReport', () => {
+    response = http.post('https://' + envURL + '/admin/query/async_database_query.php',
+      "action=get_print_stats_rows_time_estimates&start_date=2025%2F11%2F12&start_time=12%3A00+AM&stop_date=2025%2F11%2F12&stop_time=11%3A59+PM&time_offset=-21600&name=Overview+-+All",
+    {
+      headers: headers,
+    }
+    )
+    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
+    expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+    response = http.post('https://' + envURL + '/admin/query/reports.php',
+      "action=start_database_query&export=0&report_type=Overview+-+All&sort_by=&sort_order=0&page=1&start_date=2025%2F11%2F12&stop_date=2025%2F11%2F12&start_time=12%3A00+AM&stop_time=11%3A59+PM&time_offset=-21600&order=&user_name=&job_title=&computer_name=&manager_name=&department_name=&printer_name=&printer_type=printer_type_all&job_type=job_type_all&user_name_wildcard=*&company_name_wildcard=*&job_title_wildcard=*&manager_name_wildcard=*&department_name_wildcard=*&printer_name_wildcard=*&folder_path=My+Company&show_tcpip_printers=1&show_usb_printers=1&show_folder_accumulate=0",
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
+  expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+  let ids = findBetween(response.body, '<id>', '</id>', true)
+  let result = ''
+  for(let i = 0; i<ids.length;i++){
+    result += ids[i];
+    if (i < ids.length -1){
+      result += ','
+    }
+  }
+
+  response = http.post('https://' + envURL + '/admin/query/async_database_query.php',
+    `action=is_any_running&ids%5B%5D=${encodeURIComponent(result)}`,
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
+  expect(response.body, 'response contains successful').to.include('<result code="1">');
+
+  response = http.post('https://' + envURL + '/admin/query/async_database_query.php',
+    {
+      action: 'record_query_time',
+      name: 'Overview+-+All',
+      milliseconds: '2966',
+      rows: '0',
+    },
+    {
+      headers: headers,
+    }
+  )
+  checkResponse(response, { expectStatus: 200 });
+  expect(response.status, "response status").to.equal(200);
+  })
+  
+  sleep (1);
+}
+
 // TestCase Functions
 export function Create() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
@@ -2079,4 +2311,13 @@ export function cleanupuser() {
       console.error('Error cleaning up perf test users:', err);
     }
   });
+}
+
+export function Reports() {
+  Data = Login(Env, envURL, USERNAME, PASSWORD);
+
+  // ReportAdminAudit(Data.headers);
+  // ReportListWorkStation(Data.headers);
+  // ReportPrinterStatusAll(Data.headers);
+  ReportPrintJobRecords(Data.headers);
 }
