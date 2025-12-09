@@ -86,6 +86,16 @@ jobs:
             3) echo "scenario_name=Debug" >> $GITHUB_OUTPUT ;;
           esac
 
+          # Create date-based results folder path
+          DATE_FOLDER=$(date +'%Y-%m-%d_%H-%M-%S')
+          echo "date_folder=$DATE_FOLDER" >> $GITHUB_OUTPUT
+          echo "results_path=K6/Results/$DATE_FOLDER" >> $GITHUB_OUTPUT
+
+      - name: Create results directory
+        run: |
+          mkdir -p K6/Results/${{ steps.extract.outputs.date_folder }}
+          echo "Created results directory: K6/Results/${{ steps.extract.outputs.date_folder }}"
+
       - name: Set environment variables
         run: |
           # Use custom values if provided, otherwise use defaults
@@ -115,7 +125,7 @@ jobs:
           fi
 
       - name: Modify Main.js with selected values
-        working-directory: Mercury/K6/Scripts
+        working-directory: K6/Scripts
         run: |
           # Update scenarioSelector value in Main.js
           sed -i "s/const scenarioSelector = [0-9]/const scenarioSelector = ${{ steps.extract.outputs.scenario_index }}/" Main.js
@@ -129,15 +139,15 @@ jobs:
 
       - name: Run K6 test (Local)
         if: startsWith(github.event.inputs.executionMode, 'local')
-        working-directory: Mercury/K6/Scripts
+        working-directory: K6/Scripts
         run: |
           k6 run Main.js \
-            --out json=test-results.json \
-            --summary-export=summary.json
+            --out json=../Results/${{ steps.extract.outputs.date_folder }}/test-results.json \
+            --summary-export=../Results/${{ steps.extract.outputs.date_folder }}/summary.json
 
       - name: Run K6 test (Cloud)
         if: startsWith(github.event.inputs.executionMode, 'cloud')
-        working-directory: Mercury/K6/Scripts
+        working-directory: K6/Scripts
         run: |
           k6 cloud Main.js
 
@@ -145,10 +155,10 @@ jobs:
         if: always() && startsWith(github.event.inputs.executionMode, 'local')
         uses: actions/upload-artifact@v4
         with:
-          name: k6-results-${{ steps.extract.outputs.scenario_name }}-${{ github.run_number }}
+          name: k6-results-${{ steps.extract.outputs.scenario_name }}-${{ steps.extract.outputs.date_folder }}
           path: |
-            Mercury/K6/Scripts/test-results.json
-            Mercury/K6/Scripts/summary.json
+            ${{ steps.extract.outputs.results_path }}/test-results.json
+            ${{ steps.extract.outputs.results_path }}/summary.json
 
       - name: Display summary
         if: always()
@@ -157,14 +167,15 @@ jobs:
           echo "- **Execution Mode**: ${{ github.event.inputs.executionMode }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Scenario**: ${{ github.event.inputs.scenarioSelector }}" >> $GITHUB_STEP_SUMMARY
           echo "- **User**: ${{ github.event.inputs.user }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Results Folder**: ${{ steps.extract.outputs.date_folder }}" >> $GITHUB_STEP_SUMMARY
 
           if [[ "${{ github.event.inputs.executionMode }}" == "cloud"* ]]; then
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "### Cloud Execution" >> $GITHUB_STEP_SUMMARY
             echo "Test results are available in the K6 Cloud dashboard." >> $GITHUB_STEP_SUMMARY
             echo "Visit: https://app.k6.io/runs" >> $GITHUB_STEP_SUMMARY
-          elif [ -f Mercury/K6/Scripts/summary.json ]; then
+          elif [ -f ${{ steps.extract.outputs.results_path }}/summary.json ]; then
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "### Summary Statistics" >> $GITHUB_STEP_SUMMARY
-            cat Mercury/K6/Scripts/summary.json >> $GITHUB_STEP_SUMMARY
+            cat ${{ steps.extract.outputs.results_path }}/summary.json >> $GITHUB_STEP_SUMMARY
           fi

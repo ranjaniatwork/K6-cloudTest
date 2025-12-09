@@ -115,12 +115,15 @@ gh workflow run k6-load-test.yml \
 ### Test Results
 
 #### Local Execution (`k6 run`)
-- Test results are automatically uploaded as artifacts
+- Test results are automatically saved to `K6/Results/<date-time>/`
+  - Date format: `YYYY-MM-DD_HH-MM-SS` (e.g., `2025-12-09_14-30-45`)
 - Results include:
-  - `test-results.json` - Detailed test metrics
+  - `test-results.json` - Detailed test metrics in JSON format
   - `summary.json` - Summary statistics
-- Artifacts are named with the scenario and run number for easy identification
+- Results are automatically uploaded as GitHub Actions artifacts
+- Artifacts are named: `k6-results-<ScenarioName>-<date-time>`
 - Summary statistics displayed in the GitHub Actions summary
+- The `Results/` folder is ignored by git (see `.gitignore`)
 
 #### Cloud Execution (`k6 cloud`)
 - Tests run on K6 Cloud infrastructure
@@ -173,13 +176,19 @@ gh workflow run k6-load-test.yml \
 ## File Structure
 
 ```
-Mercury/K6/
-├── Scripts/
-│   └── Main.js              # Main K6 test script
-├── .github/
-│   └── workflows/
-│       └── k6-load-test.yml # GitHub Actions workflow
-└── GITHUB_ACTIONS_SETUP.md  # This file
+Mercury/  (Repository Root)
+├── K6/
+│   ├── Scripts/
+│   │   └── Main.js                     # Main K6 test script
+│   ├── Results/                        # Test results (git-ignored)
+│   │   └── YYYY-MM-DD_HH-MM-SS/       # Date-stamped test run
+│   │       ├── test-results.json       # Detailed metrics
+│   │       └── summary.json            # Summary statistics
+│   ├── .gitignore                      # Ignores Results folder
+│   └── GITHUB_ACTIONS_SETUP.md         # This file
+└── .github/
+    └── workflows/
+        └── k6-load-test.yml            # GitHub Actions workflow
 ```
 
 ## Additional Resources
