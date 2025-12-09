@@ -98,10 +98,15 @@ Choose how to execute the test:
 
 #### Scenario Selector
 Choose the test scenario to run:
-- `0 - Load Test` - Full load testing scenario
-- `1 - Smoke Test` - Quick smoke test
-- `2 - Create Data` - Data creation scenario
-- `3 - Debug` - Debug mode (default)
+
+| Option | Description | Details |
+|--------|-------------|---------|
+| `0 - Load Test` | Full load testing | 60min ramping test with Create, Modify, Delete, ClientCheckin scenarios |
+| `1 - Smoke Test` | Quick validation | 5 iterations each of Create, Modify, Delete, ClientCheckin |
+| `2 - Create Data` | Data generation | 1000 iterations of Create scenario (for test data setup) |
+| `3 - Debug` | Debug mode | 5 iterations of Create and Modify (default) |
+
+**How it works**: The selected index (0-3) is written to `scenarioSelector` in Main.js, which loads the corresponding scenario configuration from `TestScenarios.js`.
 
 #### User Configuration
 Select the user profile to use:
