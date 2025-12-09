@@ -93,13 +93,34 @@ Ensure all imported files exist:
 ```
 ReferenceError: USERNAME is not defined
 ```
+or
+```
+Error: Environment not found
+```
 
 **Solution:**
-Check GitHub Secrets are configured:
-- `K6_USER_PASSWORD`
-- `K6_TOKEN`
-- `K6_TREESIZE`
-- `K6_ENV`
+The workflow uses GitHub Environment secrets. Each user selection requires a corresponding GitHub Environment.
+
+**Check:**
+1. Go to **Settings** → **Environments** in your repository
+2. Verify an environment exists with the exact name you selected (e.g., `0 - perfeng02 stage3`)
+3. Click on the environment and verify all required secrets are configured:
+   - `ENVURL`
+   - `USERNAME`
+   - `PASSWORD`
+   - `ENV`
+   - `TOKEN` (if applicable)
+   - `TOKENCPA` (if applicable)
+   - `TREESIZE` (if applicable)
+4. Ensure secret names match exactly (case-sensitive)
+5. Check the workflow logs for "Loading configuration from GitHub Environment"
+
+**Creating a Missing Environment:**
+```
+1. Settings → Environments → New environment
+2. Name it exactly as shown in the dropdown (e.g., "0 - perfeng02 stage3")
+3. Add all required secrets with values from your configuration
+```
 
 ### Results Directory Issues
 
