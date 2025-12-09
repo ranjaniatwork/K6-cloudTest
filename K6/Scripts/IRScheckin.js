@@ -26,8 +26,8 @@ export const options = {
 
 let response, envURL, token
 
-envURL = users ? users[0].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
-token = users ? users[0].token : __ENV.USERNAME || "redacted";
+envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng02.pl-stage3.com";
+token = users ? users[0].token : __ENV.TOKEN || "redacted";
 
 export default function main() {
     IRS_Checkin(envURL, token, 'List', '' )

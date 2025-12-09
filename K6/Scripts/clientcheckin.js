@@ -23,8 +23,8 @@ export const options = {
 
 let response, envURL, token
 
-envURL = users ? users[1].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
-token = users ? users[1].token : __ENV.USERNAME || "redacted";
+envURL = users ? users[1].envUrl : __ENV.ENVURL || "perfeng02.pl-stage3.com";
+token = users ? users[1].token : __ENV.TOKEN || "redacted";
 
 export default function main() {
     CheckIn(envURL, token);
