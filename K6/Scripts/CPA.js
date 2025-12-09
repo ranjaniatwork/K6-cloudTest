@@ -40,7 +40,7 @@ let userID = '12345678901'
 let pin = '12345678901'
 let badgeId = '12345678901'
 
-envURL = users ? users[0].envUrl : __ENV.ENVIRONMENT || "perfeng02.pl-stage3.com";
+envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng02.pl-stage3.com";
 token = users ? users[0].tokenCPA : __ENV.TOKENCPA || "redacted";
 
 export default function main() {
