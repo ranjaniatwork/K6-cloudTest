@@ -95,6 +95,9 @@ jobs:
         run: |
           mkdir -p K6/Results/${{ steps.extract.outputs.date_folder }}
           echo "Created results directory: K6/Results/${{ steps.extract.outputs.date_folder }}"
+          ls -la K6/Results/
+          echo "Current directory: $(pwd)"
+          echo "Results full path: $(pwd)/K6/Results/${{ steps.extract.outputs.date_folder }}"
 
       - name: Set environment variables
         run: |
@@ -124,6 +127,21 @@ jobs:
             echo "K6_CLOUD_TOKEN=${{ secrets.K6_CLOUD_TOKEN }}" >> $GITHUB_ENV
           fi
 
+      - name: Verify script dependencies
+        working-directory: K6/Scripts
+        run: |
+          echo "Checking for required files..."
+          echo "Main.js exists: $(test -f Main.js && echo 'YES' || echo 'NO')"
+          echo "Utility.js exists: $(test -f ../../Utility.js && echo 'YES' || echo 'NO')"
+          echo "users.js exists: $(test -f ../../users.js && echo 'YES' || echo 'NO')"
+          echo "ClientCheckin.js exists: $(test -f ./ClientCheckin.js && echo 'YES' || echo 'NO')"
+          echo "IRScheckin.js exists: $(test -f ./IRScheckin.js && echo 'YES' || echo 'NO')"
+          echo "TestScenarios.js exists: $(test -f ../Tests/TestScenarios.js && echo 'YES' || echo 'NO')"
+
+          echo ""
+          echo "Directory structure:"
+          ls -la
+
       - name: Modify Main.js with selected values
         working-directory: K6/Scripts
         run: |
@@ -139,11 +157,42 @@ jobs:
 
       - name: Run K6 test (Local)
         if: startsWith(github.event.inputs.executionMode, 'local')
-        working-directory: K6/Scripts
         run: |
+          echo "Current directory: $(pwd)"
+          echo "Checking Results directory..."
+          ls -la K6/Results/${{ steps.extract.outputs.date_folder }}/
+
+          echo ""
+          echo "Environment variables for k6:"
+          echo "ENVURL: ${ENVURL:-not set}"
+          echo "USERNAME: ${USERNAME:-not set}"
+          echo "ENV: ${ENV:-not set}"
+          echo "TOKEN: ${TOKEN:+***set***}"
+          echo "TREESIZE: ${TREESIZE:-not set}"
+
+          echo ""
+          echo "Running k6 test..."
+          cd K6/Scripts
+
+          # Run k6 with verbose output to see any errors
           k6 run Main.js \
             --out json=../Results/${{ steps.extract.outputs.date_folder }}/test-results.json \
-            --summary-export=../Results/${{ steps.extract.outputs.date_folder }}/summary.json
+            --summary-export=../Results/${{ steps.extract.outputs.date_folder }}/summary.json \
+            --verbose || {
+              EXIT_CODE=$?
+              echo ""
+              echo "=========================================="
+              echo "K6 test failed with exit code $EXIT_CODE"
+              echo "=========================================="
+              echo "Checking if results were partially written..."
+              ls -la ../Results/${{ steps.extract.outputs.date_folder }}/ || echo "Results directory not accessible"
+              exit $EXIT_CODE
+            }
+
+          echo ""
+          echo "Test completed successfully!"
+          echo "Checking results..."
+          ls -la ../Results/${{ steps.extract.outputs.date_folder }}/
 
       - name: Run K6 test (Cloud)
         if: startsWith(github.event.inputs.executionMode, 'cloud')
