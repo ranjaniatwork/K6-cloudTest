@@ -145,12 +145,17 @@ jobs:
       - name: Modify Main.js with selected values
         working-directory: K6/Scripts
         run: |
+          # Fix case-sensitive import issues for Linux
+          sed -i "s|'./ClientCheckin.js'|'./clientcheckin.js'|g" Main.js
+          sed -i 's|"./ClientCheckin.js"|"./clientcheckin.js"|g' Main.js
+
           # Update scenarioSelector value in Main.js
           sed -i "s/const scenarioSelector = [0-9]/const scenarioSelector = ${{ steps.extract.outputs.scenario_index }}/" Main.js
 
           # Update user value in Main.js
           sed -i "s/const user = [0-9]/const user = ${{ steps.extract.outputs.user_index }}/" Main.js
 
+          echo "Fixed import case sensitivity"
           echo "Updated Main.js with:"
           echo "  scenarioSelector = ${{ steps.extract.outputs.scenario_index }}"
           echo "  user = ${{ steps.extract.outputs.user_index }}"
