@@ -98,10 +98,15 @@ Choose how to execute the test:
 
 #### Scenario Selector
 Choose the test scenario to run:
-- `0 - Load Test` - Full load testing scenario
-- `1 - Smoke Test` - Quick smoke test
-- `2 - Create Data` - Data creation scenario
-- `3 - Debug` - Debug mode (default)
+
+| Option | Description | Details |
+|--------|-------------|---------|
+| `0 - Load Test` | Full load testing | 60min ramping test with Create, Modify, Delete, ClientCheckin scenarios |
+| `1 - Smoke Test` | Quick validation | 5 iterations each of Create, Modify, Delete, ClientCheckin |
+| `2 - Create Data` | Data generation | 1000 iterations of Create scenario (for test data setup) |
+| `3 - Debug` | Debug mode | 5 iterations of Create and Modify (default) |
+
+**How it works**: The selected index (0-3) is written to `scenarioSelector` in Main.js, which loads the corresponding scenario configuration from `TestScenarios.js`.
 
 #### User Configuration
 Select the user profile to use:
@@ -159,6 +164,8 @@ gh workflow run k6-load-test.yml \
 ### Automatic Configuration
 - The workflow automatically modifies `Main.js` with your selected `scenarioSelector` and `user` values
 - No need to commit changes - modifications happen during workflow execution
+- Creates a stub `users.js` file to satisfy the import in Main.js
+- Main.js automatically falls back to environment variables when users array is null
 
 ### Test Results
 
@@ -251,13 +258,21 @@ gh workflow run k6-load-test.yml \
 Mercury/  (Repository Root)
 ├── K6/
 │   ├── Scripts/
-│   │   └── Main.js                     # Main K6 test script
+│   │   ├── Main.js                     # Main K6 test script
+│   │   ├── ClientCheckin.js            # Client check-in tests
+│   │   └── IRScheckin.js               # IRS check-in tests
 │   ├── Results/                        # Test results (git-ignored)
 │   │   └── YYYY-MM-DD_HH-MM-SS/       # Date-stamped test run
 │   │       ├── test-results.json       # Detailed metrics
 │   │       └── summary.json            # Summary statistics
 │   ├── .gitignore                      # Ignores Results folder
-│   └── GITHUB_ACTIONS_SETUP.md         # This file
+│   ├── README.md                       # Quick reference
+│   ├── GITHUB_ACTIONS_SETUP.md         # This file
+│   ├── ENVIRONMENT_SETUP_GUIDE.md      # Environment setup guide
+│   └── TROUBLESHOOTING.md              # Troubleshooting guide
+├── users.js                            # Local dev only (git-ignored)
+│                                       # Stub created by workflow in GHA
+├── .gitignore                          # Ignores users.js and credentials
 └── .github/
     └── workflows/
         └── k6-load-test.yml            # GitHub Actions workflow
