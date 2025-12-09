@@ -57,6 +57,7 @@ on:
 jobs:
   k6-test:
     runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.user }}
 
     steps:
       - name: Checkout code
@@ -101,31 +102,42 @@ jobs:
 
       - name: Set environment variables
         run: |
-          # Use custom values if provided, otherwise use defaults
+          echo "Loading configuration from GitHub Environment: ${{ github.event.inputs.user }}"
+
+          # Use custom values if provided, otherwise use GitHub Environment secrets
           if [ -n "${{ github.event.inputs.customEnvUrl }}" ]; then
             echo "ENVURL=${{ github.event.inputs.customEnvUrl }}" >> $GITHUB_ENV
+          else
+            echo "ENVURL=${{ secrets.ENVURL }}" >> $GITHUB_ENV
           fi
 
           if [ -n "${{ github.event.inputs.customUsername }}" ]; then
             echo "USERNAME=${{ github.event.inputs.customUsername }}" >> $GITHUB_ENV
+          else
+            echo "USERNAME=${{ secrets.USERNAME }}" >> $GITHUB_ENV
           fi
 
           if [ -n "${{ github.event.inputs.customPassword }}" ]; then
             echo "PASSWORD=${{ github.event.inputs.customPassword }}" >> $GITHUB_ENV
           else
-            # Use GitHub secret for password
-            echo "PASSWORD=${{ secrets.K6_USER_PASSWORD }}" >> $GITHUB_ENV
+            echo "PASSWORD=${{ secrets.PASSWORD }}" >> $GITHUB_ENV
           fi
 
-          # Set other environment variables from secrets
-          echo "TOKEN=${{ secrets.K6_TOKEN }}" >> $GITHUB_ENV
-          echo "TREESIZE=${{ secrets.K6_TREESIZE }}" >> $GITHUB_ENV
-          echo "ENV=${{ secrets.K6_ENV }}" >> $GITHUB_ENV
+          # Set other environment variables from GitHub Environment secrets
+          echo "TOKEN=${{ secrets.TOKEN }}" >> $GITHUB_ENV
+          echo "TOKENCPA=${{ secrets.TOKENCPA }}" >> $GITHUB_ENV
+          echo "TREESIZE=${{ secrets.TREESIZE }}" >> $GITHUB_ENV
+          echo "ENV=${{ secrets.ENV }}" >> $GITHUB_ENV
 
           # Set K6 Cloud token if using cloud mode
           if [[ "${{ github.event.inputs.executionMode }}" == "cloud"* ]]; then
             echo "K6_CLOUD_TOKEN=${{ secrets.K6_CLOUD_TOKEN }}" >> $GITHUB_ENV
           fi
+
+          # Log which environment is being used (without exposing sensitive values)
+          echo "Using GitHub Environment: ${{ github.event.inputs.user }}"
+          echo "Environment URL: ${ENVURL}"
+          echo "Environment Type: ${ENV}"
 
       - name: Verify script dependencies
         working-directory: K6/Scripts

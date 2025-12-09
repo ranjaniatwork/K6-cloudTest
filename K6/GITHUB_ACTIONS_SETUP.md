@@ -4,28 +4,76 @@
 
 This repository includes a GitHub Actions workflow that allows you to run K6 load tests with configurable inputs for scenario selection and user credentials.
 
-## Required GitHub Secrets
+## GitHub Environment Configuration
 
-Before running the workflow, you need to configure the following secrets in your GitHub repository:
+The workflow uses **GitHub Environments** to securely store user-specific configurations. Each user selection corresponds to a GitHub Environment with the same name.
 
-### How to Add Secrets
+**📋 Quick Start**: See [ENVIRONMENT_SETUP_GUIDE.md](./ENVIRONMENT_SETUP_GUIDE.md) for step-by-step setup instructions with all values.
+
+### Setting Up GitHub Environments
 
 1. Navigate to your repository on GitHub
-2. Go to **Settings** → **Secrets and variables** → **Actions**
-3. Click **New repository secret**
-4. Add each of the following secrets:
+2. Go to **Settings** → **Environments**
+3. Click **New environment**
+4. Create an environment with the exact name from the user selection (e.g., `0 - perfeng02 stage3`)
+5. Add environment secrets for each configuration
 
-### Secret Configuration
+### Required Environment Secrets
 
-| Secret Name | Description | Example Value | Required For |
-|------------|-------------|---------------|--------------|
-| `K6_USER_PASSWORD` | Default password for test users | `your-password-here` | All executions |
-| `K6_TOKEN` | API token for authentication | `your-token-here` | All executions |
-| `K6_TREESIZE` | Tree size configuration | `30k` or `60k` as needed | All executions |
-| `K6_ENV` | Environment type | `SASS`, `VA`, `AZURE` | All executions |
-| `K6_CLOUD_TOKEN` | K6 Cloud API token | `your-k6-cloud-token` | Cloud execution only |
+Each environment needs these secrets configured:
 
-**Note**: The `K6_CLOUD_TOKEN` is only required if you plan to use `k6 cloud` execution mode. You can obtain this token from your [K6 Cloud account settings](https://app.k6.io/account/api-token).
+| Secret Name | Description | Example Value |
+|------------|-------------|---------------|
+| `ENVURL` | Target environment URL | `perfeng02.pl-stage3.com` |
+| `USERNAME` | Username for authentication | `devops@vasion.com` |
+| `PASSWORD` | Password for authentication | `<redacted>` |
+| `ENV` | Environment type | `SASS`, `VA`, `SRS_SASS`, `SRS_AZURE` |
+| `TOKEN` | API token (if applicable) | `<redacted>` |
+| `TOKENCPA` | CPA token (if applicable) | `<redacted>` |
+| `TREESIZE` | Test data size | `30k` or `60k` |
+
+### Environment Setup Example
+
+**Environment Name**: `0 - perfeng02 stage3`
+
+**Secrets**:
+```
+ENVURL=perfeng02.pl-stage3.com
+USERNAME=devops@vasion.com
+PASSWORD=<redacted>
+ENV=SASS
+TOKEN=<redacted>
+TOKENCPA=<redacted>
+TREESIZE=60k
+```
+
+### Available User Configurations
+
+Create these GitHub Environments with their respective secrets:
+
+| Environment Name | Description | Env Type | Tree Size |
+|------------------|-------------|----------|-----------|
+| `0 - perfeng02 stage3` | perfeng02 stage3 | SASS | 60k |
+| `1 - perfeng01 stage3` | perfeng01 stage3 | SASS | 30k |
+| `2 - teceno-va2` | teceno-va2 | VA | - |
+| `3 - ranjani-va` | ranjani-va | VA | - |
+| `4 - ss.redefinedit` | ss.redefinedit | VA | - |
+| `5 - perfeng01 srs stage` | perfeng01 srs stage | SRS_SASS | 30k |
+| `6 - perfeng02 srs stage` | perfeng02 srs stage | SRS_SASS | 60k |
+| `7 - perfeng01 srs azure` | perfeng01 srs azure | SRS_AZURE | 30k |
+| `8 - perfeng01 srs azure` | perfeng01 srs azure | SRS_AZURE | 60k |
+
+**Note**: Environment names must match exactly (including the number prefix and spaces).
+
+### Optional Repository Secrets
+
+For K6 Cloud execution, add this repository-level secret:
+
+**Settings** → **Secrets and variables** → **Actions** → **Repository secrets**
+
+| Secret Name | Description | Example Value |
+|------------|-------------|---------------|
+| `K6_CLOUD_TOKEN` | K6 Cloud API token | `your-k6-cloud-token` |
 
 ## Running the Workflow
 
@@ -143,16 +191,40 @@ gh workflow run k6-load-test.yml \
 
 ## Security Notes
 
-1. **Never commit passwords or tokens** to the repository
-2. Use GitHub Secrets for all sensitive data
-3. Custom password input should only be used for testing with non-production credentials
-4. Review who has access to run workflows in your repository settings
+1. **GitHub Environments and Secrets**
+   - User credentials are stored securely in GitHub Environment secrets
+   - Each environment is isolated with its own set of secrets
+   - Secrets are never exposed in logs (automatically masked)
+   - Environment secrets are more secure than committing credentials to the repository
+
+2. **Environment Protection Rules** (Optional)
+   - You can add required reviewers for specific environments
+   - Set wait timers before deployment
+   - Restrict which branches can deploy to environments
+   - See [GitHub Environments documentation](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
+
+3. **GitHub Actions security**
+   - Sensitive values are automatically masked in logs
+   - Review who has access to run workflows in repository settings
+   - Environment secrets are only accessible when the environment is selected
+
+4. **Custom inputs**
+   - Custom inputs override environment secrets
+   - Only use custom inputs for testing with non-production credentials
+   - Avoid entering production passwords in the workflow UI
+
+5. **Access control**
+   - Limit repository access to authorized team members only
+   - Review workflow run history regularly
+   - Monitor environment usage in Settings → Environments
 
 ## Troubleshooting
 
-### Workflow fails with "secret not found"
-- Ensure all required secrets are configured in repository settings
-- Check that secret names match exactly (case-sensitive)
+### Workflow fails with "secret not found" or environment not found
+- Ensure the GitHub Environment name matches exactly (e.g., `0 - perfeng02 stage3`)
+- Go to Settings → Environments and verify the environment exists
+- Check that all required secrets are configured in the environment
+- Secret names are case-sensitive (use `ENVURL` not `envUrl`)
 
 ### Main.js not being modified correctly
 - Verify the file path in the workflow matches your repository structure
