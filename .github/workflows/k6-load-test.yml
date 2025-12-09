@@ -63,6 +63,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Create stub users.js
+        run: |
+          # Create a stub users.js file since Main.js imports it
+          # The actual values will come from GitHub Environment secrets
+          cat > users.js << 'EOF'
+          // Stub file for GitHub Actions
+          // Actual configuration comes from GitHub Environment secrets
+          // Main.js will use __ENV variables when users array is null
+          export const users = null;
+          EOF
+
+          echo "Created stub users.js"
+          cat users.js
+
       - name: Setup K6
         uses: grafana/setup-k6-action@v1
 

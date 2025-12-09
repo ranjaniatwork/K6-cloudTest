@@ -159,6 +159,8 @@ gh workflow run k6-load-test.yml \
 ### Automatic Configuration
 - The workflow automatically modifies `Main.js` with your selected `scenarioSelector` and `user` values
 - No need to commit changes - modifications happen during workflow execution
+- Creates a stub `users.js` file to satisfy the import in Main.js
+- Main.js automatically falls back to environment variables when users array is null
 
 ### Test Results
 
@@ -251,13 +253,21 @@ gh workflow run k6-load-test.yml \
 Mercury/  (Repository Root)
 ├── K6/
 │   ├── Scripts/
-│   │   └── Main.js                     # Main K6 test script
+│   │   ├── Main.js                     # Main K6 test script
+│   │   ├── ClientCheckin.js            # Client check-in tests
+│   │   └── IRScheckin.js               # IRS check-in tests
 │   ├── Results/                        # Test results (git-ignored)
 │   │   └── YYYY-MM-DD_HH-MM-SS/       # Date-stamped test run
 │   │       ├── test-results.json       # Detailed metrics
 │   │       └── summary.json            # Summary statistics
 │   ├── .gitignore                      # Ignores Results folder
-│   └── GITHUB_ACTIONS_SETUP.md         # This file
+│   ├── README.md                       # Quick reference
+│   ├── GITHUB_ACTIONS_SETUP.md         # This file
+│   ├── ENVIRONMENT_SETUP_GUIDE.md      # Environment setup guide
+│   └── TROUBLESHOOTING.md              # Troubleshooting guide
+├── users.js                            # Local dev only (git-ignored)
+│                                       # Stub created by workflow in GHA
+├── .gitignore                          # Ignores users.js and credentials
 └── .github/
     └── workflows/
         └── k6-load-test.yml            # GitHub Actions workflow

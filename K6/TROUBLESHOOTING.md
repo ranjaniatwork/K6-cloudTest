@@ -84,8 +84,20 @@ The moduleSpecifier "../../Utility.js" couldn't be found
 **Solution:**
 Ensure all imported files exist:
 - `../../Utility.js`
-- `../../users.js`
 - `../Tests/TestScenarios.js`
+
+**Note on users.js:**
+The workflow automatically creates a stub `users.js` file:
+```javascript
+export const users = null;
+```
+
+This allows Main.js to import users.js without error, and Main.js will fall back to environment variables:
+```javascript
+envURL = users ? users[user].envUrl : __ENV.ENVURL
+```
+
+When `users` is null, it uses the environment variables we set from GitHub Environment secrets.
 
 ### Environment Variables Not Set
 
