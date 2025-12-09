@@ -196,3 +196,4 @@ Mercury/  (Repository Root)
 - [K6 Documentation](https://k6.io/docs/)
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
 - [GitHub Secrets Documentation](https://docs.github.com/en/actions/security-guides/encrypted-secrets)
+- [Troubleshooting Guide](./TROUBLESHOOTING.md) - Common issues and solutions
