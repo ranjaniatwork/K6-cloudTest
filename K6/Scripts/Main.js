@@ -2072,17 +2072,44 @@ export function ReportPrintJobRecords(headers) {
   sleep(1);
 
   describe('04_07_Reports_PrintJobRunReport', () => {
+    // Pick a random start date between 2025-01-01 and 2025-11-30 (inclusive)
+    const minDate = new Date(2025, 0, 1);   // Jan 1, 2025
+    const maxDate = new Date(2025, 10, 30); // Nov 30, 2025
+    const diffDays = Math.floor((maxDate - minDate) / (24 * 60 * 60 * 1000));
+    const offsetDays = Math.floor(Math.random() * (diffDays + 1));
+    const startDateObj = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate() + offsetDays);
+    const stopDateObj = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate() + 1);
+    function formatDateForQuery(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}/${mm}/${dd}`;
+    }
+    const encStart = encodeURIComponent(formatDateForQuery(startDateObj));
+    const encStop = encodeURIComponent(formatDateForQuery(stopDateObj));
+
+    // Log the dates selected for this run (human-readable)
+    try {
+      console.log('PrintJob report date range selected:', formatDateForQuery(startDateObj), '->', formatDateForQuery(stopDateObj));
+    } catch (e) {
+      // In case console or format fails, fallback to raw values
+      console.log('PrintJob report date range (raw):', startDateObj, stopDateObj);
+    }
+
     response = http.post('https://' + envURL + '/admin/query/async_database_query.php',
-      "action=get_print_stats_rows_time_estimates&start_date=2025%2F11%2F12&start_time=12%3A00+AM&stop_date=2025%2F11%2F12&stop_time=11%3A59+PM&time_offset=-21600&name=Overview+-+All",
+      `action=get_print_stats_rows_time_estimates&start_date=${encStart}&start_time=12%3A00+AM&stop_date=${encStop}&stop_time=11%3A59+PM&time_offset=-21600&name=Overview+-+All`,
       {
         headers: headers,
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, 'response contains successful').to.include('<result code="1">');
+    const rows = findBetween(response.body, '<rows>', '</rows>');
+    console.log('Estimated rows for report:', rows);
+
 
     response = http.post('https://' + envURL + '/admin/query/reports.php',
-      "action=start_database_query&export=0&report_type=Overview+-+All&sort_by=&sort_order=0&page=1&start_date=2025%2F11%2F12&stop_date=2025%2F11%2F12&start_time=12%3A00+AM&stop_time=11%3A59+PM&time_offset=-21600&order=&user_name=&job_title=&computer_name=&manager_name=&department_name=&printer_name=&printer_type=printer_type_all&job_type=job_type_all&user_name_wildcard=*&company_name_wildcard=*&job_title_wildcard=*&manager_name_wildcard=*&department_name_wildcard=*&printer_name_wildcard=*&folder_path=My+Company&show_tcpip_printers=1&show_usb_printers=1&show_folder_accumulate=0",
+      `action=start_database_query&export=0&report_type=Overview+-+All&sort_by=&sort_order=0&page=1&start_date=${encStart}&stop_date=${encStop}&start_time=12%3A00+AM&stop_time=11%3A59+PM&time_offset=-21600&order=&user_name=&job_title=&computer_name=&manager_name=&department_name=&printer_name=&printer_type=printer_type_all&job_type=job_type_all&user_name_wildcard=*&company_name_wildcard=*&job_title_wildcard=*&manager_name_wildcard=*&department_name_wildcard=*&printer_name_wildcard=*&folder_path=My+Company&show_tcpip_printers=1&show_usb_printers=1&show_folder_accumulate=0`,
       {
         headers: headers,
       }
@@ -2316,8 +2343,8 @@ export function cleanupuser() {
 export function Reports() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
 
-  // ReportAdminAudit(Data.headers);
-  // ReportListWorkStation(Data.headers);
-  // ReportPrinterStatusAll(Data.headers);
+  ReportAdminAudit(Data.headers);
+  ReportListWorkStation(Data.headers);
+  ReportPrinterStatusAll(Data.headers);
   ReportPrintJobRecords(Data.headers);
 }
