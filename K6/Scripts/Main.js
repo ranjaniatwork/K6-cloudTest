@@ -10,7 +10,8 @@ import { IRS_Checkin } from './IRScheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
 
-let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize;
+let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize, UserTree
+let treeiduser = null;
 
 let correlation_vars = {
   newuserid: null,  // Changed from '3' to null
@@ -19,9 +20,9 @@ let correlation_vars = {
   availableUserIds: [],
   modifiedUserId: null
 };
-const scenarioSelector = 3 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
-const user = 0;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
-//  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure
+const scenarioSelector = 2 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
+const user = 9;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
+//  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure, 9 - FedRampProd, 10 - FedRampStage
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
 
@@ -85,7 +86,7 @@ export default function main() {
 
 export function Login(Env, envURL, USERNAME, PASSWORD) {
   let Data
-  if (Env == "SASS") {
+  if (Env == "SASS" ) {
     Data = SassLogin(envURL, USERNAME, PASSWORD);
   } else {
     Data = VALogin(envURL, USERNAME, PASSWORD);
@@ -106,7 +107,6 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
   const str = envURL;
   const base = str.split(".")[0];
   const stage = str.split(".")[1];
-  let UserTree
 
   describe('01_01_Printerlogic_OpenApp_SASS', () => {
     response = http.get('https://' + base + '.' + stage + '.com/admin/', {
@@ -601,8 +601,11 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
     expect(response.status, "response status").to.equal(200)
   })
 
-  tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
-  UserTree = findBranchByName(tree.n[0], 'PerformanceTest_')
+  // Ensure we get null if the branch isn't found
+  const _foundRoot = findBranchByName(tree.n[0], 'PerformanceRootTest');
+  tree = _foundRoot ? _foundRoot : null;
+  const _foundUserTree = findBranchByName(tree && tree.n ? tree.n[0] : null, 'PerformanceTest_');
+  UserTree = _foundUserTree ? _foundUserTree : null;
 
   // Grab its id
   NodeID = tree ? tree.id : null;
@@ -619,8 +622,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
 }
 
 export function VALogin(envURL, USERNAME, PASSWORD) {
-  let treeiduser = null;
-  let tree, NodeID, response;
+  
   describe('01_01_Printerlogic_OpenApp', () => {
     response = http.get('https://' + envURL + '/admin/', {
       headers: {
@@ -876,8 +878,11 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
   // Automatically added sleep
   sleep(1)
 
-  tree = findBranchByName(tree.n[0], 'PerformanceRootTest')
-  UserTree = findBranchByName(tree.n[0], 'PerformanceTest_')
+  // Ensure we get null if the branch isn't found
+  const _foundRoot = findBranchByName(tree.n[0], 'PerformanceRootTest');
+  tree = _foundRoot ? _foundRoot : null;
+  const _foundUserTree = findBranchByName(tree && tree.n ? tree.n[0] : null, 'PerformanceTest_');
+  UserTree = _foundUserTree ? _foundUserTree : null;
 
   // Grab its id
   NodeID = tree ? tree.id : null;
@@ -1073,8 +1078,23 @@ export function DeletePrinter(tree, headers, _nodeID) {
     return
   } else if (!validateItem(tree, _nodeID, "printer")) {
     let printers = findByType(tree, 'printer', 'PerformanceRootTest')
-    let num = Math.floor(Math.random() * printers.length) + 1
-    _nodeID = printers[num].id
+    if (printers && printers.length > 0) {
+      let num = Math.floor(Math.random() * printers.length) // 0-based index
+      // Avoid printers with names containing "dont delete me"
+      let attempts = 0
+      const maxAttempts = printers.length * 2 // avoid infinite loop
+      while (attempts < maxAttempts && printers[num] && ((printers[num].n && String(printers[num].n).toLowerCase().includes('dont delete me')) || (printers[num].t && String(printers[num].t).toLowerCase().includes('dont delete me')))) {
+        num = Math.floor(Math.random() * printers.length)
+        attempts++
+      }
+      if (printers[num]) {
+        _nodeID = printers[num].id
+      } else {
+        console.warn('DeletePrinter: could not find a safe printer to delete; leaving _nodeID unchanged')
+      }
+    } else {
+      console.warn('DeletePrinter: no printers found in tree')
+    }
   }
 
   describe('01_99_Printerlogic_ClickTreeItem', () => {
@@ -1128,8 +1148,23 @@ export function DeleteFolder(tree, headers, _nodeID) {
     return
   } else if (!validateItem(tree, _nodeID, "city")) {
     let cities = findByType(tree, 'city', 'PerformanceRootTest')
-    let num = Math.floor(Math.random() * cities.length) + 1
-    _nodeID = cities[num].id
+    if (cities && cities.length > 0) {
+      let num = Math.floor(Math.random() * cities.length) // 0-based index
+      // Avoid cities with names containing "dont delete me"
+      let attempts = 0
+      const maxAttempts = cities.length * 2
+      while (attempts < maxAttempts && cities[num] && ((cities[num].n && String(cities[num].n).toLowerCase().includes('dont delete me')) || (cities[num].t && String(cities[num].t).toLowerCase().includes('dont delete me')))) {
+        num = Math.floor(Math.random() * cities.length)
+        attempts++
+      }
+      if (cities[num]) {
+        _nodeID = cities[num].id
+      } else {
+        console.warn('DeleteFolder: could not find a safe folder to delete; leaving _nodeID unchanged')
+      }
+    } else {
+      console.warn('DeleteFolder: no folders found in tree')
+    }
   }
 
   describe('01_99_Printerlogic_ClickTreeItem', () => {
@@ -1187,8 +1222,24 @@ export function ModifyFolder(tree, headers, _nodeID) {
     return
   }
   let cities = findByType(tree, 'city', 'PerformanceRootTest')
-  let num = Math.floor(Math.random() * cities.length) + 1
-  node = cities[num]
+  if (cities && cities.length > 0) {
+    let num = Math.floor(Math.random() * cities.length) // 0-based index
+    let attempts = 0
+    const maxAttempts = cities.length * 2
+    while (attempts < maxAttempts && cities[num] && ((cities[num].n && String(cities[num].n).toLowerCase().includes('dont delete me')) || (cities[num].t && String(cities[num].t).toLowerCase().includes('dont delete me')))) {
+      num = Math.floor(Math.random() * cities.length)
+      attempts++
+    }
+    if (cities[num]) {
+      node = cities[num]
+    } else {
+      console.warn('ModifyFolder: could not find a safe folder to modify; aborting')
+      return
+    }
+  } else {
+    console.warn('ModifyFolder: no folders found in tree')
+    return
+  }
 
   if (node.t == 'PerformanceRootTest') {
     NodeID = null;
@@ -1256,8 +1307,18 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     return
   } else if (!validateItem(tree, _nodeID, "printer")) {
     let printers = findByType(tree, 'printer', 'PerformanceRootTest')
-    let num = Math.floor(Math.random() * printers.length) + 1
-    node = printers[num]
+    if (printers && printers.length > 0) {
+      let num = Math.floor(Math.random() * printers.length)
+      let attempts = 0
+      const maxAttempts = printers.length * 2
+      while (attempts < maxAttempts && printers[num] && ((printers[num].n && String(printers[num].n).toLowerCase().includes('dont delete me')) || (printers[num].t && String(printers[num].t).toLowerCase().includes('dont delete me')))) {
+        num = Math.floor(Math.random() * printers.length)
+        attempts++
+      }
+      node = printers[num]
+    } else {
+      console.warn('ModifyPrinter: no printers found in tree')
+    }
   } else {
     node = findNode(tree, NodeID, 'printer')
   }
