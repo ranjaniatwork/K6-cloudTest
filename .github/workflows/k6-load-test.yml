@@ -56,7 +56,7 @@ on:
 
 jobs:
   k6-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-vasion-access
     environment: ${{ github.event.inputs.user }}
 
     steps:
