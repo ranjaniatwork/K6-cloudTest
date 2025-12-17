@@ -20,7 +20,7 @@ let correlation_vars = {
   availableUserIds: [],
   modifiedUserId: null
 };
-const scenarioSelector = 2 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
+const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
 const user = 9;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
 //  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure, 9 - FedRampProd, 10 - FedRampStage
 
@@ -128,8 +128,8 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
       },
     })
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+      checkResponse(response, { expectStatus: 200 });
+      expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
 
     response = http.get('https://' + base + '.' + stage + '.com/admin/start-session', {
       headers: {
@@ -150,7 +150,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
 
     response = http.post('https://' + base + '.' + stage + '.com/lib/common/browse_complete.php',
       {
@@ -184,7 +184,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
 
     response = http.get('https://' + base + '.vac.' + stage + '.com/login?redirect=/print', {
       headers: {
@@ -206,7 +206,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
 
     response = http.get('https://' + base + '.vac.' + stage + '.com/vac-ui-stack/importmap.json', {
       headers: {
@@ -226,7 +226,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
 
     response = http.get('https://plat-api.app.' + stage + '.com/v1/tenants/' + base + '/settings', {
       headers: {
@@ -248,7 +248,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
 
     response = http.post('https://api2.amplitude.com/2/httpapi',
       '{"api_key":"f8cc4558e3b96fd76da7dcd0acdc1c6e","events":[{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980745,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"e40bbe3c-9d5a-4fb7-a8fa-84f4d31d7c02","event_type":"session_start","event_id":0,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"4559392a-1bce-4a32-a542-9be6d43b5275","event_type":"[Amplitude] Page Viewed","event_properties":{"referrer":"https://' + base + '.' + stage + '.com/","referring_domain":"' + base + '.' + stage + '.com","[Amplitude] Page Domain":"' + base + '.vac.' + stage + '.com","[Amplitude] Page Location":"https://' + base + '.vac.' + stage + '.com/login?redirect=/print","[Amplitude] Page Path":"/login","[Amplitude] Page Title":"Vasion Automate","[Amplitude] Page URL":"https://' + base + '.vac.' + stage + '.com/login","[Amplitude] Page Counter":1},"event_id":1,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"},{"device_id":"a9b2387e-da9c-4c7d-ab63-df3d3f12db9e","session_id":1756828980745,"time":1756828980749,"platform":"Web","language":"en-US","ip":"$remote","insert_id":"86ef10a5-f7b6-4f6f-9d5b-60c467b5ede4","event_type":"Initialized","event_properties":{"app":"Vai","env":"virtual-appliance","instance":null},"event_id":2,"library":"amplitude-ts/2.20.1","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"}],"options":{},"client_upload_time":"2025-09-02T16:03:01.765Z","request_metadata":{"sdk":{"metrics":{"histogram":{"remote_config_fetch_time_API_success":1818}}}}}',
@@ -273,7 +273,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp_SASS — status').to.equal(200)
   })
 
   // Automatically added sleep
@@ -302,8 +302,8 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
         },
       }
     )
-    checkResponse(response, { expectStatus: 200, mustInclude: 'loggedin":"true' });
-    expect(response.body, 'response contains successful').to.include('loggedin":"true');
+      checkResponse(response, { expectStatus: 200, mustInclude: 'loggedin":"true' });
+      expect(response.body, '01_02_Printerlogic_Login_SASS — body').to.include('loggedin":"true');
 
     response = http.get('https://plat-api.app.' + stage + '.com/v1/tokens/users', {
       headers: {
@@ -325,7 +325,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_02_Printerlogic_Login_SASS — status').to.equal(200)
   })
 
   describe('01_03_Printerlogic_LoadPage_SASS', () => {
@@ -349,8 +349,8 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
       },
     })
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+          checkResponse(response, { expectStatus: 200 });
+          expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200);
 
     response = http.get('https://' + base + '.vac.' + stage + '.com/print', {
       headers: {
@@ -371,8 +371,8 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36',
       },
     })
-    checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+      checkResponse(response, { expectStatus: 200 });
+      expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200)
 
     response = http.post('https://plat-api.app.' + stage + '.com/v1/one-time-tokens', null, {
       headers: {
@@ -393,8 +393,8 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
         'x-site-id': '' + base + '',
       },
     })
-    checkResponse(response, { expectStatus: 201 });
-    expect(response.status, "response status").to.equal(201)
+      checkResponse(response, { expectStatus: 201 });
+      expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(201)
     ott = findBetween(response.body, 'token":"', '"')
 
     response = http.post('https://' + base + '.' + stage + '.com/admin/',
@@ -425,7 +425,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
 
     response = http.get('https://' + base + '.' + stage + '.com/admin/', {
@@ -449,7 +449,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200)
 
     response = http.post('https://' + base + '.' + stage + '.com/lib/common/browse_complete.php',
       {
@@ -483,7 +483,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200)
 
     response = http.post('https://' + base + '.' + stage + '.com/lib/common/browse_complete.php?',
       {
@@ -516,7 +516,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200)
 
     tree = JSON.parse(response.body)
 
@@ -549,7 +549,7 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '01_03_Printerlogic_LoadPage_SASS — body').to.include('<result code="1">');
 
     headers = {
       accept: 'application/xml, text/xml, */*; q=0.01',
@@ -598,14 +598,15 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
         }
       )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage_SASS — status').to.equal(200)
   })
 
   // Ensure we get null if the branch isn't found
   const _foundRoot = findBranchByName(tree.n[0], 'PerformanceRootTest');
   tree = _foundRoot ? _foundRoot : null;
-  const _foundUserTree = findBranchByName(tree && tree.n ? tree.n[0] : null, 'PerformanceTest_');
-  UserTree = _foundUserTree ? _foundUserTree : null;
+  // TODO: Need to come up with a better way to handle this
+  // const _foundUserTree = findBranchByName(tree && tree.n ? tree.n[0] : null, 'PerformanceTest_');
+  // UserTree = _foundUserTree ? _foundUserTree : null;
 
   // Grab its id
   NodeID = tree ? tree.id : null;
@@ -728,7 +729,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_01_Printerlogic_OpenApp — status').to.equal(200)
   })
 
   describe('01_03_Printerlogic_LoadPage', () => {
@@ -754,7 +755,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage — status').to.equal(200)
     csrfToken = findBetween(response.body, 'csrf-token" content="', '">')
 
     response = http.get('https://' + envURL + '/admin/start-session', {
@@ -776,7 +777,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage — status').to.equal(200)
 
     response = http.post('https://' + envURL + '/lib/common/browse_complete.php',
       {
@@ -810,7 +811,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage — status').to.equal(200)
 
     response = http.post('https://' + envURL + '/lib/common/browse_complete.php?',
       {
@@ -826,7 +827,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage — status').to.equal(200)
 
     tree = JSON.parse(response.body)
 
@@ -860,7 +861,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
     }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '01_03_Printerlogic_LoadPage — body').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/generators/management_mainpane.php',
       {
@@ -872,7 +873,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_03_Printerlogic_LoadPage — status').to.equal(200)
   })
 
   // Automatically added sleep
@@ -881,8 +882,9 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
   // Ensure we get null if the branch isn't found
   const _foundRoot = findBranchByName(tree.n[0], 'PerformanceRootTest');
   tree = _foundRoot ? _foundRoot : null;
-  const _foundUserTree = findBranchByName(tree && tree.n ? tree.n[0] : null, 'PerformanceTest_');
-  UserTree = _foundUserTree ? _foundUserTree : null;
+  //  TODO need to find a better way to handle this
+  // const _foundUserTree = findBranchByName(tree && tree.n ? tree.n[0] : null, 'PerformanceTest_');
+  // UserTree = _foundUserTree ? _foundUserTree : null;
 
   // Grab its id
   NodeID = tree ? tree.id : null;
@@ -911,8 +913,8 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
 
     response = http.post('https://' + envURL + '/admin/design/addfolder.php?usepos=1',
       null,
@@ -937,7 +939,7 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   describe('01_04_Printerlogic_CreateFolder', () => {
@@ -956,7 +958,7 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '01_04_Printerlogic_CreateFolder — body').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
     addObject(tree, _nodeID, { r: "city", t: _folderName, id: NodeID });
@@ -967,8 +969,8 @@ export function CreateFolder(tree, headers, _nodeID) { //folders have their pare
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_04_Printerlogic_CreateFolder — body').to.include('<result code="1">');
+    expect(response[1].status, '01_04_Printerlogic_CreateFolder — status').to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -993,8 +995,8 @@ export function CreatePrinter(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
 
     response = http.post('https://' + envURL + '/admin/design/addip.php', null, {
       headers: {
@@ -1016,7 +1018,7 @@ export function CreatePrinter(tree, headers, _nodeID) {
       },
     })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   describe('01_05_Printerlogic_CreatePrinter', () => {
@@ -1049,7 +1051,7 @@ export function CreatePrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '01_05_Printerlogic_CreatePrinter — body').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
     let newPrinter = addObject(tree, _nodeID, { r: "printer", t: "PerformancePrinter_" + _nodeID, "id": NodeID, "oid": 0, "ci": 0 });
 
@@ -1059,8 +1061,8 @@ export function CreatePrinter(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_05_Printerlogic_CreatePrinter — body').to.include('<result code="1">');
+    expect(response[1].status, '01_05_Printerlogic_CreatePrinter — status').to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1104,8 +1106,8 @@ export function DeletePrinter(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   describe('01_06_Printerlogic_DeletePrinter', () => {
@@ -1129,8 +1131,8 @@ export function DeletePrinter(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_06_Printerlogic_DeletePrinter — body').to.include('<result code="1">');
+    expect(response[1].status, '01_06_Printerlogic_DeletePrinter — status').to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1174,8 +1176,8 @@ export function DeleteFolder(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   sleep(1);
@@ -1191,7 +1193,7 @@ export function DeleteFolder(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'Delete Folder successful').to.include('<result code="1">');
+    expect(response.body, '01_07_Printerlogic_DeleteFolder — body').to.include('<result code="1">');
     removeById(tree, _nodeID);
     NodeID = findParentId(tree, _nodeID, 'city')
 
@@ -1201,8 +1203,8 @@ export function DeleteFolder(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_07_Printerlogic_DeleteFolder — body').to.include('<result code="1">');
+    expect(response[1].status, '01_07_Printerlogic_DeleteFolder — status').to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1253,8 +1255,8 @@ export function ModifyFolder(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   sleep(1);
@@ -1278,7 +1280,7 @@ export function ModifyFolder(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'Modify Folder successful').to.include('<result code="1">');
+    expect(response.body, '01_08_Printerlogic_ModifyFolder — body').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.batch([
@@ -1287,8 +1289,8 @@ export function ModifyFolder(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_08_Printerlogic_ModifyFolder — body').to.include('<result code="1">');
+    expect(response[1].status, '01_08_Printerlogic_ModifyFolder — status').to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1330,8 +1332,8 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   sleep(1);
@@ -1362,7 +1364,7 @@ export function ModifyPrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'Modify Printer successful').to.include('<result code="1">');
+    expect(response.body, '01_09_Printerlogic_ModifyPrinter — body').to.include('<result code="1">');
     NodeID = findBetween(response.body, '<id>', '</id>')
 
     response = http.batch([
@@ -1371,8 +1373,8 @@ export function ModifyPrinter(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_09_Printerlogic_ModifyPrinter — body').to.include('<result code="1">');
+    expect(response[1].status, '01_09_Printerlogic_ModifyPrinter — status').to.equal(200)
   })
   // Automatically added sleep
   sleep(1)
@@ -1393,8 +1395,8 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   sleep(1);
@@ -1412,7 +1414,7 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     )
 
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '01_10_Printerlogic_ServiceClient — body').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/design/add-service-host.php',
       null,
@@ -1507,8 +1509,8 @@ export function CreateServiceClient(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_10_Printerlogic_ServiceClient — body').to.include('<result code="1">');
+    expect(response[1].status, '01_10_Printerlogic_ServiceClient — status').to.equal(200)
   })
 
   return {
@@ -1527,8 +1529,8 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   sleep(1);
@@ -1544,7 +1546,7 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'Delete ServiceClient successful').to.include('<result code="1">');
+    expect(response.body, '01_11_Printerlogic_DeleteServiceClient — body').to.include('<result code="1">');
 
     response = http.batch([
       ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID + "\u0026nodeType=folder", { headers: headers }],
@@ -1552,8 +1554,8 @@ export function DeleteServiceClient(tree, headers, _nodeID, serviceclientid) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_11_Printerlogic_DeleteServiceClient — body').to.include('<result code="1">');
+    expect(response[1].status, '01_11_Printerlogic_DeleteServiceClient — status').to.equal(200)
   })
 
   return {
@@ -1572,8 +1574,8 @@ export function CreateIPAddress(tree, headers, _nodeID) {
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    expect(response[1].status, "response status").to.equal(200)
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+    expect(response[1].status, '01_99_Printerlogic_ClickTreeItem — status').to.equal(200)
   })
 
   sleep(1);
@@ -1586,7 +1588,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_11_Printerlogic_CreateIPAddress — status').to.equal(200)
 
     // Generate random first octet between 180 and 254
     let firstOctet = Math.floor(Math.random() * (254 - 180 + 1)) + 180;
@@ -1610,7 +1612,7 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '01_11_Printerlogic_CreateIPAddress — body').to.include('<result code="1">');
 
     // Then run your extraction logic
     try {
@@ -1649,10 +1651,10 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
-    checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
-  })
+    expect(response[0].body, '01_11_Printerlogic_CreateIPAddress — body').to.include('<result code="1">');
+    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
+    checkResponse(response[1], { expectStatus: 200 });
+    expect(response[0].body, '01_11_Printerlogic_CreateIPAddress — body').to.include('<result code="1">');
 
   return {
     tree: tree,
@@ -1669,10 +1671,9 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
       ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response[0].body, 'response contains successful').to.include('<result code="1">');
+    expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
     checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response[1].body, 'response contains successful').to.include('<result code="1">');
-  })
+    expect(response[1].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
 
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
     // Validate the ipaddressid
@@ -1692,17 +1693,16 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
         }
       );
       checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-      expect(response.body, 'Delete IPAdress successful').to.include('<result code="1">');
+      expect(response.body, '01_12_Printerlogic_DeleteIPAddress — body').to.include('<result code="1">');
 
       response = http.batch([
         ['POST', 'https://' + envURL + '/admin/query/role.php', "action=get_admin_tree_node_options\u0026nodeId=" + _nodeID + "\u0026nodeType=ipaddressrange", { headers: headers }],
         ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
       ]);
       checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-      expect(response[0].body, 'response contains successful').to.include('<result code="1">');
       checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
-      expect(response[1].body, 'response contains successful').to.include('<result code="1">');
-
+      expect(response[0].body, '01_12_Printerlogic_DeleteIPAddress — body').to.include('<result code="1">');
+      expect(response[1].body, '01_12_Printerlogic_DeleteIPAddress — body').to.include('<result code="1">');
     } catch (error) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
@@ -1726,7 +1726,7 @@ export function ClkToolsUsers(tree, headers, _NodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_14_Printerlogic_ClkToolsUsers — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
       {
@@ -1739,7 +1739,7 @@ export function ClkToolsUsers(tree, headers, _NodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_14_Printerlogic_ClkToolsUsers — status').to.equal(200);
 
     // Add parsing for user IDs from the response
     try {
@@ -1779,7 +1779,7 @@ export function ClkToolsUsers(tree, headers, _NodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200)
   })
 
   return userCount; // Return the count from function level
@@ -1808,7 +1808,7 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/role.php',
       `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
@@ -1818,14 +1818,15 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200);
 
 
     response = http.get('https://' + envURL + '/admin/design/adduser.php',
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200);
 
+    //TODO CANNOT have Passwords in scripts
     response = http.post(
       'https://' + envURL + '/admin/query/server_write_requests.php',
       {
@@ -1833,13 +1834,13 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
         modify_user_id: '0',
         username: username,
         email: email,
-        password: 'password1',
-        password2: 'password1',
+        password: 'redacted',
+        password2: 'redacted',
         currentPassword: '',
       },
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200);
 
     // Log the server response for debugging
     try {
@@ -1875,12 +1876,12 @@ export function Addusers(tree, headers, NodeID, tree_userid) {
       },
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/role.php', `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200);
 
   })
 }
@@ -1895,7 +1896,7 @@ export function AddAdminRoleToUser(tree, headers, _nodeID, newuserid, treeiduser
     response = http.get('https://' + envURL + '/admin/generators/configure_user_rights_dialog.php?user_id=' + newuserid,
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_16_Printerlogic_AddAdminRoleToUser — status').to.equal(200);
 
     response = http.post(
       'https://' + envURL + '/admin/query/role.php',
@@ -1907,12 +1908,12 @@ export function AddAdminRoleToUser(tree, headers, _nodeID, newuserid, treeiduser
       },
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_16_Printerlogic_AddAdminRoleToUser — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/role.php', `action=get_assignments&userIds%5B%5D=${correlation_vars.userIdsQueryString}`,
       { headers: headers })
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '01_16_Printerlogic_AddAdminRoleToUser — status').to.equal(200);
 
   })
 }
@@ -1932,7 +1933,7 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         { headers: headers }
       )
       checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
+      expect(response.status, '01_18_Printerlogic_DeleteUser — status').to.equal(200);
 
       response = http.post(
         'https://' + envURL + '/admin/generators/management_ts_account.php',
@@ -1944,7 +1945,7 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         { headers: headers }
       )
       checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
+      expect(response.status, '01_18_Printerlogic_DeleteUser — status').to.equal(200);
 
       // Update assignments query
       response = http.post(
@@ -1953,7 +1954,7 @@ export function Deleteuser(headers, NodeID, treeiduser) {
         { headers: headers }
       );
       checkResponse(response, { expectStatus: 200 });
-      expect(response.status, "response status").to.equal(200);
+      expect(response.status, '01_18_Printerlogic_DeleteUser — status').to.equal(200);
 
     } catch (error) {
       console.error('Error in Deleteuser:', error.message);
@@ -1972,7 +1973,7 @@ export function ReportAdminAudit(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_01_Reports_AdminAuditClick — status').to.equal(200);
   })
 
   sleep(1);
@@ -1985,7 +1986,7 @@ export function ReportAdminAudit(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: 'report-results default-table' });
-    expect(response.body, 'response contains report').to.include('report-results default-table');
+    expect(response.body, '04_02_Reports_AdminAuditSearch — body').to.include('report-results default-table');
   })
 
   sleep(1);
@@ -2005,7 +2006,7 @@ export function ReportListWorkStation(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_04_Reports_ListWorkStationSearch — status').to.equal(200);
   })
 
   sleep(1);
@@ -2028,7 +2029,7 @@ export function ReportListWorkStation(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_04_Reports_ListWorkStationSearch — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/list_view_data_workstation.php',
       {
@@ -2050,7 +2051,7 @@ export function ReportListWorkStation(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: 'result":"1"' });
-    expect(response.body, 'response contains successful').to.include('result":"1"');
+    expect(response.body, '04_04_Reports_ListWorkStationSearch — body').to.include('result":"1"');
   })
 
   sleep(1);
@@ -2070,7 +2071,7 @@ export function ReportPrinterStatusAll(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_05_Reports_PrinterStatusAll — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/query/list_view_data.php',
       {
@@ -2083,7 +2084,7 @@ export function ReportPrinterStatusAll(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: 'PerformancePrinter' });
-    expect(response.body, 'response contains report').to.include('PerformancePrinter');
+    expect(response.body, '04_05_Reports_PrinterStatusAll — body').to.include('PerformancePrinter');
   })
 
   sleep(1);
@@ -2102,7 +2103,7 @@ export function ReportPrintJobRecords(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_06_Reports_PrintJobClick — status').to.equal(200);
 
     response = http.post('https://' + envURL + '/admin/generators/management_ts_account.php',
       {
@@ -2115,7 +2116,7 @@ export function ReportPrintJobRecords(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_06_Reports_PrintJobClick — status').to.equal(200);
 
     response = http.batch([
       ['POST', 'https://' + envURL + '/lib/common/browse_complete.php', "autoselectdefault=false&child_id=0&filter_name=admin_console_folder&formatter_name=json&open_root=1&node_id_prefix=b&use_checkboxes=0", { headers: headers }],
@@ -2125,9 +2126,9 @@ export function ReportPrintJobRecords(headers) {
     checkResponse(response[0], { expectStatus: 200, mustInclude: 'PerformanceRootTest' });
     checkResponse(response[1], { expectStatus: 200 });
     checkResponse(response[2], { expectStatus: 200, mustInclude: '"is_valid":true' });
-    expect(response[0].body, 'response contains successful').to.include('PerformanceRootTest');
-    expect(response[1].status, "response status").to.equal(200)
-    expect(response[2].body, 'response contains isValid').to.include('"is_valid":true');
+    expect(response[0].body, '04_06_Reports_PrintJobClick — body').to.include('PerformanceRootTest');
+    expect(response[1].status, '04_06_Reports_PrintJobClick — status').to.equal(200)
+    expect(response[2].body, '04_06_Reports_PrintJobClick — body').to.include('"is_valid":true');
   })
 
   sleep(1);
@@ -2164,7 +2165,7 @@ export function ReportPrintJobRecords(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '04_07_Reports_PrintJobRunReport — body').to.include('<result code="1">');
     const rows = findBetween(response.body, '<rows>', '</rows>');
     console.log('Estimated rows for report:', rows);
 
@@ -2176,7 +2177,7 @@ export function ReportPrintJobRecords(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '04_07_Reports_PrintJobRunReport — body').to.include('<result code="1">');
 
     let ids = findBetween(response.body, '<id>', '</id>', true)
     let result = ''
@@ -2194,7 +2195,7 @@ export function ReportPrintJobRecords(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'response contains successful').to.include('<result code="1">');
+    expect(response.body, '04_07_Reports_PrintJobRunReport — body').to.include('<result code="1">');
 
     response = http.post('https://' + envURL + '/admin/query/async_database_query.php',
       {
@@ -2208,7 +2209,7 @@ export function ReportPrintJobRecords(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200);
+    expect(response.status, '04_07_Reports_PrintJobRunReport — status').to.equal(200);
   })
 
   sleep(1);

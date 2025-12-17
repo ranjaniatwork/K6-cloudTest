@@ -57,28 +57,29 @@ export default function main() {
 }
 
 export function CPA_GetDetails( envURL, token, PrinterID ) {
-  response = http.get(`https://${envURL}/api/meta`,
-    {
-      headers: {
-          'Authorization': 'Bearer '+ token,  // will get from popstman collection
-      },
-    }
-  )
-  tenantID = findBetween(response.body, '"tenantId":"', '"')
-  checkResponse(response, { expectStatus: 200 });
-  expect(response.status, "response status").to.equal(200)
+  describe(`04_00_CPA_GetDetails`, () => {
+    response = http.get(`https://${envURL}/api/meta`,
+      {
+        headers: {
+            'Authorization': 'Bearer '+ token,  // will get from popstman collection
+        },
+      }
+    )
+    tenantID = findBetween(response.body, '"tenantId":"', '"')
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, '04_00_CPA_GetDetails — status').to.equal(200)
 
-  response = http.get(`https://${envURL}/api-gateway/printers/${PrinterID}?include=additionalAttributes`,
-    {
-      headers: {
-          'Authorization': 'Bearer '+ token,  // will get from popstman collection
-      },
-    }
-  )
-  checkResponse(response, { expectStatus: 200 });
-  expect(response.status, "response status").to.equal(200)
-  printerToken = findBetween(response.body, '"printer_token":"', '"')
-
+    response = http.get(`https://${envURL}/api-gateway/printers/${PrinterID}?include=additionalAttributes`,
+      {
+        headers: {
+            'Authorization': 'Bearer '+ token,  // will get from popstman collection
+        },
+      }
+    )
+    checkResponse(response, { expectStatus: 200 });
+    expect(response.status, '04_00_CPA_GetDetails — status').to.equal(200)
+    printerToken = findBetween(response.body, '"printer_token":"', '"')
+  })
 }
 
 export function Badge_APIGW( envURL, token, PrinterID ) {
@@ -98,7 +99,7 @@ export function Badge_APIGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '04_01_CPA_APIGW — status').to.equal(200)
   })
 }
 
@@ -121,7 +122,7 @@ export function Badge_AgentGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '04_02_CPA_AgentGW — status').to.equal(200)
   })
 }
 
@@ -145,7 +146,7 @@ export function Badge_CPAGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '04_03_CPA_CPAGW — status').to.equal(200)
   })
 }
 
@@ -166,7 +167,7 @@ export function UNPW_APIGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, '04_04_CPA_UNPW_APIGW — status').to.equal(200)
   })
 }
 
@@ -189,8 +190,7 @@ export function UNPW_AgentGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-    console.log(`04_05_CPA_UNPW_AgentGW Response: ${response.body}`);
+    expect(response.status, '04_05_CPA_UNPW_AgentGW — status').to.equal(200)
   })
 }
 
@@ -215,8 +215,7 @@ export function UNPW_CPAGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-    console.log(`04_06_CPA_UNPW_CPAGW Response: ${response.body}`);
+    expect(response.status, '04_06_CPA_UNPW_CPAGW — status').to.equal(200)
   })
 }
 
@@ -237,8 +236,7 @@ export function PIN_APIGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-    console.log(`04_07_CPA_Pin_APIGW Response: ${response.body}`);
+    expect(response.status, '04_07_CPA_Pin_APIGW — status').to.equal(200)
   })
 }
 
@@ -261,8 +259,7 @@ export function PIN_AgentGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-    console.log(`04_08_CPA_Pin_AgentGW Response: ${response.body}`);
+    expect(response.status, '04_08_CPA_Pin_AgentGW — status').to.equal(200)
   })
 }
 
@@ -287,8 +284,7 @@ export function PIN_CPAGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-    console.log(`04_09_CPA_Pin_CPAGW Response: ${response.body}`);
+    expect(response.status, '04_09_CPA_Pin_CPAGW — status').to.equal(200)
   })
 }
 
@@ -311,7 +307,6 @@ export function PIVCAC_AgentGW( envURL, token, PrinterID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
-    console.log(`04_10_CPA_PIVCAC_AgentGW Response: ${response.body}`);
+    expect(response.status, '04_10_CPA_PIVCAC_AgentGW — status').to.equal(200)
   })
 }
