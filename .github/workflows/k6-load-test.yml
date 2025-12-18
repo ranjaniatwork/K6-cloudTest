@@ -27,21 +27,13 @@ on:
           - '5 - perfeng01 srs stage'
           - '6 - perfeng02 srs stage'
           - '7 - perfeng01 srs azure'
-          - '8 - perfeng01 srs azure'
+          - '8 - perfeng02 srs azure'
+          - '9 - perfeng01 fedramp prod'
+          - '10 - perfeng01 fedramp stage'
         default: '0 - perfeng02 stage3'
 
-      customEnvUrl:
-        description: 'Custom Environment URL (optional, overrides user selection)'
-        required: false
-        type: string
-
-      customUsername:
-        description: 'Custom Username (optional, overrides user selection)'
-        required: false
-        type: string
-
-      customPassword:
-        description: 'Custom Password (optional, use with custom username)'
+      customConfig:
+        description: 'Custom Configuration JSON (optional, overrides user selection). Example: {"envUrl":"test.com","user":"admin","pwd":"pass","env":"SASS","token":"abc","tokenCPA":"xyz","treeSize":"30k"}'
         required: false
         type: string
 
@@ -122,30 +114,41 @@ jobs:
         run: |
           echo "Loading configuration from GitHub Environment: ${{ github.event.inputs.user }}"
 
-          # Use custom values if provided, otherwise use GitHub Environment secrets
-          if [ -n "${{ github.event.inputs.customEnvUrl }}" ]; then
-            echo "ENVURL=${{ github.event.inputs.customEnvUrl }}" >> $GITHUB_ENV
+          # Check if custom configuration JSON is provided
+          CUSTOM_CONFIG='${{ github.event.inputs.customConfig }}'
+
+          if [ -n "$CUSTOM_CONFIG" ]; then
+            echo "Using custom configuration JSON"
+
+            # Parse JSON and extract values using jq
+            ENVURL=$(echo "$CUSTOM_CONFIG" | jq -r '.envUrl // empty')
+            USERNAME=$(echo "$CUSTOM_CONFIG" | jq -r '.user // empty')
+            PASSWORD=$(echo "$CUSTOM_CONFIG" | jq -r '.pwd // empty')
+            TOKEN=$(echo "$CUSTOM_CONFIG" | jq -r '.token // empty')
+            TOKENCPA=$(echo "$CUSTOM_CONFIG" | jq -r '.tokenCPA // empty')
+            TREESIZE=$(echo "$CUSTOM_CONFIG" | jq -r '.treeSize // empty')
+            ENV=$(echo "$CUSTOM_CONFIG" | jq -r '.env // empty')
+
+            # Set environment variables from JSON (use GitHub secrets as fallback if not in JSON)
+            echo "ENVURL=${ENVURL:-${{ secrets.ENVURL }}}" >> $GITHUB_ENV
+            echo "USERNAME=${USERNAME:-${{ secrets.USERNAME }}}" >> $GITHUB_ENV
+            echo "PASSWORD=${PASSWORD:-${{ secrets.PASSWORD }}}" >> $GITHUB_ENV
+            echo "TOKEN=${TOKEN:-${{ secrets.TOKEN }}}" >> $GITHUB_ENV
+            echo "TOKENCPA=${TOKENCPA:-${{ secrets.TOKENCPA }}}" >> $GITHUB_ENV
+            echo "TREESIZE=${TREESIZE:-${{ secrets.TREESIZE }}}" >> $GITHUB_ENV
+            echo "ENV=${ENV:-${{ secrets.ENV }}}" >> $GITHUB_ENV
           else
+            echo "Using GitHub Environment secrets"
+
+            # Use GitHub Environment secrets
             echo "ENVURL=${{ secrets.ENVURL }}" >> $GITHUB_ENV
-          fi
-
-          if [ -n "${{ github.event.inputs.customUsername }}" ]; then
-            echo "USERNAME=${{ github.event.inputs.customUsername }}" >> $GITHUB_ENV
-          else
             echo "USERNAME=${{ secrets.USERNAME }}" >> $GITHUB_ENV
-          fi
-
-          if [ -n "${{ github.event.inputs.customPassword }}" ]; then
-            echo "PASSWORD=${{ github.event.inputs.customPassword }}" >> $GITHUB_ENV
-          else
             echo "PASSWORD=${{ secrets.PASSWORD }}" >> $GITHUB_ENV
+            echo "TOKEN=${{ secrets.TOKEN }}" >> $GITHUB_ENV
+            echo "TOKENCPA=${{ secrets.TOKENCPA }}" >> $GITHUB_ENV
+            echo "TREESIZE=${{ secrets.TREESIZE }}" >> $GITHUB_ENV
+            echo "ENV=${{ secrets.ENV }}" >> $GITHUB_ENV
           fi
-
-          # Set other environment variables from GitHub Environment secrets
-          echo "TOKEN=${{ secrets.TOKEN }}" >> $GITHUB_ENV
-          echo "TOKENCPA=${{ secrets.TOKENCPA }}" >> $GITHUB_ENV
-          echo "TREESIZE=${{ secrets.TREESIZE }}" >> $GITHUB_ENV
-          echo "ENV=${{ secrets.ENV }}" >> $GITHUB_ENV
 
           # Set K6 Cloud token if using cloud mode
           if [[ "${{ github.event.inputs.executionMode }}" == "cloud"* ]]; then
@@ -184,10 +187,10 @@ jobs:
           sed -i 's|"./ClientCheckin.js"|"./clientcheckin.js"|g' Main.js
 
           # Update scenarioSelector value in Main.js
-          sed -i "s/const scenarioSelector = [0-9]/const scenarioSelector = ${{ steps.extract.outputs.scenario_index }}/" Main.js
+          sed -i "s/const scenarioSelector = [0-9][0-9]*/const scenarioSelector = ${{ steps.extract.outputs.scenario_index }}/" Main.js
 
           # Update user value in Main.js
-          sed -i "s/const user = [0-9]/const user = ${{ steps.extract.outputs.user_index }}/" Main.js
+          sed -i "s/const user = [0-9][0-9]*/const user = ${{ steps.extract.outputs.user_index }}/" Main.js
 
           echo ""
           echo "Updated Main.js values:"

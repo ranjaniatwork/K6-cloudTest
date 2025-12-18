@@ -61,7 +61,9 @@ Create these GitHub Environments with their respective secrets:
 | `5 - perfeng01 srs stage` | perfeng01 srs stage | SRS_SASS | 30k |
 | `6 - perfeng02 srs stage` | perfeng02 srs stage | SRS_SASS | 60k |
 | `7 - perfeng01 srs azure` | perfeng01 srs azure | SRS_AZURE | 30k |
-| `8 - perfeng01 srs azure` | perfeng01 srs azure | SRS_AZURE | 60k |
+| `8 - perfeng02 srs azure` | perfeng02 srs azure | SRS_AZURE | 60k |
+| `9 - perfeng01 fedramp prod` | perfeng01 fedramp prod | FedRampProd | 30k |
+| `10 - perfeng01 fedramp stage` | perfeng01 fedramp stage | FedRampStage | 30k |
 
 **Note**: Environment names must match exactly (including the number prefix and spaces).
 
@@ -118,12 +120,41 @@ Select the user profile to use:
 - `5 - perfeng01 srs stage`
 - `6 - perfeng02 srs stage`
 - `7 - perfeng01 srs azure`
-- `8 - perfeng01 srs azure`
+- `8 - perfeng02 srs azure`
+- `9 - perfeng01 fedramp prod`
+- `10 - perfeng01 fedramp stage`
 
-#### Optional Custom Inputs
-- **Custom Environment URL**: Override the default environment URL
-- **Custom Username**: Use a different username (overrides user selection)
-- **Custom Password**: Use a different password (use with custom username)
+#### Optional Custom Configuration
+
+You can provide a **Custom Configuration JSON** to override the GitHub Environment secrets for ad-hoc testing:
+
+**Format:**
+```json
+{
+  "envUrl": "custom.example.com",
+  "user": "testuser",
+  "pwd": "password",
+  "env": "SASS",
+  "token": "your-token",
+  "tokenCPA": "your-cpa-token",
+  "treeSize": "30k"
+}
+```
+
+**Fields:**
+- `envUrl` - Target environment URL
+- `user` - Username for authentication
+- `pwd` - Password for authentication
+- `env` - Environment type (SASS, VA, SRS_SASS, SRS_AZURE, FedRampProd, FedRampStage)
+- `token` - API token (optional)
+- `tokenCPA` - CPA token (optional)
+- `treeSize` - Test data size (30k or 60k, optional)
+
+**Notes:**
+- All fields are optional
+- Any field omitted from the JSON will fall back to the GitHub Environment secret value
+- Useful for quick testing without setting up a full GitHub Environment
+- Values from the JSON take precedence over GitHub Environment secrets
 
 5. Click **Run workflow**
 
@@ -147,16 +178,14 @@ gh workflow run k6-load-test.yml \
   -f user="0 - perfeng02 stage3"
 ```
 
-With custom credentials:
+With custom configuration JSON:
 
 ```bash
 gh workflow run k6-load-test.yml \
   -f executionMode="local - k6 run" \
   -f scenarioSelector="1 - Smoke Test" \
   -f user="0 - perfeng02 stage3" \
-  -f customEnvUrl="custom.example.com" \
-  -f customUsername="testuser" \
-  -f customPassword="custompass"
+  -f customConfig='{"envUrl":"custom.example.com","user":"testuser","pwd":"custompass","env":"SASS","treeSize":"30k"}'
 ```
 
 ## Workflow Features
@@ -215,10 +244,11 @@ gh workflow run k6-load-test.yml \
    - Review who has access to run workflows in repository settings
    - Environment secrets are only accessible when the environment is selected
 
-4. **Custom inputs**
-   - Custom inputs override environment secrets
-   - Only use custom inputs for testing with non-production credentials
-   - Avoid entering production passwords in the workflow UI
+4. **Custom configuration JSON**
+   - Custom configuration JSON overrides environment secrets
+   - Only use custom configuration for testing with non-production credentials
+   - Avoid entering production passwords or tokens in the workflow UI
+   - Consider using GitHub Environments for sensitive credentials instead
 
 5. **Access control**
    - Limit repository access to authorized team members only
