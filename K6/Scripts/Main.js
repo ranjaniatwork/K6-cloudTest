@@ -729,7 +729,7 @@ export function VALogin(envURL, USERNAME, PASSWORD) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, '01_01_Printerlogic_OpenApp — status').to.equal(200)
+    expect(response.status, '01_02_Printerlogic_Login — status').to.equal(200)
   })
 
   describe('01_03_Printerlogic_LoadPage', () => {
@@ -1121,7 +1121,7 @@ export function DeletePrinter(tree, headers, _nodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response.body, 'Delete Printer successful').to.include('<result code="1">');
+    expect(response.body, '01_06_Printerlogic_DeletePrinter — body').to.include('<result code="1">');
     let printerRemoved = removeById(tree, _nodeID);
     NodeID = findParentId(tree, _nodeID)
 
@@ -1781,7 +1781,7 @@ export function ClkToolsUsers(tree, headers, _NodeID) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, '01_15_Printerlogic_AddUsers — status').to.equal(200)
+    expect(response.status, '01_14_Printerlogic_ClkToolsUsers — status').to.equal(200)
   })
 
   return userCount; // Return the count from function level
@@ -2008,7 +2008,7 @@ export function ReportListWorkStation(headers) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, '04_04_Reports_ListWorkStationSearch — status').to.equal(200);
+    expect(response.status, '04_03_Reports_ListWorkStationClick — status').to.equal(200);
   })
 
   sleep(1);

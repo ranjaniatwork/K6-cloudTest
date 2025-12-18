@@ -3,7 +3,12 @@ import re
 from pathlib import Path
 
 root = Path('K6/Scripts')
-expect_status_pattern = re.compile(r'expect\((response(?:\[[0-9]+\])?\.status),\s*([`\'"])(.*?)\2\)\s*\.to\.equal\(([0-9]{3})\)')
+
+# Pattern to match expect statements with status, body, or headers
+# Captures: response accessor (with optional array index), property type, quote style, message
+expect_pattern = re.compile(
+    r'expect\((response(?:\[[0-9]+\])?)\.(status|body|headers),\s*([`\'"])(.*?)\3\)'
+)
 
 def process_file(path: Path):
     s = path.read_text(encoding='utf-8')
@@ -18,21 +23,33 @@ def process_file(path: Path):
         m = describe_re.search(line)
         if m:
             current_describe = m.group(2)
-        # look for expect status pattern
-        m2 = expect_status_pattern.search(line)
+
+        # Look for expect pattern
+        m2 = expect_pattern.search(line)
         if m2:
-            quote = m2.group(2)
-            # make label
+            response_accessor = m2.group(1)  # e.g., 'response' or 'response[1]'
+            property_type = m2.group(2)      # 'status', 'body', or 'headers'
+            quote = m2.group(3)              # quote character
+            current_msg = m2.group(4)        # current message
+
+            # Make label according to conventions
             if current_describe:
                 # According to conventions, do NOT include array/index notation in labels
-                new_msg = f"{current_describe} — status"
+                new_msg = f"{current_describe} — {property_type}"
             else:
-                new_msg = "status"
-            # build new line replacing the message but keeping .to.equal(code)
-            new_line = expect_status_pattern.sub(lambda mm: f"expect({mm.group(1)}, {quote}{new_msg}{quote}).to.equal({mm.group(4)})", line)
-            if new_line != line:
-                line = new_line
-                changed = True
+                new_msg = property_type
+
+            # Only update if the message is different
+            if current_msg != new_msg:
+                # Build new line by replacing the message
+                def replacement(match):
+                    return f"expect({match.group(1)}.{match.group(2)}, {quote}{new_msg}{quote})"
+
+                new_line = expect_pattern.sub(replacement, line)
+                if new_line != line:
+                    line = new_line
+                    changed = True
+
         out_lines.append(line)
 
     if changed:

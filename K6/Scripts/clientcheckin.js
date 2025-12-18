@@ -45,6 +45,6 @@ export function CheckIn(envURL, token) {
         },
       }
     )
-    expect(response.body, 'Client Checkin successful').to.include('<result code="1">');
+    expect(response.body, '02_01_Printerlogic_ClientCheckin — body').to.include('<result code="1">');
   })
 }
