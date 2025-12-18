@@ -1651,19 +1651,17 @@ export function CreateIPAddress(tree, headers, _nodeID) {
       ['POST', 'https://' + envURL + '/admin/generators/management_mainpane.php', "time_offset=-5\u0026nodeid=" + _nodeID, { headers: headers }],
     ]);
     checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
-    expect(response[0].body, '01_11_Printerlogic_CreateIPAddress — body').to.include('<result code="1">');
-    checkResponse(response[0], { expectStatus: 200, mustInclude: '<result code="1">' });
     checkResponse(response[1], { expectStatus: 200 });
     expect(response[0].body, '01_11_Printerlogic_CreateIPAddress — body').to.include('<result code="1">');
-
+    expect(response[1].status, '01_11_Printerlogic_CreateIPAddress — status').to.equal(200);
   return {
     tree: tree,
     headers: headers,
     NodeID: NodeID,
     ipaddressid: ipaddressid,
   }
+})
 }
-
 export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
   describe('01_99_Printerlogic_ClickTreeItem', () => {
     response = http.batch([
@@ -1674,6 +1672,9 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
     expect(response[0].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
     checkResponse(response[1], { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response[1].body, '01_99_Printerlogic_ClickTreeItem — body').to.include('<result code="1">');
+  })
+
+  sleep(1);
 
   describe('01_12_Printerlogic_DeleteIPAddress', () => {
     // Validate the ipaddressid
@@ -1707,8 +1708,9 @@ export function DeleteIPAddress(tree, headers, _nodeID, ipaddressid) {
       console.error('DeleteIPAddress: An error occurred:', error.message);
       throw error; // Re-throw the error after logging
     }
-  });
+  })
 }
+
 
 export function ClkToolsUsers(tree, headers, _NodeID) {
   let userCount = 0; // Initialize count at function level
