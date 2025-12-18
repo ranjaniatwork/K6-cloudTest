@@ -302,8 +302,6 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
         },
       }
     )
-    console.log('request ' + response.request.body)
-    console.log('response ' + response.body)
       checkResponse(response, { expectStatus: 200, mustInclude: 'loggedin":"true' });
       expect(response.body, '01_02_Printerlogic_Login_SASS — body').to.include('loggedin":"true');
 
