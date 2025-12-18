@@ -21,7 +21,7 @@ let correlation_vars = {
   modifiedUserId: null
 };
 const scenarioSelector = 1 //0 - Load test, 1 - Smoke test, 2 - Create data, 3 - Debug
-const user = 9;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
+const user = 1;  // 0 - perfeng02 stage3, 1 - perfeng01 stage3, 2 - teceno-va2, 3 - ranjani-va, 4 - ss.redefinedit,
 //  5 - perfeng01 srs stage, 6 - perfeng02 srs stage, 7 - perfeng01 srs azure, 8 - perfeng01 srs azure, 9 - FedRampProd, 10 - FedRampStage
 
 if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSelector == 1) { sceanrioName = "SmokeTest" } else { sceanrioName = "LoadTest" }
@@ -302,6 +302,8 @@ export function SassLogin(envURL, USERNAME, PASSWORD) {
         },
       }
     )
+    console.log('request ' + response.request.body)
+    console.log('response ' + response.body)
       checkResponse(response, { expectStatus: 200, mustInclude: 'loggedin":"true' });
       expect(response.body, '01_02_Printerlogic_Login_SASS — body').to.include('loggedin":"true');
 
