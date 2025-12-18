@@ -250,7 +250,23 @@ jobs:
         if: startsWith(github.event.inputs.executionMode, 'cloud')
         working-directory: K6/Scripts
         run: |
-          k6 cloud Main.js
+          echo "Running K6 Cloud test with environment variables..."
+          echo "ENVURL: ${ENVURL}"
+          echo "ENV: ${ENV}"
+          echo "USERNAME: ${USERNAME:+***set***}"
+          echo "PASSWORD: ${PASSWORD:+***set***}"
+          echo "TOKEN: ${TOKEN:+***set***}"
+          echo "TOKENCPA: ${TOKENCPA:+***set***}"
+          echo "TREESIZE: ${TREESIZE}"
+
+          k6 cloud Main.js \
+            -e ENVURL="${ENVURL}" \
+            -e USERNAME="${USERNAME}" \
+            -e PASSWORD="${PASSWORD}" \
+            -e ENV="${ENV}" \
+            -e TOKEN="${TOKEN}" \
+            -e TOKENCPA="${TOKENCPA}" \
+            -e TREESIZE="${TREESIZE}"
 
       - name: Upload test results
         if: always() && startsWith(github.event.inputs.executionMode, 'local')
