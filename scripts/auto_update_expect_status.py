@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 root = Path('K6/Scripts')
-expect_status_pattern = re.compile(r"expect\((response(?:\[[0-9]+\])?\.status),\s*([`'"])(.*?)\2\)\s*\.to\.equal\(([0-9]{3})\)")
+expect_status_pattern = re.compile(r'expect\((response(?:\[[0-9]+\])?\.status),\s*([`\'"])(.*?)\2\)\s*\.to\.equal\(([0-9]{3})\)')
 
 def process_file(path: Path):
     s = path.read_text()
@@ -12,16 +12,15 @@ def process_file(path: Path):
     changed = False
     out_lines = []
 
-    describe_re = re.compile(r"describe\s*\(\s*([`'"])(.*?)\1")
+    describe_re = re.compile(r'describe\s*\(\s*([`\'"])(.*?)\1')
 
-    for i, line in enumerate(lines):
+    for line in lines:
         m = describe_re.search(line)
         if m:
             current_describe = m.group(2)
         # look for expect status pattern
         m2 = expect_status_pattern.search(line)
         if m2:
-            status_expr = m2.group(1)  # e.g., response or response[1].status
             quote = m2.group(2)
             # make label
             if current_describe:
