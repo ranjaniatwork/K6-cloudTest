@@ -31,7 +31,7 @@ USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
 PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
 Env = users ? users[user].env : __ENV.ENV || "SASS";
 token = users ? users[user].token : __ENV.TOKEN || "<redacted>";
-treeSize = users ? users[user].treeSize : __ENV.TREESIZE || "<redacted>";
+treeSize = users ? users[user].treeSize : __ENV.TREESIZE || "30k";
 
 export const options = {
   cloud: {
