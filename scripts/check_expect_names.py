@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path('K6/Scripts')
 # Capture first arg (for header/index detection) and the message
-pattern = re.compile(r"expect\s*\(\s*([^,]+)\s*,\s*([`'"])(.*?)\2", re.DOTALL)
+pattern = re.compile(r'expect\s*\(\s*([^,]+)\s*,\s*([`\'"])(.*?)\2', re.DOTALL)
 pass_count = 0
 failures = []
 for path in root.glob('*.js'):
