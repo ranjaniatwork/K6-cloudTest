@@ -156,6 +156,12 @@ You can provide a **Custom Configuration JSON** to override the GitHub Environme
 - Useful for quick testing without setting up a full GitHub Environment
 - Values from the JSON take precedence over GitHub Environment secrets
 
+**JSON Syntax Requirements:**
+- **IMPORTANT:** Use double quotes `"` for all strings, NOT single quotes `'`
+- Example of **invalid** JSON: `"treeSize": '30k'` ❌
+- Example of **valid** JSON: `"treeSize": "30k"` ✅
+- Can be formatted with whitespace or on a single line
+
 5. Click **Run workflow**
 
 ### Method 2: Using GitHub CLI

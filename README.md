@@ -42,7 +42,10 @@ You can override environment secrets by providing a custom configuration JSON ob
 - Testing against temporary environments
 - One-off test runs with specific credentials
 
-**Note:** Any field omitted from the JSON will fall back to the GitHub Environment secret value.
+**Important JSON syntax requirements:**
+- Use **double quotes** `"` for all strings (not single quotes `'`)
+- All fields are optional - omitted fields use GitHub Environment secret values
+- Can be formatted with whitespace or on a single line
 
 ## Key Files
 
