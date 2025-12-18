@@ -242,6 +242,10 @@ jobs:
           echo "Checking results..."
           ls -la ../Results/${{ steps.extract.outputs.date_folder }}/
 
+      - name: Authenticate k6 Cloud
+        if: startsWith(github.event.inputs.executionMode, 'cloud')  
+        run: k6 cloud login --token ${{ secrets.K6_CLOUD_API_TOKEN }}  
+
       - name: Run K6 test (Cloud)
         if: startsWith(github.event.inputs.executionMode, 'cloud')
         working-directory: K6/Scripts
