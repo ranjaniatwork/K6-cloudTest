@@ -28,9 +28,9 @@ if (scenarioSelector == 2) { sceanrioName = "CreateData" } else if (scenarioSele
 
 envURL = users ? users[user].envUrl : __ENV.ENVURL || "perfeng01.pl-stage3.com";
 USERNAME = users ? users[user].user : __ENV.USERNAME || "perf";
-PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "<redacted>";
+PASSWORD = users ? users[user].pwd : __ENV.PASSWORD || "";
 Env = users ? users[user].env : __ENV.ENV || "SASS";
-token = users ? users[user].token : __ENV.TOKEN || "<redacted>";
+token = users ? users[user].token : __ENV.TOKEN || "";
 treeSize = users ? users[user].treeSize : __ENV.TREESIZE || "30k";
 
 export const options = {
