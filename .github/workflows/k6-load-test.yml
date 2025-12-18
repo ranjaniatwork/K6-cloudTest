@@ -12,7 +12,7 @@ on:
           - '1 - Smoke Test'
           - '2 - Create Data'
           - '3 - Debug'
-        default: '3 - Debug'
+        default: '1 - Smoke Test'
 
       user:
         description: 'User Configuration'
@@ -30,7 +30,7 @@ on:
           - '8 - perfeng02 srs azure'
           - '9 - perfeng01 fedramp prod'
           - '10 - perfeng01 fedramp stage'
-        default: '0 - perfeng02 stage3'
+        default: '1 - perfeng01 stage3'
 
       customConfig:
         description: 'Custom Configuration JSON (optional, overrides user selection). Example: {"envUrl":"test.com","user":"admin","pwd":"pass","env":"SASS","token":"abc","tokenCPA":"xyz","treeSize":"30k"}'
@@ -241,6 +241,10 @@ jobs:
           echo "Test completed successfully!"
           echo "Checking results..."
           ls -la ../Results/${{ steps.extract.outputs.date_folder }}/
+
+      - name: Authenticate k6 Cloud
+        if: startsWith(github.event.inputs.executionMode, 'cloud')  
+        run: k6 cloud login --token ${{ secrets.K6_CLOUD_API_TOKEN }}  
 
       - name: Run K6 test (Cloud)
         if: startsWith(github.event.inputs.executionMode, 'cloud')
