@@ -6,7 +6,7 @@ root = Path('K6/Scripts')
 expect_status_pattern = re.compile(r'expect\((response(?:\[[0-9]+\])?\.status),\s*([`\'"])(.*?)\2\)\s*\.to\.equal\(([0-9]{3})\)')
 
 def process_file(path: Path):
-    s = path.read_text()
+    s = path.read_text(encoding='utf-8')
     lines = s.splitlines()
     current_describe = None
     changed = False
@@ -36,7 +36,7 @@ def process_file(path: Path):
         out_lines.append(line)
 
     if changed:
-        path.write_text('\n'.join(out_lines) + '\n')
+        path.write_text('\n'.join(out_lines) + '\n', encoding='utf-8')
     return changed
 
 if __name__ == '__main__':

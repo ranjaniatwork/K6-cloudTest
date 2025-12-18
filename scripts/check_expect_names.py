@@ -9,7 +9,7 @@ pattern = re.compile(r'expect\s*\(\s*([^,]+)\s*,\s*([`\'"])(.*?)\2', re.DOTALL)
 pass_count = 0
 failures = []
 for path in root.glob('*.js'):
-    s = path.read_text()
+    s = path.read_text(encoding='utf-8')
     for m in pattern.finditer(s):
         first_arg = m.group(1)
         msg = m.group(3).strip()
