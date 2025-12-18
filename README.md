@@ -18,7 +18,31 @@ This directory contains K6 load testing scripts and GitHub Actions workflow conf
 1. Set up GitHub Environments (see [ENVIRONMENT_SETUP_GUIDE.md](./Docs/ENVIRONMENT_SETUP_GUIDE.md))
 2. Run workflow from Actions tab
 3. Select scenario and user configuration
-4. View results in artifacts
+4. (Optional) Provide custom configuration JSON for ad-hoc testing
+5. View results in artifacts
+
+#### Custom Configuration
+
+You can override environment secrets by providing a custom configuration JSON object in the workflow input:
+
+```json
+{
+  "envUrl": "custom.example.com",
+  "user": "testuser",
+  "pwd": "password",
+  "env": "SASS",
+  "token": "your-token",
+  "tokenCPA": "your-cpa-token",
+  "treeSize": "30k"
+}
+```
+
+**Use cases:**
+- Quick ad-hoc testing without setting up a GitHub Environment
+- Testing against temporary environments
+- One-off test runs with specific credentials
+
+**Note:** Any field omitted from the JSON will fall back to the GitHub Environment secret value.
 
 ## Key Files
 
