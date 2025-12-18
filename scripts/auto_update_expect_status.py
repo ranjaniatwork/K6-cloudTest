@@ -25,13 +25,8 @@ def process_file(path: Path):
             quote = m2.group(2)
             # make label
             if current_describe:
-                if '[' in status_expr:
-                    # response[1].status -> response[1] status
-                    idx = status_expr.find(']')
-                    arr_part = status_expr[:idx+1]
-                    new_msg = f"{current_describe} — {arr_part} status"
-                else:
-                    new_msg = f"{current_describe} — status"
+                # According to conventions, do NOT include array/index notation in labels
+                new_msg = f"{current_describe} — status"
             else:
                 new_msg = "status"
             # build new line replacing the message but keeping .to.equal(code)

@@ -45,7 +45,7 @@ if failures:
         else:
             p, msg = item
             print(f'- {p}: "{msg}"')
-    print('\nSee K6/CONVENTIONS.md for the naming convention.')
+    print('\nSee Docs/CONVENTIONS.md for the naming convention.')
     print('If you do not have Python installed locally, run `scripts/install-python.ps1` on Windows or use your OS package manager to install Python 3.10+.')
     sys.exit(1)
 else:
