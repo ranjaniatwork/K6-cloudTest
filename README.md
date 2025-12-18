@@ -15,7 +15,7 @@ This directory contains K6 load testing scripts and GitHub Actions workflow conf
 
 ### GitHub Actions
 
-1. Set up GitHub Environments (see [ENVIRONMENT_SETUP_GUIDE.md](./ENVIRONMENT_SETUP_GUIDE.md))
+1. Set up GitHub Environments (see [ENVIRONMENT_SETUP_GUIDE.md](./Docs/ENVIRONMENT_SETUP_GUIDE.md))
 2. Run workflow from Actions tab
 3. Select scenario and user configuration
 4. View results in artifacts
@@ -27,12 +27,23 @@ This directory contains K6 load testing scripts and GitHub Actions workflow conf
 - **Scripts/IRScheckin.js** - IRS check-in tests
 - **Tests/TestScenarios.js** - Test scenario configurations
 - **Results/** - Test results (git-ignored, created by workflow)
+- **scripts/check_expect_names.py** - Validates naming conventions in K6 scripts
+- **scripts/auto_update_expect_status.py** - Automatically updates expect messages
+
+## Code Conventions
+
+This project follows specific naming conventions for K6 assertions. These conventions help ensure consistent test logs and simplify failure analysis. See [CONVENTIONS.md](./Docs/CONVENTIONS.md) for details.
+
+To validate or update your code against these conventions:
+1. Run `python scripts/check_expect_names.py` to check for naming violations
+2. Run `python scripts/auto_update_expect_status.py` to automatically fix status assertions
 
 ## Documentation
 
-- [GITHUB_ACTIONS_SETUP.md](./GITHUB_ACTIONS_SETUP.md) - Complete workflow documentation
-- [ENVIRONMENT_SETUP_GUIDE.md](./ENVIRONMENT_SETUP_GUIDE.md) - Step-by-step environment setup
-- [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) - Common issues and solutions
+- [GITHUB_ACTIONS_SETUP.md](./Docs/GITHUB_ACTIONS_SETUP.md) - Complete workflow documentation
+- [ENVIRONMENT_SETUP_GUIDE.md](./Docs/ENVIRONMENT_SETUP_GUIDE.md) - Step-by-step environment setup
+- [TROUBLESHOOTING.md](./Docs/TROUBLESHOOTING.md) - Common issues and solutions
+- [CONVENTIONS.md](./Docs/CONVENTIONS.md) - Naming conventions for K6 expect assertions
 
 ## users.js Handling
 
@@ -59,6 +70,35 @@ Environment variables are populated from GitHub Environment secrets based on you
 - ✅ Secrets are masked in logs automatically
 - ✅ Each environment is isolated
 
+## Python Scripts
+
+This project includes two Python scripts to help maintain code quality and consistency in K6 tests:
+
+### check_expect_names.py
+- **Purpose**: Validates that all `expect()` assertions in K6 scripts follow the naming conventions
+- **Usage**:
+  ```bash
+  cd scripts
+  python check_expect_names.py
+  ```
+- **Behavior**: 
+  - Checks all K6 script files for compliance with naming conventions defined in [CONVENTIONS.md](./Docs/CONVENTIONS.md)
+  - Reports any violations with details about what needs to be fixed
+  - Returns exit code 1 if any violations are found (useful for CI integration)
+
+### auto_update_expect_status.py
+- **Purpose**: Automatically updates status assertions to follow naming conventions
+- **Usage**:
+  ```bash
+  cd scripts
+  python auto_update_expect_status.py
+  ```
+- **Behavior**:
+  - Finds all `expect(response.status, ...)` statements in K6 scripts
+  - Updates the assertion messages to follow the standardized format from [CONVENTIONS.md](./Docs/CONVENTIONS.md)
+  - Reports which files were updated
+  - Particularly useful when updating many files to a new convention format
+
 ## Execution Modes
 
 ### Local (`k6 run`)
@@ -74,6 +114,6 @@ Environment variables are populated from GitHub Environment secrets based on you
 ## Support
 
 For issues or questions:
-1. Check [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)
+1. Check [TROUBLESHOOTING.md](./Docs/TROUBLESHOOTING.md)
 2. Review workflow logs in Actions tab
 3. Verify GitHub Environment configuration

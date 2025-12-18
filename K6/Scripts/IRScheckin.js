@@ -69,6 +69,6 @@ export function IRS_Checkin( envURL, token, type, serviceHostID ) {
       }
     )
     checkResponse(response, { expectStatus: 200 });
-    expect(response.status, "response status").to.equal(200)
+    expect(response.status, `03_${num}_IRSCheckin_${type} — status`).to.equal(200)
   })
 }
