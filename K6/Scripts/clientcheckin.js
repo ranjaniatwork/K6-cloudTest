@@ -2,6 +2,8 @@
 import http from 'k6/http'
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { users } from '../../users.js';
+import { checkResponse} from '../../Utility.js'
+
 
 export const options = {
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
@@ -45,6 +47,8 @@ export function CheckIn(envURL, token) {
         },
       }
     )
+    checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, '02_01_Printerlogic_ClientCheckin — body').to.include('<result code="1">');
+    console.log(response)
   })
 }
