@@ -32,7 +32,7 @@ export default function main() {
     CheckIn(envURL, token);
 }
 
-export function CheckIn(envURL, token) {
+export function SNMP_CheckIn(envURL, token) {
   describe('05_01_Printerlogic_SNMP', () => {
     // TODO get actual sized checkIn body
     const body = JSON.stringify({

@@ -5,10 +5,11 @@ import http from 'k6/http'
 import { findBetween } from 'https://jslib.k6.io/k6-utils/1.2.0/index.js';
 import { describe, expect } from 'https://jslib.k6.io/k6chaijs/4.5.0.1/index.js';
 import { checkResponse, removeById, addObject, findByType, validateItem, findParentId, encode, findBranchByName, findNode, deleteuserid, getNextRoleId, modifyuserfolderid, getTreeUserId, } from '../../Utility.js'
-import { CheckIn } from './ClientCheckin.js'
+import { Client_CheckIn } from './clientcheckin.js'
 import { IRS_Checkin } from './IRScheckin.js'
 import { users } from '../../users.js'
 import { scenarios } from '../Tests/TestScenarios.js'
+import { SNMP_CheckIn } from './Snmp.js'
 
 let response, csrfToken, headers, NodeID, tree, USERNAME, PASSWORD, envURL, ott, Env, Data, token, sceanrioName, treeSize, UserTree
 let treeiduser = null;
@@ -40,7 +41,7 @@ export const options = {
     staticIPs: true,
   },
   summaryTrendStats: ['count', 'avg', 'min', 'med', 'max', 'p(90)', 'p(95)'],
-  summaryTimeUnit: 's',
+  // summaryTimeUnit: 's',
   thresholds: {
     'group_duration{group:::01_01_Printerlogic_OpenApp_SASS}': ['p(90) < 3000'],
     'group_duration{group:::01_02_Printerlogic_Login_SASS}': ['p(90) < 3000'],
@@ -77,6 +78,12 @@ export const options = {
   },
   noCookiesReset: false,
   scenarios: scenarios[scenarioSelector], //0 - Load test, 1 - Smoke test, 2 - Create data
+  "experimental-prometheus-rw": {
+      trendAsNativeHistogram: true,
+    },
+  tags: {
+    testid: Env + '_' + sceanrioName + '_' + treeSize, 
+  },
 }
 
 export default function main() {
@@ -2240,11 +2247,15 @@ export function Modify() {
 }
 
 export function ClientCheckin() {
-  CheckIn(envURL, token)
+  Client_CheckIn(envURL, token)
 }
 
 export function IRSCheckin() {
   IRS_Checkin(envURL, token, type, serviceHostID) // type: Full, Short, List Service host needs to be pulled before test run
+}
+
+export function SNMPCheckin() {
+  SNMP_CheckIn(envURL, token)
 }
 
 export function CreatefolderandServiceClient() {
@@ -2270,6 +2281,7 @@ export function CreatefolderandIPAddress() {
   Data = DeleteFolder(tree, headers, NodeID);
 }
 
+// AdminUser TestCase Functions
 function initializeUserOperation() {
   const loginData = Login(Env, envURL, USERNAME, PASSWORD);
   const { headers, NodeID, tree } = loginData;
@@ -2404,6 +2416,7 @@ export function cleanupuser() {
   });
 }
 
+// Reports TestCase Functions
 export function Reports() {
   Data = Login(Env, envURL, USERNAME, PASSWORD);
 
