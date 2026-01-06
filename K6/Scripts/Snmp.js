@@ -25,11 +25,11 @@ export const options = {
 
 let response, envURL, token
 
-envURL = users ? users[0].envUrl : __ENV.ENVURL || "perfeng02.pl-stage3.com";
-token = users ? users[0].tokenCPA : __ENV.TOKEN || "redacted";
+envURL = users ? users[1].envUrl : __ENV.ENVURL || "perfeng02.pl-stage3.com";
+token = users ? users[1].tokenCPA : __ENV.TOKEN || "redacted";
 
 export default function main() {
-    CheckIn(envURL, token);
+    SNMP_CheckIn(envURL, token);
 }
 
 export function SNMP_CheckIn(envURL, token) {
