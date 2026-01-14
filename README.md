@@ -49,10 +49,11 @@ You can override environment secrets by providing a custom configuration JSON ob
 
 ## Key Files
 
-- **Scripts/Main.js** - Main K6 test script
-- **Scripts/ClientCheckin.js** - Client check-in tests
-- **Scripts/IRScheckin.js** - IRS check-in tests
-- **Tests/TestScenarios.js** - Test scenario configurations
+- **K6/Scripts/Main.js** - Main K6 test script
+- **K6/Scripts/ClientCheckin.js** - Client check-in tests
+- **K6/Scripts/IRScheckin.js** - IRS check-in tests
+- **K6/Scripts/Snmp.js** -  Snmp tests
+- **K6/Tests/TestScenarios.js** - Test scenario configurations
 - **Results/** - Test results (git-ignored, created by workflow)
 - **scripts/check_expect_names.py** - Validates naming conventions in K6 scripts
 - **scripts/auto_update_expect_status.py** - Automatically updates expect messages
@@ -136,7 +137,7 @@ This project includes two Python scripts to help maintain code quality and consi
 ### Cloud (`k6 cloud`)
 - Runs on K6 Cloud infrastructure
 - Real-time monitoring
-- Results at https://app.k6.io/runs
+- Results at https://vasion.grafana.net/a/k6-app/projects/3789495
 
 ## Support
 

@@ -32,7 +32,7 @@ export default function main() {
     CheckIn(envURL, token);
 }
 
-export function CheckIn(envURL, token) {
+export function Client_CheckIn(envURL, token) {
   describe('02_01_Printerlogic_ClientCheckin', () => {
     // TODO get actual sized checkIn body 
     response = http.post('https://'+ envURL +'/client/gateway.php?checkin=1',
@@ -49,6 +49,5 @@ export function CheckIn(envURL, token) {
     )
     checkResponse(response, { expectStatus: 200, mustInclude: '<result code="1">' });
     expect(response.body, '02_01_Printerlogic_ClientCheckin — body').to.include('<result code="1">');
-    console.log(response)
   })
 }
