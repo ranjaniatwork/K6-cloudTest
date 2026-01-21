@@ -290,7 +290,7 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "### Cloud Execution" >> $GITHUB_STEP_SUMMARY
             echo "Test results are available in the K6 Cloud dashboard." >> $GITHUB_STEP_SUMMARY
-            echo "Visit: https://app.k6.io/runs" >> $GITHUB_STEP_SUMMARY
+            echo "Visit: https://vasion.grafana.net/a/k6-app/projects/3789495" >> $GITHUB_STEP_SUMMARY
           elif [ -f ${{ steps.extract.outputs.results_path }}/summary.json ]; then
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "### Summary Statistics" >> $GITHUB_STEP_SUMMARY
